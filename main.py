@@ -30,6 +30,7 @@ from scripts.career_path import router as career_path_router
 from scripts.announcements import router as announcements_router
 from scripts.metrics import router as metrics_router
 from scripts.career_decisions import router as career_decisions_router
+from scripts.career_ai import router as career_ai_router
 from scripts.career_story_previews import router as career_story_previews_router
 from scripts.career_stories_by_theme import router as career_stories_by_theme_router
 from fastapi_mail import MessageSchema
@@ -67,6 +68,7 @@ app.include_router(career_path_router)
 app.include_router(announcements_router)
 app.include_router(metrics_router)
 app.include_router(career_decisions_router)
+app.include_router(career_ai_router)
 app.include_router(career_story_previews_router)
 app.include_router(career_stories_by_theme_router)
 

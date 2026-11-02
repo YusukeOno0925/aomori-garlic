@@ -1660,6 +1660,9 @@ document.addEventListener('DOMContentLoaded', async function () {
                 );
             }
 
+            form.dataset.careerDecisionReady = 'true';
+            document.dispatchEvent(new Event('career-decision-ready'));
+
         } catch (error) {
             console.error(
                 'Career Decision画面の初期化エラー:',

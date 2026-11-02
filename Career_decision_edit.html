@@ -37,6 +37,11 @@
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap"
         rel="stylesheet"
     >
+
+    <link
+        rel="stylesheet"
+        href="css/career_decision_assist.css?v=afd97a58d8eb"
+    >
 </head>
 
 
@@ -284,6 +289,350 @@
             aria-live="polite"
             style="display: none;"
         ></div>
+
+
+        <!-- =====================================================
+             AI対応
+             ===================================================== -->
+        <section id="career-decision-assist" aria-labelledby="career-assist-title">
+            <div id="career-assist-intro">
+                <p class="career-assist-kicker">あなたの選択を、短い回答から整理する</p>
+                <h2 id="career-assist-title">質問に答えて下書きをつくる</h2>
+
+                <p class="career-assist-lead">
+                    まずはひとつの経験から。選択肢や短いメモで振り返り、
+                    内容を確認して入力欄へ反映できます。
+                </p>
+
+                <div class="career-assist-actions">
+                    <button
+                        type="button"
+                        id="career-assist-start"
+                        class="career-assist-button career-assist-button--primary"
+                        disabled
+                    >質問に答えて下書きをつくる</button>
+
+                    <button
+                        type="button"
+                        id="career-assist-manual"
+                        class="career-assist-button"
+                    >自分で入力する</button>
+                </div>
+
+                <p id="career-assist-readiness" class="career-assist-help">
+                    入力欄を準備しています。
+                </p>
+            </div>
+
+            <div id="career-assist-workspace" hidden>
+                <div class="career-assist-workspace-heading">
+                    <p class="career-assist-kicker">ひとつの意思決定を振り返る</p>
+
+                    <button
+                        type="button"
+                        id="career-assist-close"
+                        class="career-assist-text-button"
+                    >通常の入力に戻る</button>
+                </div>
+
+                <div id="career-assist-questions">
+                    <p
+                        id="career-assist-progress"
+                        class="career-assist-progress"
+                        aria-live="polite"
+                    ></p>
+
+                    <ol class="career-assist-steps" aria-label="質問の進み具合">
+                        <li>
+                            <button type="button" data-career-assist-step="0">選択</button>
+                        </li>
+                        <li>
+                            <button type="button" data-career-assist-step="1">迷い</button>
+                        </li>
+                        <li>
+                            <button type="button" data-career-assist-step="2">判断軸</button>
+                        </li>
+                        <li>
+                            <button type="button" data-career-assist-step="3">その後</button>
+                        </li>
+                    </ol>
+
+                    <div class="career-assist-question" data-career-assist-panel="0">
+                        <h3 id="career-assist-question-0" tabindex="-1">
+                            どんな選択をしましたか？
+                        </h3>
+
+                        <label for="career-assist-decision-type">
+                            意思決定の種類
+                        </label>
+
+                        <select
+                            id="career-assist-decision-type"
+                            aria-describedby="career-assist-type-help"
+                        ></select>
+
+                        <p id="career-assist-type-help" class="career-assist-help">
+                            今回振り返る選択をひとつ選んでください。
+                            会社や時期は、もとの入力欄を利用できます。
+                        </p>
+                    </div>
+
+                    <div
+                        class="career-assist-question"
+                        data-career-assist-panel="1"
+                        hidden
+                    >
+                        <h3 id="career-assist-question-1" tabindex="-1">
+                            そのとき、何と何で迷いましたか？
+                        </h3>
+
+                        <label for="career-assist-dilemma">
+                            当時の迷い
+                            <span class="career-assist-optional">任意</span>
+                        </label>
+
+                        <textarea
+                            id="career-assist-dilemma"
+                            rows="5"
+                            maxlength="1000"
+                            placeholder="例：今の職場に残るか、別の環境に移るかで迷った。"
+                            aria-describedby="career-assist-dilemma-help"
+                        ></textarea>
+
+                        <p id="career-assist-dilemma-help" class="career-assist-help">
+                            一言や箇条書きで大丈夫です。
+                            思い出せない場合は、あとで記入できます。
+                        </p>
+
+                        <div
+                            class="career-assist-chips"
+                            role="group"
+                            aria-label="迷いを思い出すきっかけ"
+                        >
+                            <button
+                                type="button"
+                                data-career-assist-add="dilemma_text"
+                                data-career-assist-word="今の職場に残るか"
+                            >今の職場に残るか</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="dilemma_text"
+                                data-career-assist-word="環境を変えるか"
+                            >環境を変えるか</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="dilemma_text"
+                                data-career-assist-word="社内で役割を変えるか"
+                            >社内で役割を変えるか</button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="career-assist-question"
+                        data-career-assist-panel="2"
+                        hidden
+                    >
+                        <h3 id="career-assist-question-2" tabindex="-1">
+                            決めるとき、一番大切にしたことは？
+                        </h3>
+
+                        <label for="career-assist-priority">
+                            重視したこと
+                            <span class="career-assist-optional">任意</span>
+                        </label>
+
+                        <textarea
+                            id="career-assist-priority"
+                            rows="5"
+                            maxlength="1000"
+                            placeholder="大切にした条件や、その理由を短く書いてください。"
+                            aria-describedby="career-assist-priority-help"
+                        ></textarea>
+
+                        <p id="career-assist-priority-help" class="career-assist-help">
+                            思い当たる言葉を選び、必要なら理由を添えられます。
+                        </p>
+
+                        <div
+                            class="career-assist-chips"
+                            role="group"
+                            aria-label="大切にしたことの候補"
+                        >
+                            <button
+                                type="button"
+                                data-career-assist-add="priority_text"
+                                data-career-assist-word="仕事内容"
+                            >仕事内容</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="priority_text"
+                                data-career-assist-word="成長機会"
+                            >成長機会</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="priority_text"
+                                data-career-assist-word="収入・待遇"
+                            >収入・待遇</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="priority_text"
+                                data-career-assist-word="働き方"
+                            >働き方</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="priority_text"
+                                data-career-assist-word="人間関係"
+                            >人間関係</button>
+
+                            <button
+                                type="button"
+                                data-career-assist-add="priority_text"
+                                data-career-assist-word="安定性"
+                            >安定性</button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="career-assist-question"
+                        data-career-assist-panel="3"
+                        hidden
+                    >
+                        <h3 id="career-assist-question-3" tabindex="-1">
+                            選んだ後、何が変わりましたか？
+                        </h3>
+
+                        <label for="career-assist-result">
+                            その後の変化
+                            <span class="career-assist-optional">任意</span>
+                        </label>
+
+                        <textarea
+                            id="career-assist-result"
+                            rows="5"
+                            maxlength="1000"
+                            placeholder="良かったこと、困ったこと、変化がなかったことなどを残せます。"
+                            aria-describedby="career-assist-result-help"
+                        ></textarea>
+
+                        <p id="career-assist-result-help" class="career-assist-help">
+                            まだ分からないことは、そのまま残せます。
+                            学びやアドバイスは後から追記できます。
+                        </p>
+
+                        <div class="career-assist-chips">
+                            <button
+                                type="button"
+                                data-career-assist-add="result_text"
+                                data-career-assist-word="まだ分からない"
+                            >まだ分からない</button>
+                        </div>
+
+                        <p
+                            id="career-assist-disclosure"
+                            class="career-assist-disclosure"
+                            hidden
+                        >
+                            選んだ種類と、この3つの回答をOpenAIに送信して文章を整えます。
+                            送信する内容をご確認ください。
+                        </p>
+                    </div>
+
+                    <div class="career-assist-navigation">
+                        <button
+                            type="button"
+                            id="career-assist-back"
+                            class="career-assist-button"
+                        >戻る</button>
+
+                        <div class="career-assist-actions">
+                            <button
+                                type="button"
+                                id="career-assist-raw"
+                                class="career-assist-button"
+                                hidden
+                            >回答をそのまま使う</button>
+
+                            <button
+                                type="button"
+                                id="career-assist-next"
+                                class="career-assist-button career-assist-button--primary"
+                            >次へ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="career-assist-review" hidden>
+                    <p class="career-assist-progress">下書きの確認</p>
+
+                    <h3 id="career-assist-review-title" tabindex="-1">
+                        あなたの言葉になっているか、確認してください
+                    </h3>
+
+                    <p
+                        id="career-assist-review-source"
+                        class="career-assist-help"
+                    ></p>
+
+                    <p class="career-assist-help">
+                        反映したい項目にチェックを入れてください。
+                        もとの入力欄に内容がある項目は、初めは選択されていません。
+                    </p>
+
+                    <div id="career-assist-review-fields"></div>
+
+                    <div
+                        id="career-assist-follow-up"
+                        class="career-assist-follow-up"
+                        hidden
+                    >
+                        <p id="career-assist-follow-up-question"></p>
+
+                        <button
+                            type="button"
+                            id="career-assist-answer-follow-up"
+                            class="career-assist-button"
+                        >
+                            この質問に答える
+                            <span class="career-assist-optional">任意</span>
+                        </button>
+                    </div>
+
+                    <div class="career-assist-navigation">
+                        <button
+                            type="button"
+                            id="career-assist-review-back"
+                            class="career-assist-button"
+                        >回答を見直す</button>
+
+                        <button
+                            type="button"
+                            id="career-assist-apply"
+                            class="career-assist-button career-assist-button--primary"
+                        >選んだ項目を入力欄に反映する</button>
+                    </div>
+                </div>
+            </div>
+
+            <p
+                id="career-assist-status"
+                class="career-assist-status"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <p
+                id="career-assist-error"
+                class="career-assist-error"
+                role="alert"
+                hidden
+            ></p>
+        </section>
 
 
         <!-- =====================================================
@@ -1181,6 +1530,7 @@
     <script src="js/hamburgermenu.js"></script>
     <script src="js/session.js"></script>
     <script src="js/career_decision_edit.js"></script>
+    <script src="js/career_decision_assist.js"></script>
 
 </body>
 

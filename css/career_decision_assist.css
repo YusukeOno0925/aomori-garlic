@@ -1,0 +1,309 @@
+#career-decision-assist {
+    --assist-navy: #0d2744;
+    --assist-blue: #1d5f9e;
+    --assist-muted: #627386;
+    --assist-line: #dce5ee;
+    box-sizing: border-box;
+    margin: 0 0 28px;
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--assist-line);
+    border-radius: 16px;
+    background: #fff;
+    color: #1b2d3f;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#career-decision-assist *,
+#career-decision-assist *::before,
+#career-decision-assist *::after {
+    box-sizing: border-box;
+}
+
+#career-decision-assist [hidden] {
+    display: none !important;
+}
+
+#career-decision-assist h2,
+#career-decision-assist h3 {
+    margin: 0 0 12px;
+    color: var(--assist-navy);
+    line-height: 1.5;
+}
+
+#career-decision-assist h2 {
+    font-size: clamp(21px, 2.3vw, 27px);
+}
+
+#career-decision-assist h3 {
+    font-size: clamp(19px, 2vw, 23px);
+}
+
+#career-decision-assist p {
+    margin: 0 0 14px;
+}
+
+#career-decision-assist .career-assist-kicker {
+    margin-bottom: 8px;
+    color: var(--assist-blue);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#career-decision-assist .career-assist-lead {
+    max-width: 720px;
+}
+
+#career-decision-assist .career-assist-help {
+    color: var(--assist-muted);
+    font-size: 14px;
+}
+
+#career-decision-assist .career-assist-optional {
+    margin-left: 6px;
+    color: var(--assist-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+#career-decision-assist .career-assist-actions,
+#career-decision-assist .career-assist-navigation,
+#career-decision-assist .career-assist-workspace-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#career-decision-assist .career-assist-actions {
+    justify-content: flex-start;
+    margin: 12px 0;
+}
+
+#career-decision-assist .career-assist-navigation {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--assist-line);
+}
+
+#career-decision-assist .career-assist-workspace-heading {
+    margin-bottom: 18px;
+    align-items: baseline;
+}
+
+#career-decision-assist button {
+    max-width: 100%;
+    min-height: 44px;
+    font: inherit;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#career-decision-assist .career-assist-button {
+    padding: 10px 16px;
+    border: 1px solid var(--assist-line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--assist-blue);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+#career-decision-assist .career-assist-button:hover {
+    background: #f5f9fc;
+}
+
+#career-decision-assist .career-assist-button--primary {
+    border-color: var(--assist-navy);
+    background: var(--assist-navy);
+    color: #fff;
+}
+
+#career-decision-assist .career-assist-button--primary:hover {
+    background: #1d4269;
+}
+
+#career-decision-assist button:disabled {
+    cursor: default;
+    opacity: .55;
+}
+
+#career-decision-assist .career-assist-text-button {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: var(--assist-blue);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#career-decision-assist :is(button, input, select, textarea):focus-visible {
+    outline: 3px solid #1d5f9e;
+    outline-offset: 3px;
+}
+
+#career-decision-assist h3:focus {
+    outline: none;
+}
+
+#career-decision-assist label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--assist-navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#career-decision-assist select,
+#career-decision-assist textarea,
+#career-decision-assist input[type="text"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0 0 10px;
+    padding: 11px 12px;
+    border: 1px solid #adbfce;
+    border-radius: 8px;
+    background: #fff;
+    color: #1b2d3f;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+#career-decision-assist textarea {
+    resize: vertical;
+}
+
+#career-decision-assist .career-assist-progress {
+    margin-bottom: 8px;
+    color: var(--assist-blue);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#career-decision-assist .career-assist-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+#career-decision-assist .career-assist-steps button {
+    width: 100%;
+    padding: 7px 4px;
+    border: 0;
+    border-radius: 7px;
+    background: #f2f6fa;
+    color: var(--assist-muted);
+    font-size: 13px;
+}
+
+#career-decision-assist .career-assist-steps [aria-current="step"] {
+    background: #e5eff8;
+    color: var(--assist-blue);
+    font-weight: 700;
+}
+
+#career-decision-assist .career-assist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 4px;
+}
+
+#career-decision-assist .career-assist-chips button {
+    padding: 7px 12px;
+    border: 1px solid var(--assist-line);
+    border-radius: 24px;
+    background: #f7fafc;
+    color: var(--assist-blue);
+    font-size: 14px;
+}
+
+#career-decision-assist .career-assist-chips button:hover {
+    border-color: var(--assist-blue);
+}
+
+#career-decision-assist .career-assist-disclosure,
+#career-decision-assist .career-assist-follow-up {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: #f2f6fa;
+    font-size: 14px;
+}
+
+#career-decision-assist .career-assist-review-field {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--assist-line);
+}
+
+#career-decision-assist .career-assist-review-field label.career-assist-select-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 10px;
+    padding: 8px 0;
+    min-height: 44px;
+}
+
+#career-decision-assist .career-assist-select-field input {
+    flex: 0 0 auto;
+    width: 19px;
+    height: 19px;
+    margin: 3px 0 0;
+    accent-color: var(--assist-blue);
+}
+
+#career-decision-assist .career-assist-existing {
+    margin-bottom: 10px;
+    color: var(--assist-muted);
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+#career-decision-assist .career-assist-status:empty {
+    display: none;
+}
+
+#career-decision-assist .career-assist-status {
+    margin: 16px 0 0;
+    color: var(--assist-blue);
+    font-size: 14px;
+}
+
+#career-decision-assist .career-assist-error {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #e0b9b9;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #9b2f2f;
+    font-size: 14px;
+}
+
+@media (max-width: 480px) {
+    #career-decision-assist .career-assist-navigation,
+    #career-decision-assist .career-assist-navigation > .career-assist-actions {
+        align-items: stretch;
+        width: 100%;
+    }
+
+    #career-decision-assist .career-assist-navigation > .career-assist-actions {
+        flex-direction: column;
+    }
+
+    #career-decision-assist .career-assist-navigation > .career-assist-actions > button,
+    #career-decision-assist #career-assist-apply {
+        width: 100%;
+    }
+}
