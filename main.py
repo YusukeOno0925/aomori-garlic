@@ -8,7 +8,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordRequestForm
 from datetime import timedelta
 from fastapi.middleware.cors import CORSMiddleware
-from scripts.register_user import register_user_to_db, get_db_connection
+from starlette.concurrency import run_in_threadpool
+from scripts.register_user import (
+    register_user_to_db,
+    get_db_connection,
+    DuplicateRegistrationError,
+    RegistrationInputError,
+    RegistrationBusyError,
+)
 from scripts.get_user_info import router as get_user_info_router
 from scripts.update_user_info import router as update_user_info_router
 from scripts.auth import authenticate_user, create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES, get_token_from_request
@@ -97,32 +104,103 @@ async def read_root_head():
 
 # ユーザー登録のエンドポイント
 @app.post("/register/")
-async def register_user(username: str = Form(...), email: str = Form(...), password: str = Form(...)):
+async def register_user(
+    username: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+):
+    username = username.strip()
+    email = email.strip()
+
     try:
-        # ユーザー情報をデータベースに登録する
-        register_user_to_db(username, email, password)
-        
-        # 登録完了後、自動でログインする処理を追加
+        await run_in_threadpool(
+            register_user_to_db,
+            username,
+            email,
+            password,
+        )
+
+    except DuplicateRegistrationError as error:
+        return JSONResponse(
+            {"message": str(error)},
+            status_code=409,
+        )
+
+    except RegistrationInputError as error:
+        return JSONResponse(
+            {"message": str(error)},
+            status_code=400,
+        )
+
+    except RegistrationBusyError as error:
+        return JSONResponse(
+            {"message": str(error)},
+            status_code=503,
+            headers={"Retry-After": "10"},
+        )
+
+    except Exception as error:
+        logger.error(
+            "新規登録でエラーが発生しました（%s）。",
+            type(error).__name__,
+        )
+
+        return JSONResponse(
+            {
+                "message":
+                    "サーバーエラーが発生しました。"
+                    "時間をおいてお試しください。"
+            },
+            status_code=500,
+        )
+
+    # この時点でアカウントの登録は完了しています。
+    response = JSONResponse(
+        {"message": "登録が完了しました。"},
+        status_code=201,
+    )
+
+    db = None
+
+    try:
         db = get_db_connection()
-        user = await authenticate_user(db, email, password)
+        user = await authenticate_user(
+            db,
+            email,
+            password,
+        )
+
         if user:
-            access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
             access_token = create_access_token(
-                data={"sub": user.email}, expires_delta=access_token_expires
+                data={"sub": user.email},
+                expires_delta=timedelta(
+                    minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+                ),
             )
-            response = RedirectResponse(url="/Home.html", status_code=303)
-            response.set_cookie(key="access_token", value=access_token, httponly=True)
-            return response
-        
-        return RedirectResponse(url="/Home.html", status_code=303)
-    except ValueError as ve:
-        print(f"ValueError in registration: {ve}")
-        # エラーメッセージと共に400ステータスコードを返す
-        return JSONResponse(content={"message": str(ve)}, status_code=400)
-    except Exception as e:
-        print(f"Error in registration: {e}")
-        # サーバーエラーとして500ステータスコードを返す
-        return JSONResponse(content={"message": "サーバーエラーが発生しました。"}, status_code=500)
+
+            response.set_cookie(
+                key="access_token",
+                value=access_token,
+                httponly=True,
+            )
+
+    except Exception as error:
+        logger.warning(
+            "登録は完了しましたが、"
+            "自動ログインに失敗しました（%s）。",
+            type(error).__name__,
+        )
+
+    finally:
+        if db is not None:
+            try:
+                db.close()
+            except Exception:
+                logger.warning(
+                    "自動ログイン用のDB接続終了に失敗しました。"
+                )
+
+    return response
 
 class EmailPasswordRequestForm:
     def __init__(self, email: str = Form(...), password: str = Form(...)):
