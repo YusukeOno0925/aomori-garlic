@@ -372,7 +372,7 @@
          Main
     ====================================================== -->
 
-    <main class="career-detail-page">
+    <main class="career-detail-page career-detail-page--reading">
 
 
         <!-- =================================================
@@ -381,7 +381,7 @@
 
         <nav
             class="career-detail-back"
-            aria-label="キャリアストーリーへ戻る"
+            aria-label="体験談を探す"
         >
 
             <a
@@ -398,7 +398,7 @@
                 </span>
 
                 <span id="career-detail-back-label">
-                    キャリアストーリーに戻る
+                    ほかの体験談を探す
                 </span>
 
             </a>
@@ -406,354 +406,171 @@
         </nav>
 
 
-        <!-- =================================================
-             01
-             DECISION HERO
+        <!-- 初めて詳細画面に来た人への説明 -->
+        <p class="career-reading-intro">
+            経験者の迷い・選択から、自分のキャリアを考える。
+        </p>
 
-             役割：
-             「どんな分岐で、何を選んだStoryか」
-             を一瞬で理解する。
-
-             詳細な判断軸や結果はここでは見せない。
-        ================================================== -->
-
-        <section
-            class="career-decision-hero"
-            id="career-decision-hero"
-        >
-
-            <div class="career-decision-hero__main">
-
-
-                <!-- =========================================
-                     Decision Summary
-                ========================================== -->
-
-                <div class="career-decision-hero__decision">
-
-                    <p class="career-section-label">
-                        CAREER DECISION
-                    </p>
-
-
-                    <p class="career-decision-hero__context">
-                        この人が経験したキャリアの分岐
-                    </p>
-
-
-                    <!--
-                        主タイトル。
-
-                        JSでは、
-                        title
-                        → decision_type由来
-                        → fallback
-
-                        の順で表示。
-                    -->
-
+        <!-- 01. 体験談の入口 -->
+        <section class="career-reading-hero" id="career-decision-hero">
+            <div class="career-entry__main">
+                <div
+                    class="career-entry__heading"
+                    id="career-entry-heading"
+                    data-reading-disclosure
+                    data-reading-more="タイトルを全文表示"
+                >
                     <h1
-                        class="career-decision-hero__title"
+                        class="career-reading-title is-collapsed"
                         id="career-decision-hero-title"
-                    >
-                        キャリアの意思決定
-                    </h1>
+                        data-reading-text
+                    >体験談を読み込み中です</h1>
 
-
-                    <!-- =====================================
-                         Dilemma Summary
-
-                         Heroでは概要のみ。
-                         詳細全文はDecision Processで読む。
-                    ====================================== -->
-
-                    <div
-                        class="career-decision-hero__dilemma"
-                        id="career-decision-dilemma-wrapper"
+                    <button
+                        type="button"
+                        class="career-reading-toggle"
+                        data-reading-toggle
+                        aria-controls="career-decision-hero-title"
+                        aria-expanded="false"
                         hidden
-                    >
-
-                        <span class="career-decision-hero__dilemma-label">
-                            迷っていたこと
-                        </span>
-
-
-                        <p
-                            class="career-decision-hero__dilemma-text"
-                            id="career-decision-dilemma"
-                        >
-                        </p>
-
-                    </div>
-
-
-                    <!-- =====================================
-                         Selected Path
-                    ====================================== -->
-
-                    <div class="career-decision-hero__choice">
-
-                        <span class="career-decision-hero__choice-label">
-                            選んだ道
-                        </span>
-
-
-                        <strong
-                            class="career-decision-hero__choice-value"
-                            id="career-decision-path"
-                        >
-                            -
-                        </strong>
-
-                    </div>
-
-
-                    <!-- =====================================
-                         Meta
-                    ====================================== -->
-
-                    <div class="career-decision-hero__meta">
-
-                        <span
-                            class="career-decision-hero__date"
-                            id="career-decision-date"
-                        >
-                        </span>
-
-
-                        <span
-                            class="career-decision-hero__related-career"
-                            id="career-decision-related-career"
-                        >
-                        </span>
-
-                    </div>
-
-
-                    <!--
-                        旧JSとの差替途中の互換用。
-                        最終JSでは使わない。
-                    -->
-
-                    <p
-                        class="career-decision-hero__lead"
-                        id="career-decision-hero-lead"
-                        hidden
-                    >
-                    </p>
-
+                    >タイトルを全文表示</button>
                 </div>
 
+                <p
+                    class="career-entry__decision-context"
+                    id="career-decision-context"
+                    hidden
+                ></p>
 
-                <!-- =========================================
-                     Person
-                ========================================== -->
+                <div class="career-entry__choices">
+                    <div
+                        class="career-reading-options"
+                        id="career-reading-options"
+                        hidden
+                    ></div>
+                </div>
+            </div>
 
-                <aside
-                    class="career-decision-person"
-                    aria-label="このCareer Storyの人物"
-                >
+            <aside
+                class="career-entry__person"
+                aria-label="この体験談の書き手"
+            >
+                <div class="career-entry__identity">
+                    <span
+                        class="career-entry__avatar"
+                        id="career-avatar"
+                        aria-hidden="true"
+                    >?</span>
 
-                    <p class="career-section-label">
-                        PERSON
-                    </p>
-
-
-                    <div class="career-decision-person__identity">
+                    <div class="career-entry__summary">
+                        <strong id="career-person-title"></strong>
 
                         <div
-                            class="career-profile__avatar"
-                            id="career-avatar"
-                        >
-                            ?
-                        </div>
-
-
-                        <div class="career-decision-person__body">
-
-                            <h2
-                                class="career-profile__name"
-                                id="career-person-title"
-                            >
-                            </h2>
-
-
-                            <p
-                                class="career-profile__headline"
-                                id="career-person-headline"
-                            >
-                            </p>
-
-                        </div>
-
+                            class="career-entry__facts"
+                            id="career-entry-facts"
+                            hidden
+                        ></div>
                     </div>
+                </div>
 
-
-                    <div
-                        class="career-profile__tags"
-                        id="career-person-tags"
-                    >
-                    </div>
-
-
-                    <div class="career-decision-person__current">
-
-                        <p class="career-decision-person__current-label">
-                            CURRENT SNAPSHOT
+                <details class="career-reading-author">
+                    <summary>
+                        <span class="career-reading-author__when-closed">
+                            プロフィール・経歴を見る
+                        </span>
+                        <span class="career-reading-author__when-open">
+                            プロフィール・経歴を閉じる
+                        </span>
+                    </summary>
+                
+                    <div class="career-reading-author__body">
+                        <p class="career-entry__detail-label">
+                            現在のプロフィール
                         </p>
-
-
+                
                         <div
                             class="career-profile__snapshot-grid"
                             id="career-current-snapshot"
+                        ></div>
+                
+                        <section
+                            class="career-entry__journey"
+                            id="career-journey-section"
+                            aria-labelledby="career-journey-title"
+                            hidden
                         >
-                        </div>
-
+                            <h2 id="career-journey-title">これまでの経歴</h2>
+                
+                            <div class="career-journey">
+                                <div id="career-journey-timeline"></div>
+                            </div>
+                        </section>
                     </div>
-
-                </aside>
-
-            </div>
-
+                </details>
+            </aside>
         </section>
 
-
-        <!-- =================================================
-             02
-             DECISION PROCESS
-
-             役割：
-             「なぜその道を選んだのか」を読む。
-
-             01 きっかけ
-             02 迷い
-             03 判断軸
-             04 最後の決め手
-
-             結果・学びはここには置かない。
-        ================================================== -->
-
+        <!-- 02. 公開本文と登録案内 -->
         <section
-            class="
-                career-gps-section
-                career-decision-story-section
-                career-turning-section
-            "
+            class="career-gps-section career-reading-process"
             id="career-turning-section"
+            hidden
         >
+            <div id="career-turning-list"></div>
 
-            <div class="career-section-header">
-
-                <div class="career-section-header__main">
-
-                    <p class="career-section-label">
-                        DECISION PROCESS
-                    </p>
-
-
-                    <h2 class="career-section-title">
-                        この選択を、どう決めたのか
-                    </h2>
-
-                </div>
-
-
-                <p class="career-section-description">
-                    何がきっかけで、
-                    何に迷い、
-                    何を大切にして、
-                    最後に何が決め手になったのか。
-                </p>
-
-            </div>
-
-
-            <div
-                class="career-turning-list"
-                id="career-turning-list"
-            >
-            </div>
-
-
-            <!-- =============================================
-                 Guest Value Wall
-
-                 未ログイン時は、
-                 「最後の決め手」以降を価値として残す。
-            ============================================== -->
-
-            <div
-                class="career-value-wall"
+            <aside
+                class="career-reading-gate"
                 id="career-value-wall"
+                aria-labelledby="career-reading-gate-title"
                 hidden
             >
-
-                <div class="career-value-wall__fade">
+                <div class="career-reading-gate__icon" aria-hidden="true">
+                    <svg
+                        viewBox="0 0 32 36"
+                        width="28"
+                        height="32"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                    >
+                        <rect x="5" y="15" width="22" height="17" rx="3"/>
+                        <path d="M10 15V10a6 6 0 0 1 12 0v5M16 22v4"/>
+                    </svg>
                 </div>
 
+                <div class="career-reading-gate__message">
+                    <h2
+                        class="career-reading-question"
+                        id="career-reading-gate-title"
+                    ></h2>
 
-                <div class="career-value-wall__content">
+                    <p
+                        class="career-reading-gate__description"
+                        id="career-reading-gate-description"
+                    ></p>
 
-                    <p class="career-value-wall__eyebrow">
-                        CONTINUE THE DECISION
-                    </p>
+                    <ul
+                        class="career-reading-gate__benefits"
+                        id="career-reading-benefits"
+                    ></ul>
+                </div>
 
-
-                    <h3 class="career-value-wall__title">
-                        この選択の続きを読む
-                    </h3>
-
-
-                    <p class="career-value-wall__description">
-                        無料登録すると、
-                        最後に何が決め手になったのか、
-                        実際に選んだあとどうなったのか、
-                        本人が今どう振り返っているのかまで確認できます。
-                    </p>
-
-
-                    <div class="career-value-wall__benefits">
-
-                        <span>
-                            最後の決め手
-                        </span>
-
-                        <span>
-                            選択後の結果
-                        </span>
-
-                        <span>
-                            学び
-                        </span>
-
-                        <span>
-                            今の振り返り
-                        </span>
-
-                    </div>
-
-
+                <div class="career-reading-gate__actions">
                     <a
                         href="Register.html"
-                        class="career-value-wall__cta"
+                        id="career-reading-gate-cta"
+                        class="career-reading-gate__cta career-value-wall__cta"
                     >
-                        無料で続きを読む
+                        無料登録して続きを読む
                     </a>
 
-
-                    <p class="career-value-wall__login">
-
-                        すでに登録済みの方は
-
+                    <p class="career-reading-gate__login">
                         <a href="Login.html">
-                            ログイン
+                            登録済みの方はログイン
                         </a>
-
                     </p>
-
                 </div>
-
-            </div>
+            </aside>
 
         </section>
 
@@ -779,6 +596,7 @@
                 career-outcome-section
             "
             id="career-outcome-section"
+            hidden
         >
 
             <div class="career-section-header">
@@ -1169,6 +987,30 @@
 
 
         <!-- =================================================
+             06-A
+             OTHER DECISIONS
+
+             同じ人物の別Decision。
+        ================================================== -->
+
+        <!-- 同じ人のほかのキャリア選択 -->
+        <section
+            class="career-gps-section career-other-decisions-section"
+            id="career-other-decisions-section"
+            hidden
+            >
+            <h2 class="career-other-decisions__heading">
+                この人の、ほかのキャリア選択
+            </h2>
+
+            <div
+                class="career-other-decisions"
+                id="career-other-decisions-list"
+            ></div>
+        </section>
+
+
+        <!-- =================================================
             CAREER TALK
         ================================================== -->
 
@@ -1190,7 +1032,7 @@
                 </p>
 
                 <h2 class="career-talk-card__title">
-                    この経験を、本人に直接聞いてみる
+                    この経験を、本人に聞いてみる
                 </h2>
 
                 <p class="career-talk-card__description">
@@ -1245,162 +1087,22 @@
         </section>
 
 
-        <!-- =================================================
-             05
-             CAREER CONTEXT
-
-             役割：
-             Decisionの主役ではなく、
-             その選択を理解するための背景。
-
-             意思決定→結果→振り返り
-             を読み終えた後に置く。
-        ================================================== -->
-
-        <section
-            class="
-                career-gps-section
-                career-journey-section
-            "
-            id="career-journey-section"
-        >
-
-            <div class="career-section-header">
-
-                <div class="career-section-header__main">
-
-                    <p class="career-section-label">
-                        CAREER CONTEXT
-                    </p>
-
-
-                    <h2 class="career-section-title">
-                        この人は、どんな道を歩んできた？
-                    </h2>
-
-                </div>
-
-
-                <p class="career-section-description">
-                    この意思決定の背景にある、
-                    これまでの会社や役割の変化を
-                    時系列で確認します。
-                </p>
-
-            </div>
-
-
-            <div class="career-journey">
-
-                <div
-                    class="career-journey__timeline"
-                    id="career-journey-timeline"
-                >
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             06-A
-             OTHER DECISIONS
-
-             同じ人物の別Decision。
-        ================================================== -->
-
-        <section
-            class="
-                career-gps-section
-                career-other-decisions-section
-            "
-            id="career-other-decisions-section"
-            hidden
-        >
-
-            <div class="career-section-header">
-
-                <div class="career-section-header__main">
-
-                    <p class="career-section-label">
-                        OTHER DECISIONS
-                    </p>
-
-
-                    <h2 class="career-section-title">
-                        この人の、ほかのキャリア選択
-                    </h2>
-
-                </div>
-
-
-                <p class="career-section-description">
-                    この人が別の分岐で、
-                    どんなことに迷い、
-                    何を選んだのかも見ることができます。
-                </p>
-
-            </div>
-
-
-            <div
-                class="career-other-decisions"
-                id="career-other-decisions-list"
-            >
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             06-B
-             SAME DILEMMA / NEXT STORY
-
-             同じ迷いを経験した別の人へ。
-        ================================================== -->
-
-        <section
-            class="career-next-story"
-            id="career-next-story"
-        >
-
+        <!-- ほかの人の体験談へ -->
+        <section class="career-next-story" id="career-next-story">
             <div class="career-next-story__inner">
-
-                <p class="career-section-label">
-                    SAME DILEMMA
-                </p>
-
-
                 <h2 class="career-next-story__title">
-                    同じ迷いを経験した、
-                    別の人の選択も見てみる
+                    自分に近い体験談を、もう少し探す
                 </h2>
-
-
-                <p class="career-next-story__description">
-                    同じ分岐に立っていても、
-                    選んだ道も、その後の結果も人によって異なります。
-                    別のCareer Storyと比べてみましょう。
-                </p>
-
 
                 <a
                     href="Career_overview.html"
                     class="career-next-story__cta"
                     id="career-next-story-link"
                 >
-
-                    同じ迷いのCareer Storyを見る
-
-                    <span aria-hidden="true">
-                        →
-                    </span>
-
+                    ほかの人の体験談を探す
+                    <span aria-hidden="true">→</span>
                 </a>
-
             </div>
-
         </section>
 
 
