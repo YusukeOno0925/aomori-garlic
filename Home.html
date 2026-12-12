@@ -76,6 +76,32 @@
     }
   }
   </script>
+<style id="home-search-topics-style">
+#home-search-topics { margin: 0 0 24px; }
+#home-search-topics p {
+  margin: 0 0 10px; color: var(--gps-navy, #0d2744);
+  font-size: 15px; font-weight: 700;
+}
+#home-search-topics ul {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin: 0; padding: 0; list-style: none;
+}
+#home-search-topics li { max-width: 100%; }
+#home-search-topics a {
+  display: inline-flex; align-items: center; box-sizing: border-box;
+  min-height: 44px; max-width: 100%; padding: 10px 14px;
+  border: 1px solid var(--gps-line, #dce5ee); border-radius: 24px;
+  background: #fff; color: var(--gps-blue, #1d5f9e);
+  font-size: 15px; line-height: 1.5; text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#home-search-topics a:hover {
+  background: #f5f9fc; border-color: #1d5f9e;
+}
+#home-search-topics a:focus-visible {
+  outline: 2px solid #1d5f9e; outline-offset: 3px;
+}
+</style>
 </head>
 
 <body class="home-page">
@@ -730,6 +756,15 @@
             </a>
         </div>
     
+        <nav id="home-search-topics" aria-labelledby="home-search-topics-title">
+            <p id="home-search-topics-title">悩みから経験談を探す</p>
+            <ul>
+                <li><a href="Career_overview.html?theme=change&amp;dilemma=income">年収・待遇で転職を迷う</a></li>
+                <li><a href="Career_overview.html?theme=change&amp;dilemma=relationship">人間関係で転職を迷う</a></li>
+                <li><a href="Career_overview.html?theme=change&amp;dilemma=growth">成長のために転職を迷う</a></li>
+            </ul>
+        </nav>
+
         <!-- ログイン済みのカード -->
         <div
             id="similar-stories-list"
