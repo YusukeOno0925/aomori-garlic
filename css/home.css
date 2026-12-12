@@ -1374,3 +1374,76 @@
       --founder-photo-size: 64px;
     }
   }
+
+
+/* ホーム冒頭から体験談を選ぶ */
+.home-story-entry {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.career-gps-home .home-story-entry__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 14px;
+  min-height: 60px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--gps-line);
+  border-left: 3px solid var(--gps-blue);
+  border-radius: 6px;
+  color: var(--gps-navy);
+  text-align: left;
+  text-decoration: none;
+}
+
+.home-story-entry__topic {
+  grid-column: 1;
+  color: var(--gps-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.home-story-entry__title {
+  grid-column: 1;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.home-story-entry__link::after {
+  content: "";
+  grid-area: 1 / 2 / 3 / 3;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border-top: 2px solid var(--gps-blue);
+  border-right: 2px solid var(--gps-blue);
+  transform: rotate(45deg);
+}
+
+.career-gps-home .home-story-entry__link:is(:hover, :focus-visible) {
+  background: var(--gps-soft);
+  border-color: var(--gps-blue);
+}
+
+.home-story-entry-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: 4px;
+}
+
+.career-gps-home .home-story-entry-secondary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gps-blue);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
