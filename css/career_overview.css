@@ -1696,16 +1696,37 @@ main.career-overview-page {
   min-height: 3lh;
 }
 
-/* 1列表示ではプロフィールだけのカードも縦長にする */
-@media (max-width: 768px) {
-  #career-list > .career-story-card {
-    min-height: min(95vw, 450px);
-  }
-}
+/* =====================================================
+   スマホのカードサイズ・余白の最適化
+   ===================================================== */
 
-/* スマホのカード幅をホームと揃える */
-@media (max-width: 700px) {
-  #career-list {
-    width: min(100%, 86vw, 350px);
+   @media (max-width: 768px) {
+
+    /* 情報量に応じて高さを調整 */
+    #career-list {
+      grid-auto-rows: auto;
+    }
+  
+    /* 経歴の不要な空白を解消 */
+    #career-list .career-gps-journey__stage {
+      min-height: 0;
+    }
+  
+    /* 体験談の補足情報がない場合の余白 */
+    #career-list .career-gps-story-title:has(
+      + .career-gps-story-section
+    ) {
+      margin-bottom: 20px;
+    }
+  
   }
-}
+  
+  @media (max-width: 700px) {
+  
+    /* 情報が少ない場合も縦長のカードを維持 */
+    #career-list > .career-story-card,
+    #career-list .career-gps-story-card {
+      min-height: min(95vw, 380px);
+    }
+  
+  }
