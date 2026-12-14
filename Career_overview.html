@@ -2,1494 +2,839 @@
 <html lang="ja">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <!-- SEO -->
+    <title>転職・社内異動の体験談一覧｜大学名・会社名から探す - Career GPS</title>
 
+    <meta name="description"
+        content="大学名・会社名・職種からキャリアの体験談を検索。転職した人、今の会社に残った人、社内異動した人が何に迷い、どう決めたかを読み比べられます。">
 
-    <!-- =====================================================
-         SEO
-         ===================================================== -->
+    <!-- OGP -->
+    <meta property="og:title"
+        content="転職・社内異動の体験談一覧｜大学名・会社名から探す - Career GPS">
 
-    <title>
-        キャリアの選択とその後を探す｜Career GPS - インノーマル
-    </title>
+    <meta property="og:description"
+        content="大学名・会社名・職種からキャリアの体験談を検索。転職した人、今の会社に残った人、社内異動した人が何に迷い、どう決めたかを読み比べられます。">
 
+    <meta property="og:image"
+        content="https://www.imnormal.jp/images/ogp-career-overview.jpg">
 
-    <meta
-        name="description"
-        content="転職するか、残るか、社内異動するか。同じような迷いを経験した人が、何を選び、何を大切にし、その後どうなったのかを探せるCareer GPS。"
-    >
+    <meta property="og:url"
+        content="https://www.imnormal.jp/Career_overview.html">
 
+    <meta property="og:type" content="website">
 
-    <meta
-        property="og:title"
-        content="キャリアの選択とその後を探す｜Career GPS - インノーマル"
-    >
+    <!-- canonicalはJSでページ・テーマごとに設定 -->
 
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/career_overview.css?v=20261214-2">
 
-    <meta
-        property="og:description"
-        content="同じような迷いにいた人の、違う選択とその後から、自分の次の一歩を考えるCareer GPS。"
-    >
-
-
-    <meta
-        property="og:image"
-        content="https://www.imnormal.jp/images/ogp-career-overview.jpg"
-    >
-
-
-    <meta
-        property="og:url"
-        content="https://www.imnormal.jp/Career_overview.html"
-    >
-
-
-    <meta
-        property="og:type"
-        content="website"
-    >
-
-
-    <meta
-        name="keywords"
-        content="Career GPS, キャリア選択, 転職, 現職継続, 社内異動, キャリアストーリー, キャリア意思決定, インノーマル"
-    >
-
-
-
-    <!-- =====================================================
-         CSS
-         ===================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="css/styles.css"
-    >
-
-
-    <link
-        rel="stylesheet"
-        href="css/career_overview.css"
-    >
-
-
-
-    <!-- =====================================================
-         Font
-         ===================================================== -->
-
+    <!-- Font -->
     <link
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
-        rel="stylesheet"
-    >
+        rel="stylesheet">
 
+    <!-- Libraries -->
+    <script defer src="https://d3js.org/d3.v6.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-
-    <!-- =====================================================
-         Libraries
-         既存互換のため維持
-         ===================================================== -->
-
-    <script src="https://d3js.org/d3.v6.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-
-
-    <!-- =====================================================
-         Google Ads / GA4
-         ===================================================== -->
-
-    <script
-        async
-        src="https://www.googletagmanager.com/gtag/js?id=AW-16918246955"
-    ></script>
-
-
-    <script>
-
-        window.dataLayer =
-            window.dataLayer || [];
-
-
-        function gtag() {
-
-            dataLayer.push(
-                arguments
-            );
-
-        }
-
-
-        gtag(
-            'js',
-            new Date()
-        );
-
-
-        // Google広告
-        gtag(
-            'config',
-            'AW-16918246955'
-        );
-
-
-        // GA4
-        gtag(
-            'config',
-            'G-P2QH62VTEX'
-        );
-
+    <!-- Google Ads / GA4 -->
+    <script async
+        src="https://www.googletagmanager.com/gtag/js?id=AW-16918246955">
     </script>
 
+    <script>
+        window.dataLayer = window.dataLayer || [];
 
-
-    <!-- =====================================================
-         Structured Data
-         ===================================================== -->
-
-    <script type="application/ld+json">
-
-        {
-            "@context": "https://schema.org",
-
-            "@type": "BreadcrumbList",
-
-            "itemListElement": [
-
-                {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "ホーム",
-                    "item": "https://www.imnormal.jp/Home.html"
-                },
-
-                {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "Career GPS",
-                    "item": "https://www.imnormal.jp/Career_overview.html"
-                }
-
-            ]
-
+        function gtag() {
+            dataLayer.push(arguments);
         }
 
+        gtag('js', new Date());
+
+        // Google広告
+        gtag('config', 'AW-16918246955');
+
+        // GA4
+        gtag('config', 'G-P2QH62VTEX');
+    </script>
+
+    <!-- 構造化データ -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "ホーム",
+                "item": "https://www.imnormal.jp/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "キャリアの体験談一覧",
+                "item": "https://www.imnormal.jp/Career_overview.html"
+            }
+        ]
+    }
     </script>
 
 </head>
 
-
-
 <body>
 
-
-
-    <!-- =====================================================
-         HEADER
-         ===================================================== -->
-
+    <!-- HEADER -->
     <header>
-
         <div class="header-content">
 
-
-            <!-- Logo -->
-
-            <a
-                href="Home.html"
-                class="logo-link"
-            >
-
+            <a href="/" class="logo-link">
                 <img
                     src="images/company-logo.jpg"
                     alt="インノーマルのロゴ"
-                    class="logo-image"
-                >
+                    class="logo-image">
 
-
-                <span
-                    class="logo"
-                    aria-label="インノーマル"
-                >
+                <span class="logo" aria-label="インノーマル">
                     インノーマル
                 </span>
-
             </a>
-
-
-
-            <!-- Lead -->
 
             <p class="lead-text">
                 〜キャリアの未来を共に創る〜
             </p>
 
-
-
-            <!-- Login / Register -->
-
             <div class="login-button-container">
 
-                <a
-                    href="/Register.html"
-                    class="header-register-btn"
-                >
+                <a href="/Register.html" class="header-register-btn">
                     新規登録
                 </a>
 
-
-                <a
-                    href="Login.html"
+                <a href="Login.html"
                     id="login-button"
                     class="login-button"
-                    style="display: none;"
-                >
+                    style="display: none;">
                     ログイン
                 </a>
 
-
-                <a
-                    href="#"
+                <a href="#"
                     id="logout-button"
                     class="login-button"
-                    style="display: none;"
-                >
+                    style="display: none;">
                     ログアウト
                 </a>
 
             </div>
 
-
-
-            <!-- Hamburger -->
-
-            <div class="hamburger-menu">
-                ☰
-            </div>
+            <div class="hamburger-menu">☰</div>
 
         </div>
-
     </header>
 
-
-
-    <!-- =====================================================
-         SIDE MENU
-         ===================================================== -->
-
-    <aside
-        class="main-menu"
-        id="main-menu"
-    >
+    <!-- SIDE MENU -->
+    <aside class="main-menu" id="main-menu">
 
         <nav>
-
             <ul>
 
-
                 <li>
-
-                    <a href="Home.html">
-
-                        <img
-                            src="images/home-icon.png"
-                            alt="ホームアイコン"
-                        >
-
+                    <a href="/">
+                        <img src="images/home-icon.png"
+                            alt="ホームアイコン">
                         ホーム
-
                     </a>
-
                 </li>
 
-
-
                 <li>
-
-                    <a
-                        href="Career_overview.html"
-                        class="active"
-                    >
-
-                        <img
-                            src="images/career-icon.png"
-                            alt="キャリアストーリーアイコン"
-                        >
-
+                    <a href="Career_overview.html" class="active">
+                        <img src="images/career-icon.png"
+                            alt="キャリアストーリーアイコン">
                         キャリアストーリー
-
                     </a>
-
                 </li>
 
-
                 <li>
-
                     <a href="Mypage.html">
-
-                        <img
-                            src="images/mypage-icon.png"
-                            alt="マイページアイコン"
-                        >
-
+                        <img src="images/mypage-icon.png"
+                            alt="マイページアイコン">
                         My Page
-
                     </a>
-
                 </li>
 
-
-
                 <li>
-
                     <a href="Announcements.html">
-
-                        <img
-                            src="images/notification-icon.png"
-                            alt="お知らせアイコン"
-                        >
-
+                        <img src="images/notification-icon.png"
+                            alt="お知らせアイコン">
                         お知らせ
-
                     </a>
-
                 </li>
-
-
 
                 <li>
-
                     <a href="Contact.html">
-
-                        <img
-                            src="images/contact-icon.png"
-                            alt="問い合わせアイコン"
-                        >
-
+                        <img src="images/contact-icon.png"
+                            alt="問い合わせアイコン">
                         お問い合わせ
-
                     </a>
-
                 </li>
-
 
             </ul>
-
         </nav>
 
     </aside>
 
+    <!-- MAIN -->
+    <main class="career-overview-page" id="career-overview-page">
 
+        <!-- HERO -->
+        <section class="career-overview-hero">
 
-    <!-- =====================================================
-         MAIN
-         ===================================================== -->
+            <div class="career-overview-hero__content">
 
-    <main
-        class="career-overview-page"
-        id="career-overview-page"
-    >
+                <p id="career-overview-eyebrow" class="overview-eyebrow">
+                    CAREER GPS
+                </p>
 
+                <h1 id="career-overview-title">
+                    転職、社内異動、それとも残る？<br>
+                    経験者の決め手を探す。
+                </h1>
 
+                <p id="career-overview-lead" class="overview-lead">
+                    自分と似た経歴の人が、何に迷い、どう決めたか。体験談の冒頭は登録なしで読めます。
+                </p>
 
-        <!-- =================================================
-             HERO
-             ================================================= -->
+            </div>
 
-            <section class="career-overview-hero">
-                <div class="career-overview-hero__content">
-                    <p id="career-overview-eyebrow" class="overview-eyebrow">
-                        CAREER GPS
-                    </p>
-            
-                    <h1 id="career-overview-title">
-                        経験を知って、<br>話してみたい人を探す。
-                    </h1>
-            
-                    <p id="career-overview-lead" class="overview-lead">
-                        経歴や仕事選びの考え方から、気になる人の経験を探せます。<br>
-                        相談の受付・料金は、各プロフィールでご確認ください。
-                    </p>
-                </div>
-            </section>
-            
-            <nav class="career-view-switch" aria-label="キャリアの探し方">
-                <a
-                    href="Career_overview.html"
-                    data-career-view="people"
-                >
-                    会社・経歴から探す
-                </a>
-            
-                <a
-                    href="Career_overview.html?theme=change"
-                    data-career-view="change"
-                >
-                    転職の迷いから探す
-                </a>
-            </nav>
+        </section>
 
+        <!-- 一覧切り替え -->
+        <nav class="career-view-switch" aria-label="キャリアの探し方">
 
+            <a href="Career_overview.html"
+                data-career-view="people">
+                大学・会社から探す
+            </a>
 
-        <!-- =================================================
-             NORMAL SEARCH
-             通常一覧モードのみ
-             ================================================= -->
+            <a href="Career_overview.html?theme=change"
+                data-career-view="change">
+                転職の迷いから探す
+            </a>
 
-        <section
-            class="career-search-panel"
-            id="career-search-panel"
-        >
+        </nav>
 
+        <!-- 通常一覧の検索欄 -->
+        <section class="career-search-panel" id="career-search-panel">
 
             <div class="career-search-main">
 
-
-                <!-- Keyword -->
-
-                <label
-                    class="
-                        career-search-field
-                        career-search-field--keyword
-                    "
-                    for="search"
-                >
-
+                <!-- キーワード検索 -->
+                <label class="career-search-field career-search-field--keyword"
+                    for="search">
 
                     <span class="career-search-label">
-                        キーワードで検索
+                        キーワード検索
+                        <span class="career-search-hint">
+                            スペースで複数指定
+                        </span>
                     </span>
 
-
                     <span class="career-search-input-wrap">
-
 
                         <input
                             type="search"
                             id="search"
-                            placeholder="職種・業界・会社・キーワード"
-                            autocomplete="off"
-                        >
+                            placeholder="大学名・会社名・職種など"
+                            enterkeyhint="search"
+                            aria-controls="career-list"
+                            autocomplete="off">
 
-
-                        <span
-                            class="career-search-icon"
-                            aria-hidden="true"
-                        >
+                        <span class="career-search-icon" aria-hidden="true">
                             ⌕
                         </span>
 
-
                     </span>
-
 
                 </label>
 
+                <!-- 業界 -->
+                <label class="career-search-field" for="filter-industry">
 
-
-                <!-- Industry -->
-
-                <label
-                    class="career-search-field"
-                    for="filter-industry"
-                >
-
-
-                    <span class="career-search-label">
-                        業界
-                    </span>
-
+                    <span class="career-search-label">業界</span>
 
                     <select id="filter-industry">
-
-                        <option value="">
-                            すべて
-                        </option>
-
+                        <option value="">すべて</option>
                     </select>
-
 
                 </label>
 
+                <!-- 年代 -->
+                <label class="career-search-field" for="filter-age">
 
-
-                <!-- Age -->
-
-                <label
-                    class="career-search-field"
-                    for="filter-age"
-                >
-
-
-                    <span class="career-search-label">
-                        年代
-                    </span>
-
+                    <span class="career-search-label">年代</span>
 
                     <select id="filter-age">
-
-                        <option value="">
-                            すべて
-                        </option>
-
-
-                        <option value="20">
-                            20代
-                        </option>
-
-
-                        <option value="30">
-                            30代
-                        </option>
-
-
-                        <option value="40">
-                            40代
-                        </option>
-
-
-                        <option value="50">
-                            50代以上
-                        </option>
-
+                        <option value="">すべて</option>
+                        <option value="20">20代</option>
+                        <option value="30">30代</option>
+                        <option value="40">40代</option>
+                        <option value="50">50代以上</option>
                     </select>
-
 
                 </label>
 
+                <!-- 年収 -->
+                <label class="career-search-field" for="filter-income">
 
-
-                <!-- Income -->
-
-                <label
-                    class="career-search-field"
-                    for="filter-income"
-                >
-
-
-                    <span class="career-search-label">
-                        年収
-                    </span>
-
+                    <span class="career-search-label">年収</span>
 
                     <select id="filter-income">
-
-
-                        <option value="">
-                            すべて
-                        </option>
-
-
-                        <option value="〜400万円">
-                            ～400万円
-                        </option>
-
-
-                        <option value="401〜500万円">
-                            401～500万円
-                        </option>
-
-
-                        <option value="501〜600万円">
-                            501～600万円
-                        </option>
-
-
-                        <option value="601〜700万円">
-                            601～700万円
-                        </option>
-
-
-                        <option value="701〜800万円">
-                            701～800万円
-                        </option>
-
-
-                        <option value="801〜900万円">
-                            801～900万円
-                        </option>
-
-
-                        <option value="901〜1000万円">
-                            901～1000万円
-                        </option>
-
-
-                        <option value="1001〜1500万円">
-                            1001～1500万円
-                        </option>
-
-
-                        <option value="1501万円〜">
-                            1501万円～
-                        </option>
-
-
+                        <option value="">すべて</option>
+                        <option value="〜400万円">～400万円</option>
+                        <option value="401〜500万円">401～500万円</option>
+                        <option value="501〜600万円">501～600万円</option>
+                        <option value="601〜700万円">601～700万円</option>
+                        <option value="701〜800万円">701～800万円</option>
+                        <option value="801〜900万円">801～900万円</option>
+                        <option value="901〜1000万円">901～1000万円</option>
+                        <option value="1001〜1500万円">1001～1500万円</option>
+                        <option value="1501万円〜">1501万円～</option>
                     </select>
-
 
                 </label>
 
-
-
-                <!-- Reset -->
-
+                <!-- リセット -->
                 <button
                     type="button"
                     id="reset-career-filter"
-                    class="career-filter-reset"
-                >
+                    class="career-filter-reset">
                     条件をリセット
                 </button>
 
-
             </div>
 
-
-
-            <!-- =================================================
-                 Theme Filter
-                 通常一覧モードのみ
-                 ================================================= -->
-
+            <!-- テーマ検索 -->
             <div class="career-theme-area">
 
-
                 <p class="career-theme-title">
-                    今のあなたに近いテーマは？
+                    関心のあるテーマ
                 </p>
 
+                <div id="career-theme-list" class="career-theme-list">
 
-                <div
-                    id="career-theme-list"
-                    class="career-theme-list"
-                >
-
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip active"
-                        data-theme=""
-                    >
+                        data-theme="">
                         すべて
                     </button>
 
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip"
-                        data-theme="お金"
-                    >
+                        data-theme="お金">
                         #年収UP
                     </button>
 
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip"
-                        data-theme="やりがい"
-                    >
+                        data-theme="やりがい">
                         #やりがい
                     </button>
 
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip"
-                        data-theme="転職"
-                    >
+                        data-theme="転職">
                         #キャリアチェンジ
                     </button>
 
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip"
-                        data-theme="専門"
-                    >
+                        data-theme="専門">
                         #専門性
                     </button>
 
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip"
-                        data-theme="マネジメント"
-                    >
+                        data-theme="マネジメント">
                         #マネジメント
                     </button>
 
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="career-theme-chip"
-                        data-theme="起業"
-                    >
+                        data-theme="起業">
                         #独立・起業
                     </button>
 
-
                 </div>
-
 
             </div>
 
-
         </section>
 
-
-
-        <!-- =================================================
-             DECISION EXPLORER
-             theme=change 専用
-             ================================================= -->
-
+        <!-- 転職の迷いから探す -->
         <section
             id="career-decision-path-panel"
-            class="
-                career-decision-path-panel
-                career-decision-explorer
-            "
+            class="career-decision-path-panel career-decision-explorer"
             aria-labelledby="career-decision-explorer-title"
-            hidden
-        >
-
-
-
-            <!-- =================================================
-                 Explorer Intro
-                 ================================================= -->
+            hidden>
 
             <div class="career-decision-explorer__intro">
-
 
                 <p class="overview-eyebrow">
                     DECISION EXPLORER
                 </p>
 
-
                 <h2 id="career-decision-explorer-title">
-
-                    同じ迷いから、
-                    違う選択とその後を探す。
-
+                    同じ迷いから、違う選択とその後を探す。
                 </h2>
 
-
                 <p class="career-decision-explorer__lead">
-
-                    まず「何に迷っていた人か」を選び、
-                    その人たちが実際にどんな道を選んだのかを
-                    見てみましょう。
-
+                    まず「何に迷っていた人か」を選び、その人たちが実際にどんな道を選んだのかを見てみましょう。
                 </p>
-
 
             </div>
 
-
-
-            <!-- =================================================
-                 01 YOUR DILEMMA
-                 ================================================= -->
-
+            <!-- 迷いの種類 -->
             <div class="career-decision-filter-block">
-
 
                 <div class="career-decision-filter-block__heading">
 
-
                     <div class="career-decision-filter-block__title">
 
-
-                        <span class="career-decision-filter-step">
-                            01
-                        </span>
-
+                        <span class="career-decision-filter-step">01</span>
 
                         <div>
-
 
                             <p class="career-decision-filter-eyebrow">
                                 YOUR DILEMMA
                             </p>
 
-
-                            <h3>
-                                どんなことで迷っていた人を見る？
-                            </h3>
-
+                            <h3>どんなことで迷っていた人を見る？</h3>
 
                         </div>
 
-
                     </div>
 
-
                 </div>
-
-
 
                 <div
                     id="career-dilemma-filter"
                     class="career-dilemma-filter"
                     role="group"
-                    aria-label="迷いの種類で絞り込む"
-                >
+                    aria-label="迷いの種類で絞り込む">
+
                     <a
                         href="Career_overview.html?theme=change"
                         class="career-dilemma-button active"
-                        data-dilemma-group=""
-                    >
+                        data-dilemma-group="">
+
                         <span>すべて</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="all"
-                        >0</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="all">0</span>
+
                     </a>
 
                     <a
                         href="Career_overview.html?theme=change&amp;dilemma=growth"
                         class="career-dilemma-button"
-                        data-dilemma-group="growth"
-                    >
+                        data-dilemma-group="growth">
+
                         <span>成長機会</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="growth"
-                        >0</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="growth">0</span>
+
                     </a>
 
                     <a
                         href="Career_overview.html?theme=change&amp;dilemma=income"
                         class="career-dilemma-button"
-                        data-dilemma-group="income"
-                    >
+                        data-dilemma-group="income">
+
                         <span>年収・待遇</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="income"
-                        >0</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="income">0</span>
+
                     </a>
 
                     <a
                         href="Career_overview.html?theme=change&amp;dilemma=workstyle"
                         class="career-dilemma-button"
-                        data-dilemma-group="workstyle"
-                    >
+                        data-dilemma-group="workstyle">
+
                         <span>働き方・生活</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="workstyle"
-                        >0</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="workstyle">0</span>
+
                     </a>
 
                     <a
                         href="Career_overview.html?theme=change&amp;dilemma=role"
                         class="career-dilemma-button"
-                        data-dilemma-group="role"
-                    >
+                        data-dilemma-group="role">
+
                         <span>仕事内容・役割</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="role"
-                        >0</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="role">0</span>
+
                     </a>
 
                     <a
                         href="Career_overview.html?theme=change&amp;dilemma=relationship"
                         class="career-dilemma-button"
-                        data-dilemma-group="relationship"
-                    >
+                        data-dilemma-group="relationship">
+
                         <span>人間関係・組織</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="relationship"
-                        >0</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="relationship">0</span>
+
                     </a>
 
                     <a
                         href="Career_overview.html?theme=change&amp;dilemma=stability"
                         class="career-dilemma-button"
-                        data-dilemma-group="stability"
-                    >
-                        <span>安定・将来不安</span>
-                        <span
-                            class="career-dilemma-count"
-                            data-dilemma-group-count="stability"
-                        >0</span>
-                    </a>
-                </div>
+                        data-dilemma-group="stability">
 
+                        <span>安定・将来不安</span>
+
+                        <span class="career-dilemma-count"
+                            data-dilemma-group-count="stability">0</span>
+
+                    </a>
+
+                </div>
 
             </div>
 
-
-
             <div
                 class="career-decision-explorer__divider"
-                aria-hidden="true"
-            ></div>
+                aria-hidden="true">
+            </div>
 
-
-
-            <!-- =================================================
-                 02 CHOICE
-                 ================================================= -->
-
+            <!-- 選択した道 -->
             <div class="career-decision-filter-block">
-
 
                 <div class="career-decision-filter-block__heading">
 
-
                     <div class="career-decision-filter-block__title">
 
-
-                        <span class="career-decision-filter-step">
-                            02
-                        </span>
-
+                        <span class="career-decision-filter-step">02</span>
 
                         <div>
-
 
                             <p class="career-decision-filter-eyebrow">
                                 CHOICE
                             </p>
 
-
-                            <h3>
-                                実際に選んだ道は？
-                            </h3>
-
+                            <h3>実際に選んだ道は？</h3>
 
                         </div>
 
-
                     </div>
 
-
                 </div>
 
-
-
-                <div
-                    class="career-decision-path-filter"
+                <div class="career-decision-path-filter"
                     role="group"
-                    aria-label="実際に選んだ道で絞り込む"
-                >
-
-
-                    <!-- All -->
+                    aria-label="実際に選んだ道で絞り込む">
 
                     <button
                         type="button"
-                        class="
-                            career-decision-path-button
-                            active
-                        "
-                        data-decision-path=""
-                    >
+                        class="career-decision-path-button active"
+                        data-decision-path="">
 
-                        <span>
-                            すべて
-                        </span>
+                        <span>すべて</span>
 
-
-                        <span
-                            class="career-decision-path-count"
-                            data-decision-path-count="all"
-                        >
-                            0
-                        </span>
+                        <span class="career-decision-path-count"
+                            data-decision-path-count="all">0</span>
 
                     </button>
-
-
-
-                    <!-- Change -->
 
                     <button
                         type="button"
                         class="career-decision-path-button"
-                        data-decision-path="change"
-                    >
+                        data-decision-path="change">
 
-                        <span>
-                            転職した
-                        </span>
+                        <span>転職した</span>
 
-
-                        <span
-                            class="career-decision-path-count"
-                            data-decision-path-count="change"
-                        >
-                            0
-                        </span>
+                        <span class="career-decision-path-count"
+                            data-decision-path-count="change">0</span>
 
                     </button>
-
-
-
-                    <!-- Stay -->
 
                     <button
                         type="button"
                         class="career-decision-path-button"
-                        data-decision-path="stay"
-                    >
+                        data-decision-path="stay">
 
-                        <span>
-                            残った
-                        </span>
+                        <span>残った</span>
 
-
-                        <span
-                            class="career-decision-path-count"
-                            data-decision-path-count="stay"
-                        >
-                            0
-                        </span>
+                        <span class="career-decision-path-count"
+                            data-decision-path-count="stay">0</span>
 
                     </button>
-
-
-
-                    <!-- Internal -->
 
                     <button
                         type="button"
                         class="career-decision-path-button"
-                        data-decision-path="internal"
-                    >
+                        data-decision-path="internal">
 
-                        <span>
-                            社内異動した
-                        </span>
+                        <span>社内異動した</span>
 
-
-                        <span
-                            class="career-decision-path-count"
-                            data-decision-path-count="internal"
-                        >
-                            0
-                        </span>
+                        <span class="career-decision-path-count"
+                            data-decision-path-count="internal">0</span>
 
                     </button>
-
 
                 </div>
-
 
             </div>
 
-
         </section>
 
-
-
-        <!-- =================================================
-             CURRENT VIEW
-             theme=change 専用
-             ================================================= -->
-
+        <!-- CURRENT VIEW -->
         <section
             id="career-current-view"
             class="career-current-view"
-            hidden
-        >
-
+            hidden>
 
             <div class="career-current-view__main">
 
-
                 <div class="career-current-view__copy">
 
-
-                    <p class="overview-eyebrow">
-                        CURRENT VIEW
-                    </p>
-
+                    <p class="overview-eyebrow">CURRENT VIEW</p>
 
                     <h2 id="career-current-view-title">
-
                         転職するか迷った人の選択
-
                     </h2>
 
-
                     <p class="career-current-view__lead">
-
-                        同じ迷いから生まれた、
-                        それぞれの選択を見てみましょう。
-
+                        同じ迷いから生まれた、それぞれの選択を見てみましょう。
                     </p>
 
-
                 </div>
-
-
 
                 <div class="career-current-view__total">
 
+                    <strong id="career-current-view-count"
+                        aria-live="polite">0</strong>
 
-                    <strong
-                        id="career-current-view-count"
-                        aria-live="polite"
-                    >
-                        0
-                    </strong>
-
-
-                    <span>
-                        CAREER STORIES
-                    </span>
-
+                    <span>CAREER STORIES</span>
 
                 </div>
-
 
             </div>
 
+            <div class="career-current-view__routes"
+                aria-label="選択別のCareer Story件数">
 
+                <div class="career-current-view__route career-current-view__route--change"
+                    data-current-view-route="change">
 
-            <!-- 選択別件数 -->
-
-            <div
-                class="career-current-view__routes"
-                aria-label="選択別のCareer Story件数"
-            >
-
-
-                <!-- Change -->
-
-                <div
-                    class="career-current-view__route
-                           career-current-view__route--change"
-                    data-current-view-route="change"
-                >
-
-                    <span>
-                        転職した
-                    </span>
-
-
-                    <strong
-                        data-current-view-route-count="change"
-                    >
-                        0
-                    </strong>
+                    <span>転職した</span>
+                    <strong data-current-view-route-count="change">0</strong>
 
                 </div>
 
+                <div class="career-current-view__route career-current-view__route--stay"
+                    data-current-view-route="stay">
 
-
-                <!-- Stay -->
-
-                <div
-                    class="career-current-view__route
-                           career-current-view__route--stay"
-                    data-current-view-route="stay"
-                >
-
-                    <span>
-                        残った
-                    </span>
-
-
-                    <strong
-                        data-current-view-route-count="stay"
-                    >
-                        0
-                    </strong>
+                    <span>残った</span>
+                    <strong data-current-view-route-count="stay">0</strong>
 
                 </div>
 
+                <div class="career-current-view__route career-current-view__route--internal"
+                    data-current-view-route="internal">
 
-
-                <!-- Internal -->
-
-                <div
-                    class="career-current-view__route
-                           career-current-view__route--internal"
-                    data-current-view-route="internal"
-                >
-
-                    <span>
-                        社内異動した
-                    </span>
-
-
-                    <strong
-                        data-current-view-route-count="internal"
-                    >
-                        0
-                    </strong>
+                    <span>社内異動した</span>
+                    <strong data-current-view-route-count="internal">0</strong>
 
                 </div>
-
 
             </div>
-
 
         </section>
 
-
-
-        <!-- =================================================
-             STORIES
-             ================================================= -->
-
+        <!-- キャリア一覧 -->
         <section class="career-story-section">
-
 
             <div class="career-story-section__header">
 
-
                 <div>
 
-
-                    <p
-                        id="career-story-section-eyebrow"
-                        class="overview-eyebrow"
-                    >
+                    <p id="career-story-section-eyebrow"
+                        class="overview-eyebrow">
                         DISCOVER STORIES
                     </p>
 
-
-                    <h2 id="career-story-section-title">
-
-                        キャリアストーリー
-
+                    <h2 id="career-story-section-title" tabindex="-1">
+                        キャリアの体験談一覧
                     </h2>
 
-
-                    <p
-                        id="career-story-section-lead"
-                        class="career-story-section__lead"
-                    >
-
-                        何に迷い、
-                        何を大切にし、
-                        どんな道を選び、
-                        その後どうなったのかを見てみましょう。
-
+                    <p id="career-story-section-lead"
+                        class="career-story-section__lead">
+                        相談の受付状況や料金は、各プロフィールで確認できます。
                     </p>
-
 
                 </div>
 
-
-
-                <!-- Result Count -->
-
-                <p
-                    id="career-result-count"
+                <p id="career-result-count"
                     class="career-result-count"
                     aria-live="polite"
-                ></p>
-
+                    aria-atomic="true">
+                </p>
 
             </div>
 
-
-
-            <!-- Story List -->
-
-            <ul
-                id="career-list"
+            <!-- JSでカードを生成 -->
+            <ul id="career-list"
                 class="career-story-list"
-            >
-                <!-- JavaScriptで生成 -->
+                aria-busy="true">
             </ul>
 
-
-
-            <!-- Empty State -->
-
-            <div
-                id="career-empty-state"
+            <!-- 該当なし・取得エラー -->
+            <div id="career-empty-state"
                 class="career-empty-state"
-                hidden
-            >
-
+                hidden>
 
                 <p class="career-empty-state__title">
-
-                    条件に合うCareer Storyが見つかりませんでした
-
+                    条件に合う体験談が見つかりませんでした
                 </p>
-
 
                 <p>
-
-                    迷いや選択の条件を少し広げて
-                    探してみてください。
-
+                    キーワードを減らすか、絞り込み条件を広げてみてください。
                 </p>
 
+                <button id="career-overview-retry"
+                    type="button"
+                    hidden>
+                    もう一度読み込む
+                </button>
 
             </div>
 
-
-
-            <!-- Pagination -->
-
-            <div
-                id="pagination-container"
+            <!-- ページネーション -->
+            <nav id="pagination-container"
                 class="pagination"
-            ></div>
+                aria-label="体験談一覧のページ">
 
+                <a href="Career_overview.html?page=2#career-story-section-title">
+                    通常一覧の2ページ目へ
+                </a>
+
+            </nav>
+
+            <noscript>
+                <p>
+                    一覧の表示にはJavaScriptが必要です。
+                    <a href="/">ホームで体験談を読む</a>
+                </p>
+            </noscript>
 
         </section>
 
+        <!-- SEO・内部リンク -->
+        <nav class="career-related-topics"
+            aria-label="転職の悩み別の体験談">
 
+            <h2>転職で迷っていることから探す</h2>
 
-        <!-- =================================================
-             PERSONALIZED CTA
-             ================================================= -->
+            <ul>
 
+                <li>
+                    <a href="Career_overview.html?theme=change&amp;dilemma=income">
+                        年収・待遇を改善したい
+                    </a>
+                </li>
+
+                <li>
+                    <a href="Career_overview.html?theme=change&amp;dilemma=growth">
+                        もっと成長できる環境で働きたい
+                    </a>
+                </li>
+
+                <li>
+                    <a href="Career_overview.html?theme=change&amp;dilemma=relationship">
+                        職場の人間関係を変えたい
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <!-- 登録導線 -->
         <section class="career-overview-cta">
-
-
-            <div class="career-overview-cta__icon">
-
-                ◇
-
-            </div>
-
-
 
             <div class="career-overview-cta__content">
 
+                <p class="overview-eyebrow">MY CAREER GPS</p>
 
-                <p class="overview-eyebrow">
-
-                    MY CAREER GPS
-
-                </p>
-
-
-                <h2>
-
-                    あなたと近い人から、
-                    次の選択を考える。
-
-                </h2>
-
+                <h2>自分と似た経歴の人を探す</h2>
 
                 <p>
-
-                    無料登録すると、
-                    年代・職種・これまでのキャリアなどから、
-                    あなたに近いCareer Storyを探しやすくなります。
-
+                    無料登録して経歴を入力すると、年代や職種の近い人の体験談を探しやすくなります。
                 </p>
-
 
             </div>
 
-
-
-            <a
-                href="Register.html"
-                class="career-overview-cta__button"
-            >
-
-                無料登録してCareer GPSを使う
-
+            <a href="Register.html"
+                class="career-overview-cta__button">
+                無料登録する
             </a>
-
 
         </section>
 
-
     </main>
 
-
-
-    <!-- =====================================================
-         FOOTER
-         ===================================================== -->
-
+    <!-- FOOTER -->
     <footer>
-
 
         <div class="footer-content">
 
-
             <div class="footer-items">
 
+                <p>&copy; 2026 Imnormal</p>
 
-                <p>
-
-                    &copy; 2026 Imnormal
-
-                </p>
-
-
-
-                <a
-                    href="https://www.instagram.com/imnormal_official/"
+                <a href="https://www.instagram.com/imnormal_official/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Instagram"
-                >
+                    aria-label="Instagram">
 
-                    <img
-                        src="images/instagram-icon.png"
+                    <img src="images/instagram-icon.png"
                         alt="Instagram"
-                        class="instagram-icon"
-                    >
+                        class="instagram-icon">
 
                 </a>
 
-
-
-                <a
-                    href="https://www.linkedin.com/company/105660424/admin/page-posts/published/"
+                <a href="https://www.linkedin.com/company/105660424/admin/page-posts/published/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                >
+                    aria-label="LinkedIn">
 
-                    <img
-                        src="images/linkedin_icon.png"
+                    <img src="images/linkedin_icon.png"
                         alt="LinkedIn"
-                        class="linkedin-icon"
-                    >
+                        class="linkedin-icon">
 
                 </a>
-
 
             </div>
 
-
         </div>
-
 
     </footer>
 
-
-
-    <!-- =====================================================
-         JavaScript
-         ===================================================== -->
-
+    <!-- JavaScript -->
     <script src="js/hamburgermenu.js"></script>
-
-    <script src="js/career_overview.js"></script>
-
+    <script src="js/career_overview.js?v=20261214-2"></script>
     <script src="js/session.js"></script>
-
 
 </body>
 

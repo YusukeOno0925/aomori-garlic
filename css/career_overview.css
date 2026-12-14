@@ -1,14 +1,17 @@
-/* IMNORMAL / CAREER OVERVIEW
- * 通常一覧と ?theme=change の共通CSS。
- * 既存CSS全体を置き換える。末尾への追加用ではありません。
- */
+/* ==========================================
+   IMNORMAL / CAREER OVERVIEW
+   2026.12.14 V2
+========================================== */
 
-/* ===== 01. VARIABLES ===== */
+/* ==========================================
+   01. VARIABLES
+========================================== */
 
 :root {
   --overview-navy-950: #06182b;
   --overview-navy-900: #071b30;
   --overview-navy-800: #0d2744;
+
   --overview-blue-700: #174f85;
   --overview-blue-600: #1d5f9e;
   --overview-blue-500: #2a72b5;
@@ -16,22 +19,37 @@
   --overview-blue-100: #dcecf8;
   --overview-blue-050: #eef5fb;
   --overview-blue-025: #f6faff;
+
   --overview-text: #1b2d3f;
   --overview-text-strong: #071b30;
   --overview-text-sub: #627386;
-  --overview-text-muted: #8b99a8;
+  --overview-text-muted: #566c82;
+
   --overview-line: #dce5ee;
   --overview-line-soft: #e9eff4;
   --overview-line-strong: #c8d7e4;
+
   --overview-bg: #f6f8fa;
-  --overview-shadow-soft: 0 10px 28px rgba(7, 27, 48, 0.055);
-  --overview-shadow-panel: 0 18px 46px rgba(7, 27, 48, 0.085);
-  --overview-shadow-card: 0 8px 24px rgba(7, 27, 48, 0.055);
-  --overview-shadow-hover: 0 18px 42px rgba(7, 27, 48, 0.11);
+
+  --overview-shadow-soft:
+      0 10px 28px rgba(7, 27, 48, 0.055);
+
+  --overview-shadow-panel:
+      0 18px 46px rgba(7, 27, 48, 0.085);
+
+  --overview-shadow-card:
+      0 8px 24px rgba(7, 27, 48, 0.055);
+
+  --overview-shadow-hover:
+      0 18px 42px rgba(7, 27, 48, 0.11);
+
   --overview-radius-lg: 22px;
 }
 
-/* ===== 02. PAGE ===== */
+
+/* ==========================================
+ 02. PAGE
+========================================== */
 
 body {
   background: var(--overview-bg);
@@ -41,8 +59,17 @@ main.career-overview-page {
   margin-left: 220px;
   margin-top: 100px;
   padding: 0 34px 80px;
+
   color: var(--overview-text);
-  font-family: "Roboto", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  font-family:
+      'Roboto',
+      'Noto Sans JP',
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+
   line-height: 1.7;
 }
 
@@ -63,39 +90,51 @@ main.career-overview-page {
 
 .career-overview-page button:focus-visible,
 .career-overview-page a:focus-visible,
-.career-story-card:focus-visible {
+.career-story-card:focus-within {
   outline: 3px solid rgba(29, 95, 158, 0.22);
   outline-offset: 3px;
 }
 
-/* ===== 03. COMMON ===== */
+
+/* ==========================================
+ 03. COMMON
+========================================== */
 
 .overview-eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--overview-blue-600);
+
   font-size: 0.69rem;
   font-weight: 800;
   line-height: 1.35;
   letter-spacing: 0.15em;
 }
 
-/* ===== 04. HERO（両画面共通） ===== */
+
+/* ==========================================
+ 04. HERO
+========================================== */
+
 .career-overview-hero {
   max-width: 1280px;
+
   margin: 0 auto;
   overflow: hidden;
+
   border-bottom: 1px solid var(--overview-line);
   background-color: #ffffff;
+
   background-image:
-    linear-gradient(
-      90deg,
-      #ffffff 0%,
-      #ffffff 48%,
-      rgba(255, 255, 255, 0.95) 60%,
-      rgba(238, 245, 251, 0.78) 78%,
-      rgba(238, 245, 251, 0.48) 100%
-    ),
-    url("../images/career_gps_hero.png");
+      linear-gradient(
+          90deg,
+          #ffffff 0%,
+          #ffffff 48%,
+          rgba(255, 255, 255, 0.95) 60%,
+          rgba(238, 245, 251, 0.78) 78%,
+          rgba(238, 245, 251, 0.48) 100%
+      ),
+      url('../images/career_gps_hero.png');
+
   background-repeat: no-repeat;
   background-position: center, right center;
   background-size: cover, auto 100%;
@@ -103,54 +142,74 @@ main.career-overview-page {
 
 .career-overview-hero__content {
   width: 100%;
-  padding: 28px 32px;
+  padding: 20px 28px;
 }
 
 .career-overview-hero h1 {
   max-width: 900px;
   min-height: 2.8em;
+
   margin: 0;
+
   color: var(--overview-text-strong);
   font-size: clamp(1.5rem, 2.2vw, 2rem);
   font-weight: 800;
   line-height: 1.4;
+
   letter-spacing: -0.035em;
 }
 
 .overview-lead {
   max-width: 760px;
-  min-height: 3.6em;
-  margin: 14px 0 0;
+  min-height: 0;
+
+  margin: 12px 0 0;
+
   color: var(--overview-text-sub);
   font-size: 0.9rem;
   line-height: 1.8;
 }
 
-/* ===== 05. 探し方の切り替え ===== */
+
+/* ==========================================
+ 05. VIEW SWITCH
+========================================== */
+
 .career-view-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
   gap: 4px;
   max-width: 1280px;
-  margin: 16px auto 24px;
+
+  margin: 12px auto 16px;
   padding: 4px;
+
   border: 1px solid var(--overview-line-strong);
   border-radius: 10px;
+
   background: #ffffff;
 }
 
 .career-view-switch > a {
   display: flex;
+
   align-items: center;
   justify-content: center;
+
   min-width: 0;
   min-height: 48px;
+
   padding: 12px 8px;
+
   border-radius: 6px;
+
   color: var(--overview-text-sub);
+
   font-size: clamp(0.78rem, 1.5vw, 0.9rem);
   font-weight: 700;
   line-height: 1.5;
+
   text-align: center;
   text-decoration: none;
 }
@@ -166,24 +225,36 @@ main.career-overview-page {
 }
 
 
-/* ===== 06. NORMAL SEARCH PANEL ===== */
+/* ==========================================
+ 06. SEARCH PANEL
+========================================== */
 
 .career-search-panel {
   position: relative;
   z-index: 4;
+
   max-width: 1280px;
-  margin: 0 auto 32px;
-  padding: 24px;
+
+  margin: 0 auto 24px;
+  padding: 20px;
+
   border: 1px solid var(--overview-line);
   border-radius: var(--overview-radius-lg);
+
   background: rgba(255, 255, 255, 0.97);
+
   box-shadow: var(--overview-shadow-panel);
   backdrop-filter: blur(16px);
 }
 
 .career-search-main {
   display: grid;
-  grid-template-columns: minmax(300px, 1.8fr) repeat(3, minmax(120px, 0.65fr)) auto;
+
+  grid-template-columns:
+      minmax(300px, 1.8fr)
+      repeat(3, minmax(120px, 0.65fr))
+      auto;
+
   align-items: end;
   gap: 10px;
 }
@@ -191,14 +262,22 @@ main.career-overview-page {
 .career-search-field {
   display: flex;
   flex-direction: column;
+
   min-width: 0;
 }
 
 .career-search-label {
   margin: 0 0 7px;
+
   color: var(--overview-text-sub);
+
   font-size: 0.71rem;
   font-weight: 700;
+}
+
+.career-search-hint {
+  margin-left: 10px;
+  font-weight: 400;
 }
 
 .career-search-input-wrap {
@@ -212,22 +291,31 @@ main.career-overview-page {
 #filter-income {
   width: 100%;
   height: 50px;
+
   padding: 0 15px;
+
   border: 1px solid var(--overview-line);
   border-radius: 11px;
+
   outline: none;
+
   background: #f8fafc;
   color: var(--overview-text);
+
   font-size: 0.88rem;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+
+  transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
 }
 
 #search {
-  padding-right: 44px;
+  padding-right: 36px;
 }
 
 #search::placeholder {
-  color: #9aa8b5;
+  color: #61758a;
 }
 
 #search:focus,
@@ -235,55 +323,80 @@ main.career-overview-page {
 #filter-age:focus,
 #filter-income:focus {
   border-color: rgba(29, 95, 158, 0.55);
+
   background: #ffffff;
+
   box-shadow: 0 0 0 4px rgba(29, 95, 158, 0.08);
 }
 
 .career-search-icon {
   position: absolute;
+
   top: 50%;
   right: 15px;
+
   color: var(--overview-blue-600);
+
   font-size: 1.1rem;
+
   transform: translateY(-50%);
   pointer-events: none;
 }
 
 .career-filter-reset {
   height: 50px;
+
   padding: 0 17px;
+
   border: 1px solid var(--overview-line-strong);
   border-radius: 11px;
+
   background: #ffffff;
   color: var(--overview-navy-800);
+
   font-size: 0.76rem;
   font-weight: 700;
+
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+
+  transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease;
 }
 
 .career-filter-reset:hover {
   border-color: var(--overview-blue-600);
   background: var(--overview-blue-025);
+
   transform: translateY(-1px);
 }
 
-/* ===== 07. NORMAL THEME FILTER ===== */
+
+/* ==========================================
+ 07. THEME SEARCH
+========================================== */
 
 .career-theme-area {
   display: flex;
   align-items: center;
+
   gap: 18px;
-  margin-top: 18px;
-  padding-top: 18px;
+
+  margin-top: 14px;
+  padding-top: 14px;
+
   border-top: 1px solid var(--overview-line);
 }
 
 .career-theme-title {
   flex: 0 0 auto;
+
   margin: 0;
+
   color: var(--overview-text-muted);
+
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -291,7 +404,9 @@ main.career-overview-page {
 .career-theme-list {
   display: flex;
   gap: 8px;
+
   min-width: 0;
+
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -302,15 +417,24 @@ main.career-overview-page {
 
 .career-theme-chip {
   flex: 0 0 auto;
+
   padding: 8px 13px;
+
   border: 1px solid var(--overview-line);
   border-radius: 999px;
+
   background: #ffffff;
   color: var(--overview-text-sub);
+
   font-size: 0.72rem;
   font-weight: 700;
+
   cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+
+  transition:
+      color 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
 }
 
 .career-theme-chip:hover {
@@ -320,62 +444,97 @@ main.career-overview-page {
 
 .career-theme-chip.active {
   border-color: var(--overview-blue-600);
+
   background: var(--overview-blue-050);
   color: var(--overview-blue-700);
 }
 
-/* ===== 08. DECISION EXPLORER ===== */
 
-/* introはaria-labelledbyの参照先として残し、視覚的にのみ隠す。 */
+/* ==========================================
+ 08. DECISION EXPLORER
+========================================== */
 
 .career-decision-explorer {
   position: relative;
   z-index: 4;
+
   max-width: 1280px;
+
   margin: 0 auto 20px;
   padding: 16px 20px;
+
   overflow: hidden;
+
   border: 1px solid var(--overview-blue-150);
   border-radius: 14px;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fbfe 52%, #edf6fd 100%);
+
+  background:
+      linear-gradient(
+          135deg,
+          #ffffff 0%,
+          #f8fbfe 52%,
+          #edf6fd 100%
+      );
+
   box-shadow: var(--overview-shadow-soft);
 }
 
 .career-decision-explorer::before {
   position: absolute;
+
   top: 0;
   left: 0;
+
   width: 5px;
   height: 100%;
-  background: linear-gradient(180deg, var(--overview-blue-500), var(--overview-navy-800));
+
+  background:
+      linear-gradient(
+          180deg,
+          var(--overview-blue-500),
+          var(--overview-navy-800)
+      );
+
   content: "";
 }
 
 .career-decision-explorer::after {
   position: absolute;
+
   top: -150px;
   right: -120px;
+
   width: 390px;
   height: 390px;
+
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(29, 95, 158, 0.08) 0%, rgba(29, 95, 158, 0) 68%);
+
+  background:
+      radial-gradient(
+          circle,
+          rgba(29, 95, 158, 0.08) 0%,
+          rgba(29, 95, 158, 0) 68%
+      );
+
   content: "";
   pointer-events: none;
 }
 
 .career-decision-explorer__intro {
   position: absolute;
+
   width: 1px;
   height: 1px;
+
   margin: -1px;
   padding: 0;
+
   overflow: hidden;
+
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
-
-/* ===== 09. EXPLORER FILTER BLOCK ===== */
 
 .career-decision-filter-block {
   position: relative;
@@ -395,6 +554,7 @@ main.career-overview-page {
 .career-decision-filter-block h3 {
   margin: 0;
   color: var(--overview-text-strong);
+
   font-size: 0.88rem;
   font-weight: 800;
   line-height: 1.5;
@@ -403,9 +563,17 @@ main.career-overview-page {
 .career-decision-explorer__divider {
   position: relative;
   z-index: 1;
+
   height: 1px;
   margin: 12px 0;
-  background: linear-gradient(90deg, var(--overview-line-strong), var(--overview-line), rgba(220, 229, 238, 0));
+
+  background:
+      linear-gradient(
+          90deg,
+          var(--overview-line-strong),
+          var(--overview-line),
+          rgba(220, 229, 238, 0)
+      );
 }
 
 .career-decision-filter-step,
@@ -413,7 +581,10 @@ main.career-overview-page {
   display: none;
 }
 
-/* ===== 10. DECISION FILTERS ===== */
+
+/* ==========================================
+ 09. DECISION FILTER BUTTONS
+========================================== */
 
 .career-dilemma-filter,
 .career-decision-path-filter {
@@ -425,24 +596,39 @@ main.career-overview-page {
 .career-dilemma-button,
 .career-decision-path-button {
   display: flex;
+
+  flex: 0 0 auto;
+
   align-items: center;
   justify-content: space-between;
+
   gap: 8px;
+
+  min-width: 0;
   min-height: 44px;
+
   padding: 8px 12px;
+
   border: 1px solid var(--overview-line);
   border-radius: 8px;
+
   background: rgba(255, 255, 255, 0.92);
   color: var(--overview-text-sub);
+
+  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 800;
-  cursor: pointer;
-  font-family: inherit;
-  text-decoration: none;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-  flex: 0 0 auto;
-  min-width: 0;
+
   white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      color 0.18s ease,
+      box-shadow 0.18s ease;
 }
 
 .career-dilemma-button {
@@ -453,31 +639,42 @@ main.career-overview-page {
 .career-dilemma-button:hover,
 .career-decision-path-button:hover {
   border-color: var(--overview-blue-150);
+
   background: var(--overview-blue-025);
   color: var(--overview-blue-700);
+
   transform: translateY(-1px);
 }
 
 .career-dilemma-button.active,
 .career-decision-path-button.active {
   border-color: var(--overview-navy-800);
+
   background: var(--overview-navy-800);
   color: #ffffff;
+
   box-shadow: 0 9px 20px rgba(13, 39, 68, 0.16);
 }
 
 .career-dilemma-count,
 .career-decision-path-count {
   display: inline-flex;
+
   flex: 0 0 auto;
+
   align-items: center;
   justify-content: center;
+
   min-width: 29px;
   height: 27px;
+
   padding: 0 8px;
+
   border-radius: 999px;
+
   background: var(--overview-blue-050);
   color: var(--overview-blue-700);
+
   font-size: 0.67rem;
   font-weight: 800;
 }
@@ -488,15 +685,14 @@ main.career-overview-page {
   color: #ffffff;
 }
 
-/* ===== 11. CURRENT VIEW / RETIRED DISPLAY ===== */
-
-/* HTML・JSの既存参照は維持。不要になったパネル装飾は削除済み。 */
-
 .career-overview-page.is-change-theme .career-current-view {
   display: none;
 }
 
-/* ===== 12. STORY SECTION ===== */
+
+/* ==========================================
+ 10. STORY SECTION
+========================================== */
 
 .career-story-section {
   max-width: 1280px;
@@ -505,38 +701,50 @@ main.career-overview-page {
 
 .career-story-section__header {
   display: flex;
+
   align-items: flex-end;
   justify-content: space-between;
+
   gap: 30px;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 
 .career-story-section h2 {
   max-width: 850px;
   margin: 0;
+
   color: var(--overview-text-strong);
+
   font-size: clamp(1.65rem, 2vw, 2.05rem);
   font-weight: 800;
   line-height: 1.3;
+
   letter-spacing: -0.035em;
 }
 
 .career-story-section__lead {
   max-width: 720px;
+
   margin: 9px 0 0;
+
   color: var(--overview-text-sub);
+
   font-size: 0.86rem;
   line-height: 1.75;
 }
 
 .career-result-count {
   flex: 0 0 auto;
+
   margin: 0;
   padding: 7px 11px;
+
   border: 1px solid var(--overview-line);
   border-radius: 999px;
+
   background: #ffffff;
   color: var(--overview-text-muted);
+
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -544,6 +752,7 @@ main.career-overview-page {
 .career-overview-page.is-change-theme .career-story-section__header {
   align-items: center;
   flex-wrap: wrap;
+
   gap: 8px 16px;
   margin-bottom: 14px;
 }
@@ -567,16 +776,30 @@ main.career-overview-page {
   font-size: 0.75rem;
 }
 
-/* ===== 13. STORY GRID ===== */
+
+/* ==========================================
+ 11. STORY GRID
+ V2 カードの高さを統一
+========================================== */
 
 .career-story-list {
   display: grid;
+
   grid-template-columns: repeat(3, minmax(0, 1fr));
+
   align-items: stretch;
+
   gap: 20px;
+
   margin: 0;
   padding: 0;
+
   list-style: none;
+}
+
+/* 通常一覧の同一ページ内で高さを揃える */
+.career-overview-page:not(.is-theme-mode) #career-list {
+  grid-auto-rows: 1fr;
 }
 
 .career-overview-page.is-change-theme .career-story-list {
@@ -584,266 +807,313 @@ main.career-overview-page {
   gap: 24px;
 }
 
-/* ===== 14. BASE STORY CARD ===== */
-
 .career-story-card {
   position: relative;
+
   min-width: 0;
+
   overflow: hidden;
+
   border: 1px solid var(--overview-line);
   border-radius: 17px;
+
   background: #ffffff;
+
   box-shadow: var(--overview-shadow-card);
+
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 }
 
 .career-story-card:hover {
   border-color: var(--overview-blue-150);
+
   transform: translateY(-3px);
+
   box-shadow: var(--overview-shadow-hover);
 }
 
-/* ===== 15. DECISION-FIRST CARD ===== */
+.career-story-list .career-story-link,
+.career-story-list .career-story-link:visited {
+  display: block;
+
+  height: 100%;
+
+  color: inherit;
+
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.career-story-card:focus-within {
+  outline: 3px solid var(--overview-blue-600);
+}
+
+
+/* ==========================================
+ 12. DECISION CARD
+ 転職の迷いから探す場合のカード
+========================================== */
+
 .career-decision-card {
   display: flex;
   flex-direction: column;
+
   height: 100%;
   min-width: 0;
+
   padding: 22px 22px 0;
 }
 
-/* ===== 16. DECISION PERSON ===== */
 .career-decision-card__person {
   display: flex;
+
   align-items: center;
+
   gap: 10px;
   min-width: 0;
 }
+
 .career-decision-card__avatar {
   display: flex;
+
   flex: 0 0 40px;
+
   align-items: center;
   justify-content: center;
+
   width: 40px;
   height: 40px;
+
   border: 1px solid var(--overview-blue-150);
   border-radius: 50%;
+
   background: var(--overview-blue-025);
   color: var(--overview-navy-800);
+
   font-size: 0.9375rem;
   font-weight: 700;
 }
+
 .career-decision-card__person-copy {
   min-width: 0;
 }
+
 .career-decision-card__person-name,
 .career-decision-card__person-meta {
   overflow: hidden;
+
   line-height: 1.45;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .career-decision-card__person-meta {
   margin: 0 0 3px;
+
   color: var(--overview-text-sub);
-  font-size: 0.6875rem;
+
+  font-size: 0.77rem;
   font-weight: 400;
 }
+
 .career-decision-card__person-name {
   margin: 0;
+
   color: var(--overview-navy-800);
+
   font-size: 0.875rem;
   font-weight: 700;
 }
 
-/* ===== 17. DILEMMA TITLE ===== */
 .career-decision-card__heading {
   margin-top: 18px;
 }
+
 .career-decision-card__category {
   margin: 0 0 6px;
+
   color: var(--overview-text-sub);
+
   font-size: 0.6875rem;
   line-height: 1.5;
 }
+
 .career-decision-card__title {
   display: -webkit-box;
+
   min-height: 3.1em;
   margin: 0;
+
   overflow: hidden;
+
   color: var(--overview-navy-800);
+
   font-size: 1.0625rem;
   font-weight: 800;
   line-height: 1.55;
+
   overflow-wrap: anywhere;
+
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-/* ===== 18. CHOICE / DILEMMA / PRIORITY ===== */
-
 .career-decision-card__decision {
   margin: 16px 0;
   padding-left: 12px;
+
   border-left: 2px solid var(--overview-navy-800);
 }
 
 .career-decision-card__choice {
   margin: 0;
+
   color: var(--overview-navy-800);
+
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.65;
+
   overflow-wrap: anywhere;
 }
 
 .career-decision-card__label {
   margin: 0 0 8px;
+
   color: var(--overview-text-sub);
+
   font-size: 0.6875rem;
   line-height: 1.5;
 }
 
 .career-decision-card__summary-text {
   display: -webkit-box;
+
   min-height: 3.4em;
+
   margin: 8px 0 0;
+
   overflow: hidden;
+
   color: var(--overview-text);
+
   font-size: 0.8125rem;
   line-height: 1.7;
+
   overflow-wrap: anywhere;
+
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .career-decision-card__summary-label {
   margin-right: 0.45em;
+
   color: var(--overview-navy-800);
+
   font-size: 0.75rem;
   font-weight: 700;
 }
 
-
-/* ===== 19. COMPACT CAREER JOURNEY ===== */
 .career-decision-card__journey {
   margin-top: auto;
   padding-top: 12px;
+
   border-top: 1px solid var(--overview-line);
-}
-.career-decision-card__journey .career-gps-journey {
-  padding: 0;
-}
-.career-decision-card__journey .career-gps-journey__track {
-  display: flex;
-}
-.career-decision-card__journey .career-gps-journey__track::before {
-  content: none;
-}
-.career-decision-card__journey .career-gps-journey__item {
-  flex: 1 1 0;
-}
-.career-decision-card__journey .career-gps-journey__item:not(:last-child)::after {
-  position: absolute;
-  top: 21px;
-  left: 50%;
-  width: 100%;
-  height: 1px;
-  background: var(--overview-line);
-  content: "";
-}
-.career-decision-card__journey .career-gps-journey__year {
-  min-height: 16px;
-  margin-bottom: 3px;
-  color: var(--overview-text-sub);
-  font-size: 0.6875rem;
-  line-height: 16px;
-}
-.career-decision-card__journey .career-gps-journey__dot {
-  position: relative;
-  z-index: 1;
-  width: 5px;
-  height: 5px;
-  border: 0;
-  background: var(--overview-text-muted);
-  box-shadow: none;
-}
-.career-decision-card__journey .career-gps-journey__dot.is-current {
-  background: var(--overview-text-muted);
-}
-.career-decision-card__journey .career-gps-journey__stage {
-  max-width: 100%;
-  min-height: 2.8em;
-  margin-top: 5px;
-  padding: 0 4px;
-  color: var(--overview-text-sub);
-  font-size: 0.6875rem;
-  line-height: 1.4;
-}
-.career-decision-card__journey .career-gps-journey-empty {
-  color: var(--overview-text-sub);
-  font-size: 0.75rem;
-  line-height: 1.5;
 }
 
-/* ===== 20. DECISION CARD FOOTER ===== */
 .career-decision-card__footer {
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   gap: 8px;
   min-height: 45px;
+
   margin-top: 14px;
   padding: 11px 0;
+
   border-top: 1px solid var(--overview-line);
+
   color: var(--overview-navy-800);
+
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.5;
+
   text-decoration: none;
 }
+
 .career-decision-card__footer:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
 .career-decision-card__footer span:last-child {
   transition: transform 0.18s ease;
 }
-.career-story-card--decision:hover .career-decision-card__footer span:last-child {
+
+.career-story-card--decision:hover
+.career-decision-card__footer span:last-child {
   transform: translateX(4px);
 }
 
-/* ===== 21. STANDARD CARD ===== */
 
-/* 通常一覧のカード。JavaScript生成要素も含む。 */
+/* ==========================================
+ 13. STANDARD CAREER CARD
+ 通常一覧カード
+========================================== */
 
 .career-gps-story-card {
   display: flex;
   flex-direction: column;
+
   height: 100%;
-  min-height: 440px;
-  padding: 23px 23px 0;
+  min-height: 0;
+
+  padding: 16px 16px 0;
 }
 
 .career-gps-story-profile {
   display: flex;
+
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+
+  min-width: 0;
 }
 
 .career-gps-story-avatar {
   display: flex;
-  flex: 0 0 54px;
+
+  flex: 0 0 42px;
+
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
+
+  width: 42px;
+  height: 42px;
+
   border: 1px solid var(--overview-blue-150);
   border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff, var(--overview-blue-050));
+
+  background:
+      linear-gradient(
+          145deg,
+          #ffffff,
+          var(--overview-blue-050)
+      );
+
   color: var(--overview-navy-800);
-  font-size: 1.12rem;
+
+  font-size: 0.98rem;
   font-weight: 800;
 }
 
@@ -852,300 +1122,570 @@ main.career-overview-page {
 }
 
 .career-gps-story-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: -webkit-box;
+
   margin: 0;
-  color: var(--overview-text-muted);
-  font-size: 0.68rem;
+
+  overflow: hidden;
+
+  color: var(--overview-text-sub);
+
+  font-size: 0.77rem;
+  line-height: 1.45;
+
+  text-wrap: balance;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .career-gps-story-meta span + span::before {
   margin-right: 6px;
+
   color: var(--overview-line-strong);
+
   content: "|";
 }
 
-.career-gps-story-person h3 {
-  margin: 4px 0 0;
+.career-gps-story-name {
+  margin: 1px 0 0;
+
   overflow: hidden;
+
   color: var(--overview-text-strong);
-  font-size: 1rem;
+
+  font-size: 0.85rem;
   font-weight: 800;
   line-height: 1.4;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.career-gps-story-section {
-  margin-top: 21px;
+
+/* ==========================================
+ 14. DECISION BADGE
+ V2 異動・転職などの縦折り返し防止
+========================================== */
+
+.career-gps-decision-badge {
+  flex: none;
+
+  max-width: 36%;
+
+  margin-left: auto;
+  padding: 4px 9px;
+
+  border-radius: 7px;
+
+  overflow: hidden;
+
+  background: var(--overview-blue-050);
+  color: var(--overview-blue-700);
+
+  font-size: 0.73rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.career-gps-story-label {
-  margin: 0 0 9px;
-  color: var(--overview-blue-600);
-  font-size: 0.61rem;
+
+/* ==========================================
+ 15. STORY TITLE
+========================================== */
+
+.career-gps-story-title {
+  display: -webkit-box;
+
+  margin: 12px 0 8px;
+
+  color: var(--overview-navy-800);
+
+  font-size: 1rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  line-height: 1.45;
+
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  overflow: hidden;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-/* ===== 22. STANDARD CAREER JOURNEY ===== */
+
+/* ==========================================
+ 16. STORY SUMMARY
+========================================== */
+
+.career-gps-summaries {
+  margin: 0 0 12px;
+}
+
+.career-gps-summaries p {
+  margin: 0;
+  min-height: 0;
+
+  color: #33485c;
+
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.career-gps-summaries p + p {
+  margin-top: 4px;
+}
+
+.career-gps-summaries
+.career-decision-card__summary-label {
+  color: var(--overview-blue-700);
+}
+
+
+/* ==========================================
+ 17. STORY JOURNEY
+========================================== */
+
+.career-gps-story-section {
+  margin: auto 0 0;
+  padding: 10px 0;
+
+  border-top: 1px solid var(--overview-line-soft);
+}
+
+.career-gps-story-section + .career-gps-story-footer {
+  margin-top: 0;
+}
 
 .career-gps-journey {
-  padding: 3px 3px 7px;
+  padding: 2px 0;
 }
 
 .career-gps-journey__track {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-}
-
-.career-gps-journey__track::before {
-  position: absolute;
-  top: 24px;
-  left: 11%;
-  right: 11%;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(29, 95, 158, 0.16), rgba(29, 95, 158, 0.62), rgba(29, 95, 158, 0.16));
-  content: "";
+  display: flex;
+  gap: 0;
 }
 
 .career-gps-journey__item {
   position: relative;
-  z-index: 1;
+
   display: flex;
+
+  flex: 1 1 0;
   flex-direction: column;
+
   align-items: center;
+
   min-width: 0;
+
   text-align: center;
 }
 
+.career-gps-journey__item:not(:last-child)::after {
+  position: absolute;
+
+  top: 21px;
+  left: 50%;
+
+  width: 100%;
+  height: 1px;
+
+  background: var(--overview-line-strong);
+
+  content: "";
+}
+
 .career-gps-journey__year {
-  margin-bottom: 7px;
-  color: var(--overview-text-muted);
-  font-size: 0.59rem;
-  font-weight: 700;
+  min-height: 16px;
+
+  margin-bottom: 3px;
+
+  color: var(--overview-text-sub);
+
+  font-size: 0.7rem;
+  line-height: 16px;
 }
 
 .career-gps-journey__dot {
-  width: 8px;
-  height: 8px;
-  border: 2px solid #ffffff;
+  position: relative;
+  z-index: 1;
+
+  width: 6px;
+  height: 6px;
+
   border-radius: 50%;
-  background: var(--overview-blue-600);
-  box-shadow: 0 0 0 1px rgba(29, 95, 158, 0.34);
+
+  background: #86a8c7;
 }
 
 .career-gps-journey__dot.is-current {
-  background: var(--overview-navy-800);
+  background: var(--overview-blue-700);
 }
 
 .career-gps-journey__stage {
   display: -webkit-box;
-  max-width: 94px;
-  margin-top: 8px;
+
+  max-width: 100%;
+
+  margin-top: 6px;
+  padding: 0 3px;
+
   overflow: hidden;
-  color: var(--overview-text-sub);
-  font-size: 0.59rem;
+
+  color: #425c73;
+
+  font-size: 0.74rem;
   line-height: 1.45;
+
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
 
-.career-gps-journey-empty {
-  margin: 0;
-  color: var(--overview-text-muted);
-  font-size: 0.7rem;
-}
-
-/* ===== 23. STANDARD DECISION ===== */
-
-.career-gps-story-decision {
-  margin-top: 23px;
-  margin-bottom: 20px;
-  padding-top: 17px;
-  border-top: 1px solid var(--overview-line);
-}
-
-.career-gps-story-decision__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.career-gps-story-decision__heading .career-gps-story-label {
-  margin-bottom: 0;
-}
-
-.career-gps-decision-badge {
-  flex: 0 0 auto;
-  padding: 5px 9px;
-  border: 1px solid var(--overview-blue-150);
-  border-radius: 999px;
-  background: var(--overview-blue-050);
-  color: var(--overview-blue-700);
-  font-size: 0.61rem;
-  font-weight: 800;
-}
-
-.career-gps-decision-hook {
-  display: -webkit-box;
-  margin: 10px 0 0;
-  overflow: hidden;
-  color: var(--overview-text-strong);
-  font-size: 0.92rem;
-  font-weight: 800;
-  line-height: 1.58;
-  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
-.career-gps-priority {
-  margin-top: 12px;
-  padding: 11px 12px;
-  border: 1px solid var(--overview-line-soft);
-  border-radius: 10px;
-  background: #f8fafc;
-}
 
-.career-gps-priority span {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--overview-text-muted);
-  font-size: 0.61rem;
-  font-weight: 700;
-}
-
-.career-gps-priority p {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  color: var(--overview-text-sub);
-  font-size: 0.72rem;
-  line-height: 1.6;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
+/* ==========================================
+ 18. STORY FOOTER
+========================================== */
 
 .career-gps-story-footer {
   display: flex;
+
   align-items: center;
   justify-content: flex-end;
+
   gap: 8px;
-  margin: auto -23px 0;
-  padding: 14px 23px;
+
+  min-height: 42px;
+
+  margin: auto -16px 0;
+  padding: 9px 16px;
+
   border-top: 1px solid var(--overview-line);
+
   background: #fafcfd;
   color: var(--overview-navy-800);
-  font-size: 0.69rem;
+
+  font-size: 0.81rem;
   font-weight: 800;
 }
 
 .career-gps-story-footer span:last-child {
   color: var(--overview-blue-600);
+
   font-size: 0.87rem;
+
   transition: transform 0.18s ease;
 }
 
-.career-story-card--gps:hover .career-gps-story-footer span:last-child {
+.career-story-card--gps:hover
+.career-gps-story-footer span:last-child {
   transform: translateX(4px);
 }
 
-/* ===== 24. EMPTY STATE ===== */
+
+/* ==========================================
+ 19. PROFILE ONLY
+ V2 体験談がないユーザーの表示
+========================================== */
+
+.career-gps-story-card.is-profile
+.career-gps-story-profile {
+  flex: 1;
+  flex-direction: column;
+
+  justify-content: center;
+
+  padding-bottom: 16px;
+
+  text-align: center;
+}
+
+.is-profile .career-gps-story-person {
+  max-width: 100%;
+}
+
+.is-profile .career-gps-story-avatar {
+  flex-basis: 52px;
+
+  width: 52px;
+  height: 52px;
+
+  font-size: 1.2rem;
+}
+
+.is-profile .career-gps-story-name {
+  margin: 0 0 4px;
+
+  font-size: 1rem;
+}
+
+
+/* ==========================================
+ 20. EMPTY STATE
+========================================== */
 
 .career-empty-state {
   padding: 62px 24px;
+
   border: 1px solid var(--overview-line);
   border-radius: 17px;
+
   background: #ffffff;
+
   box-shadow: 0 8px 24px rgba(7, 27, 48, 0.04);
+
   text-align: center;
 }
 
 .career-empty-state__title {
   margin: 0 0 8px;
+
   color: var(--overview-text-strong);
+
   font-weight: 800;
 }
 
 .career-empty-state p:not(.career-empty-state__title) {
   margin: 0;
+
   color: var(--overview-text-muted);
+
   font-size: 0.82rem;
 }
 
-/* ===== 25. PAGINATION ===== */
 
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 36px;
+/* ==========================================
+ 21. PAGINATION
+ V2 ページ番号の折り返し改善
+========================================== */
+
+#career-story-section-title {
+  scroll-margin-top: 112px;
 }
 
-.pagination button,
-.pagination a {
+#career-overview-retry,
+.career-overview-page .pagination :is(
+  a,
+  button,
+  .pagination__number
+) {
   display: inline-flex;
+
   align-items: center;
   justify-content: center;
-  min-width: 88px;
-  padding: 10px 18px;
-  border: 1px solid var(--overview-line);
-  border-radius: 999px;
+
+  min-height: 42px;
+  min-width: 42px;
+
+  padding: 4px 8px;
+
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+
+  cursor: pointer;
+  text-decoration: none;
+
+  border: 1px solid var(--overview-line-strong);
+  border-radius: 9px;
+
   background: #ffffff;
   color: var(--overview-navy-800);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 700;
-  line-height: 1.4;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.18s ease,
-              background-color 0.18s ease,
-              transform 0.18s ease;
 }
 
-.pagination a:visited {
-  color: var(--overview-navy-800);
+#career-overview-retry {
+  margin-top: 16px;
+  padding: 10px 18px;
 }
 
-.pagination button:hover:not(:disabled),
-.pagination a:hover {
-  border-color: var(--overview-blue-600);
-  background: var(--overview-blue-025);
-  transform: translateY(-1px);
+.career-overview-page .pagination {
+  display: flex;
+
+  flex-direction: column;
+  align-items: center;
+
+  gap: 14px;
+
+  margin: 28px auto 0;
 }
 
-.pagination button:disabled {
-  opacity: 0.35;
-  cursor: default;
+.career-overview-page .pagination:empty {
+  display: none;
+}
+
+.pagination__directions {
+  display: grid;
+
+  grid-template-columns: 1fr auto 1fr;
+
+  align-items: center;
+  gap: 14px;
+
+  width: min(100%, 340px);
 }
 
 .pagination__page {
-  color: var(--overview-text-muted);
-  font-size: 0.73rem;
+  color: var(--overview-text-sub);
+
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
-/* ===== 26. PERSONALIZED CTA ===== */
+.pagination__numbers {
+  display: flex;
+
+  flex-wrap: wrap;
+  justify-content: center;
+
+  max-width: 100%;
+}
+
+#pagination-container details {
+  width: 100%;
+}
+
+/* PCは最大12列 */
+#pagination-container .pagination__numbers {
+  --columns: var(--wide-columns, 12);
+
+  width: 100%;
+
+  max-width: calc(48px * var(--columns, 7) - 4px);
+
+  margin-inline: auto;
+
+  gap: 4px;
+}
+
+/* ページ数に応じて幅を自動調整 */
+#pagination-container .pagination__number {
+  flex: 0 0 calc(
+      (100% + 4px) / var(--columns, 7) - 4px
+  );
+
+  box-sizing: border-box;
+
+  min-width: 0;
+  max-width: 44px;
+  min-height: 42px;
+
+  padding: 0;
+}
+
+.career-overview-page .pagination [aria-current="page"] {
+  color: #ffffff;
+
+  background: var(--overview-navy-800);
+  border-color: var(--overview-navy-800);
+
+  cursor: default;
+}
+
+.career-overview-page .pagination :is(
+  a,
+  button:enabled
+):hover {
+  border-color: var(--overview-blue-600);
+  background: var(--overview-blue-050);
+}
+
+.career-overview-page .pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pagination summary {
+  margin-bottom: 10px;
+
+  text-align: center;
+  cursor: pointer;
+}
+
+
+/* ==========================================
+ 22. RELATED TOPICS
+ SEO内部リンク
+========================================== */
+
+.career-related-topics {
+  max-width: 1280px;
+
+  margin: 32px auto 0;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--overview-line-strong);
+}
+
+.career-related-topics h2 {
+  margin: 0 0 8px;
+
+  font-size: 1rem;
+}
+
+.career-related-topics ul {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 4px 26px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.career-related-topics a {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 42px;
+
+  color: var(--overview-blue-700);
+
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+
+/* ==========================================
+ 23. REGISTER CTA
+========================================== */
 
 .career-overview-cta {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  grid-template-columns: minmax(0, 1fr) auto;
+
   align-items: center;
+
   gap: 21px;
+
   max-width: 1280px;
-  margin: 52px auto 0;
+
+  margin: 24px auto 0;
   padding: 30px 32px;
+
   overflow: hidden;
+
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 19px;
-  background: linear-gradient(120deg, var(--overview-navy-950), var(--overview-navy-800));
+
+  background:
+      linear-gradient(
+          120deg,
+          var(--overview-navy-950),
+          var(--overview-navy-800)
+      );
+
   color: #ffffff;
+
   box-shadow: 0 18px 38px rgba(7, 27, 48, 0.15);
 }
 
@@ -1153,22 +1693,11 @@ main.career-overview-page {
   color: #82bce9;
 }
 
-.career-overview-cta__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
-  font-size: 1.15rem;
-}
-
 .career-overview-cta h2 {
   margin: 0;
+
   color: #ffffff;
+
   font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.45;
@@ -1176,50 +1705,85 @@ main.career-overview-page {
 
 .career-overview-cta__content > p:last-child {
   max-width: 700px;
+
   margin: 7px 0 0;
+
   color: rgba(255, 255, 255, 0.67);
+
   font-size: 0.77rem;
   line-height: 1.65;
 }
 
 .career-overview-cta__button {
   display: inline-flex;
+
   flex: 0 0 auto;
+
   align-items: center;
   justify-content: center;
+
   min-height: 48px;
+
   padding: 0 23px;
+
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
+
   background: #ffffff;
+
   color: var(--overview-navy-900) !important;
+
   font-size: 0.76rem;
   font-weight: 800;
+
   text-decoration: none;
   white-space: nowrap;
+
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.1);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+  transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
 }
 
 .career-overview-cta__button:hover {
   transform: translateY(-2px);
+
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
 }
 
-/* ===== 27. TABLET ===== */
 
-@media (max-width: 1100px) {
+/* ==========================================
+ 24. TABLET
+========================================== */
+
+@media (max-width: 1180px) {
 
   .career-search-main {
-      grid-template-columns: minmax(280px, 1.5fr) repeat(2, minmax(130px, 0.7fr));
+      grid-template-columns:
+          repeat(3, minmax(0, 1fr));
+  }
+
+  .career-search-field--keyword {
+      grid-column: 1 / 3;
+  }
+
+  .career-filter-reset {
+      grid-column: 3;
+      grid-row: 1;
   }
 
   .career-story-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns:
+          repeat(2, minmax(0, 1fr));
   }
+
 }
 
-/* ===== 28. SIDEBAR / SMALL DESKTOP ===== */
+
+/* ==========================================
+ 25. SMALL DESKTOP
+========================================== */
 
 @media (max-width: 950px) {
 
@@ -1229,9 +1793,11 @@ main.career-overview-page {
 
 }
 
-/* ===== 29. MOBILE ===== */
 
-/* スマホの調整はこのブロックに集約。 */
+/* ==========================================
+ 26. MOBILE
+ V2 スマートフォン表示改善
+========================================== */
 
 @media (max-width: 768px) {
 
@@ -1240,63 +1806,193 @@ main.career-overview-page {
       padding: 0 14px 52px;
   }
 
+  /* HERO */
+
   .career-overview-hero {
-    margin: 0 -14px;
-    background-image: none;
+      margin: 0 -14px;
+      background-image: none;
   }
 
   .career-overview-hero__content {
-    width: 100%;
-    padding: 24px 20px;
+      width: 100%;
+      padding: 16px 18px;
   }
 
   .career-overview-hero h1 {
-    max-width: none;
-    min-height: 3em;
-    font-size: clamp(1.15rem, 5vw, 1.5rem);
-    line-height: 1.5;
+      max-width: none;
+      min-height: 3em;
+
+      font-size: clamp(1.15rem, 5vw, 1.5rem);
+      line-height: 1.5;
+  }
+
+  .career-overview-hero .overview-eyebrow {
+      margin-bottom: 6px;
   }
 
   .overview-lead {
-    min-height: 3.6em;
-    margin-top: 12px;
-    font-size: 0.84rem;
-    line-height: 1.8;
+      min-height: 0;
+
+      margin-top: 7px;
+
+      font-size: 0.84rem;
+      line-height: 1.8;
   }
 
   .overview-lead br {
-    display: none;
-  }
-
-  .career-search-panel {
-    margin: 0 0 28px;
-    padding: 16px;
-    border-radius: 17px;
-  }
-
-  .career-search-main {
-      grid-template-columns: 1fr;
-      gap: 11px;
-  }
-
-  .career-search-field[for="filter-age"],
-  .career-search-field[for="filter-income"] {
       display: none;
   }
 
+
+  /* 表示切り替え */
+
+  .career-view-switch {
+      margin: 10px auto 12px;
+  }
+
+  .career-view-switch > a {
+      min-height: 42px;
+      padding: 9px 3px;
+  }
+
+
+  /* 検索欄 */
+
+  .career-search-panel {
+      margin: 0 0 18px;
+      padding: 14px 14px 13px;
+
+      border-radius: 17px;
+  }
+
+  .career-search-main {
+      grid-template-columns: 1.15fr 0.9fr 1.15fr;
+      gap: 9px 7px;
+  }
+
+  .career-search-field--keyword {
+      grid-column: 1 / -1;
+  }
+
+  .career-search-label {
+      margin-bottom: 4px;
+  }
+
+  .career-search-field--keyword
+  .career-search-label {
+      line-height: 20px;
+  }
+
   .career-filter-reset {
-      width: 100%;
+      position: absolute;
+
+      top: 5px;
+      right: 12px;
+
+      height: 32px;
+
+      padding: 0 3px;
+
+      border: none;
+
+      background: transparent;
+      color: var(--overview-blue-700);
+
+      font-size: 0.72rem;
+  }
+
+  /* 入力時の文字サイズは16px */
+  #search {
+      height: 44px;
+      font-size: 16px;
+  }
+
+  /* 大学名・会社名・職種などの案内文字 */
+  #search::placeholder {
+      font-size: 13px;
+  }
+
+  #filter-industry,
+  #filter-age,
+  #filter-income {
+      height: 42px;
+      padding: 0 4px;
+
+      font-size: 0.78rem;
   }
 
   .career-theme-area {
       display: block;
-      margin-top: 15px;
-      padding-top: 15px;
+
+      margin-top: 11px;
+      padding-top: 0;
+
+      border: 0;
   }
 
   .career-theme-title {
-      margin-bottom: 10px;
+      display: none;
   }
+
+  .career-theme-chip {
+      padding: 8px 12px;
+  }
+
+
+  /* 一覧見出し */
+
+  .career-overview-page:not(.is-theme-mode)
+  .career-story-section__header {
+      display: grid;
+
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      gap: 7px;
+
+      margin-bottom: 12px;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  .career-story-section__header > div {
+      display: contents;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-story-section-eyebrow {
+      display: none;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-story-section-title {
+      align-self: center;
+      font-size: 1.03rem;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-result-count {
+      grid-column: 2;
+      grid-row: 1;
+
+      padding: 5px 7px;
+
+      font-size: 0.68rem;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-story-section-lead {
+      grid-column: 1 / -1;
+
+      margin: 0;
+
+      font-size: 0.73rem;
+  }
+
+  #career-story-section-title {
+      scroll-margin-top: 86px;
+  }
+
+
+  /* 転職の迷いから探す */
 
   .career-decision-explorer {
       margin: 0 0 16px;
@@ -1306,8 +2002,10 @@ main.career-overview-page {
   .career-dilemma-filter,
   .career-decision-path-filter {
       flex-wrap: nowrap;
+
       margin-right: -16px;
       padding: 2px 16px 7px 0;
+
       overflow-x: auto;
       scrollbar-width: thin;
   }
@@ -1318,20 +2016,19 @@ main.career-overview-page {
       height: 4px;
   }
 
-  .career-gps-story-decision {
-      margin-bottom: 10px;
-  }
-
   .career-story-section__header {
-      align-items: flex-start;
       flex-direction: column;
+      align-items: flex-start;
+
       gap: 12px;
       margin-bottom: 19px;
   }
 
-  .career-overview-page.is-change-theme .career-story-section__header {
-      align-items: center;
+  .career-overview-page.is-change-theme
+  .career-story-section__header {
       flex-direction: row;
+      align-items: center;
+
       gap: 8px 16px;
       margin-bottom: 14px;
   }
@@ -1340,7 +2037,8 @@ main.career-overview-page {
       font-size: 1.47rem;
   }
 
-  .career-overview-page.is-change-theme .career-story-section h2 {
+  .career-overview-page.is-change-theme
+  .career-story-section h2 {
       font-size: 1.04rem;
   }
 
@@ -1352,10 +2050,20 @@ main.career-overview-page {
       align-self: flex-start;
   }
 
+
+  /* カード */
+
   .career-story-list,
-  .career-overview-page.is-change-theme .career-story-list {
+  .career-overview-page.is-change-theme
+  .career-story-list {
       grid-template-columns: 1fr;
       gap: 16px;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-list {
+      gap: 12px;
+      grid-auto-rows: 1fr;
   }
 
   .career-decision-card {
@@ -1363,25 +2071,64 @@ main.career-overview-page {
   }
 
   .career-gps-story-card {
+      padding: 13px 16px 0;
       min-height: 0;
-      padding: 19px 18px 0;
   }
 
-  .career-gps-story-avatar {
-      flex-basis: 50px;
-      width: 50px;
-      height: 50px;
+  .career-gps-story-title {
+      margin: 10px 0 6px;
+
+      font-size: 0.96rem;
+      -webkit-line-clamp: 2;
+  }
+
+  .career-gps-summaries {
+      margin-bottom: 9px;
+  }
+
+  .career-gps-summaries p {
+      font-size: 0.8rem;
+      -webkit-line-clamp: 1;
+  }
+
+  .career-gps-story-section {
+      padding: 8px 0;
+  }
+
+  .career-gps-story-section
+  .career-decision-card__label {
+      margin-bottom: 4px;
+  }
+
+  .career-gps-story-section
+  .career-gps-journey__stage {
+      -webkit-line-clamp: 2;
   }
 
   .career-gps-story-footer {
-      margin-right: -18px;
-      margin-left: -18px;
-      padding: 13px 18px;
+      padding: 8px 16px;
+      font-size: 0.78rem;
   }
 
+
+  /* ページネーション */
+
+  #pagination-container .pagination__numbers {
+      --columns: var(--mobile-columns, 7);
+  }
+
+  #pagination-container .pagination__number {
+      font-size: 13px;
+  }
+
+
+  /* 登録導線 */
+
   .career-overview-cta {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+
       gap: 14px;
+
       margin-top: 39px;
       padding: 23px 20px;
   }
@@ -1390,36 +2137,67 @@ main.career-overview-page {
       grid-column: 1 / -1;
       width: 100%;
   }
+
 }
 
-/* ===== 30. SMALL MOBILE ===== */
+
+/* ==========================================
+ 27. SMALL MOBILE
+========================================== */
 
 @media (max-width: 450px) {
-  .career-overview-hero h1 br {
-    display: none;
+
+  .is-change-theme .career-overview-hero h1 br {
+      display: none;
   }
 
-  .overview-lead {
-      min-height: 5.4em;
+  .career-related-topics ul {
+      display: block;
   }
 
   .career-decision-card {
       padding: 18px 18px 0;
   }
 
-  .career-overview-cta__icon {
-      width: 44px;
-      height: 44px;
-  }
-
   .career-overview-cta h2 {
       font-size: 1.07rem;
   }
+
 }
 
-/* ===== 31. REDUCED MOTION ===== */
 
-/* 動きを減らす設定への対応を維持。 */
+/* ==========================================
+ 28. EXTRA SMALL MOBILE
+========================================== */
+
+@media (max-width: 369px) {
+
+  .career-search-hint {
+      margin-left: 5px;
+      font-size: 0.61rem;
+  }
+
+  .career-filter-reset {
+      right: 8px;
+      font-size: 0.64rem;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-story-section-title {
+      font-size: 0.9rem;
+  }
+
+  .career-overview-page:not(.is-theme-mode)
+  #career-result-count {
+      font-size: 0.62rem;
+  }
+
+}
+
+
+/* ==========================================
+ 29. REDUCED MOTION
+========================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -1441,4 +2219,5 @@ main.career-overview-page {
   .career-overview-cta__button:hover {
       transform: none;
   }
+
 }
