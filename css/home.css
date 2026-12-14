@@ -13,10 +13,14 @@
   
     width: calc(100% - var(--sidebar-width, 200px));
     min-width: 0;
-    margin: var(--header-height, 92px) 0 0 var(--sidebar-width, 200px);
+  
+    margin: var(--header-height, 92px) 0 0
+            var(--sidebar-width, 200px);
+  
     padding: 0;
     background: #fff;
     color: var(--gps-text);
+  
     font-family:
       "Roboto",
       "Noto Sans JP",
@@ -24,6 +28,7 @@
       BlinkMacSystemFont,
       "Segoe UI",
       sans-serif;
+  
     line-height: 1.7;
   }
   
@@ -169,26 +174,28 @@
   
   
   /* =========================================================
-    03. メインメッセージ・双方のメリット・利用の流れ
-    ========================================================= */
-
+     03. メインメッセージ
+     ========================================================= */
+  
   .home-hero {
     padding: 28px var(--gps-gutter) 36px;
     border-bottom: 1px solid var(--gps-line);
     background: #fff;
   }
-
+  
   .home-hero__layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, 1.45fr)
+      minmax(0, 1fr);
     align-items: center;
     gap: clamp(24px, 3vw, 48px);
   }
-
+  
   .home-hero__main {
     min-width: 0;
   }
-
+  
   .home-hero h1 {
     margin: 0;
     color: var(--gps-navy);
@@ -196,24 +203,26 @@
     line-height: 1.5;
     letter-spacing: -.04em;
   }
-
+  
   .home-hero h1 > span {
     display: block;
   }
-
+  
   .home-hero__accent {
     color: var(--gps-blue);
   }
-
+  
+  .home-hero__note {
+    display: block;
+  }
+  
   .home-hero__lead {
     margin: 16px 0 0;
     color: var(--gps-muted);
     font-size: .9rem;
     line-height: 1.9;
   }
-
-  /* 見出し横の写真 */
-
+  
   .home-hero__visual {
     width: 100%;
     min-width: 0;
@@ -221,7 +230,7 @@
     margin: 0;
     justify-self: end;
   }
-
+  
   .home-hero__visual img {
     display: block;
     width: 100%;
@@ -230,24 +239,28 @@
     object-fit: cover;
     border-radius: 4px;
   }
-
+  
   .home-hero__visual figcaption {
     margin-top: 6px;
     color: var(--gps-muted);
     font-size: .7rem;
     text-align: right;
   }
-
-  /* 双方のメリット */
-
+  
+  
+  /* =========================================================
+     04. サービスのメリット
+     ========================================================= */
+  
   .home-benefits {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     align-items: stretch;
     gap: 18px;
     margin-top: 0;
   }
-
+  
   .home-benefit {
     display: flex;
     flex-direction: column;
@@ -257,7 +270,7 @@
     border-radius: 4px;
     background: #fff;
   }
-
+  
   .home-benefit__label {
     margin: 0 0 10px;
     color: var(--gps-blue);
@@ -265,23 +278,21 @@
     font-weight: 700;
     line-height: 1.7;
   }
-
+  
   .home-benefit h2 {
     margin: 0;
     color: var(--gps-navy);
     font-size: clamp(1.1rem, 1.7vw, 1.4rem);
     line-height: 1.65;
   }
-
+  
   .home-benefit__description {
     margin: 12px 0 20px;
     color: var(--gps-text);
     font-size: .85rem;
     line-height: 1.85;
   }
-
-  /* 特典・紹介報酬の例 */
-
+  
   .home-benefit__incentive {
     margin: auto 0 0;
     padding-top: 12px;
@@ -290,11 +301,11 @@
     font-size: .8rem;
     line-height: 1.8;
   }
-
+  
   .home-benefit__incentive > p {
     margin: 0;
   }
-
+  
   .home-benefit__incentive > .home-benefit__amount {
     display: flex;
     flex-wrap: wrap;
@@ -302,7 +313,7 @@
     gap: 4px 12px;
     margin-top: 4px;
   }
-
+  
   .home-benefit__amount > strong {
     color: var(--gps-navy);
     font-size: 1.35rem;
@@ -311,45 +322,48 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-
+  
   .home-benefit__amount > strong > span {
     margin-left: 4px;
     font-size: .9rem;
     font-weight: 700;
   }
-
+  
   .home-benefit__amount > span {
     font-size: .8rem;
   }
-
+  
   .home-referral-note {
     margin: 14px 0 0;
     color: var(--gps-muted);
     font-size: .8rem;
     line-height: 1.9;
   }
-
-  /* 相談から社員紹介までの流れ */
-
+  
+  
+  /* =========================================================
+     05. 相談から社員紹介までの流れ
+     ========================================================= */
+  
   .home-section.home-process-section {
     padding-top: 32px;
     padding-bottom: 32px;
   }
-
+  
   .home-process-title {
     margin: 0;
     color: var(--gps-navy);
     font-size: clamp(1.2rem, 2.2vw, 1.6rem);
     line-height: 1.5;
   }
-
+  
   .home-process-lead {
     margin: 6px 0 0;
     color: var(--gps-muted);
     font-size: .85rem;
     line-height: 1.8;
   }
-
+  
   .home-process {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -358,15 +372,14 @@
     padding: 0;
     list-style: none;
   }
-
+  
   .home-process > li {
     position: relative;
     min-width: 0;
     margin: 0;
     padding: 0;
   }
-
-  /* ステップ間の矢印 */
+  
   .home-process > li:not(:last-child)::after {
     content: "";
     position: absolute;
@@ -378,8 +391,7 @@
     border-right: 1.5px solid #9bb1c3;
     transform: rotate(45deg);
   }
-
-  /* 図の大きさ・色 */
+  
   .home-process__illustration {
     display: block;
     width: 100%;
@@ -388,24 +400,23 @@
     margin: 0 auto 14px;
     color: var(--gps-navy);
   }
-
+  
   .home-process__fill {
     fill: #e7eff6;
   }
-
+  
   .home-process__paper {
     fill: #fff;
   }
-
+  
   .home-process__accent {
     stroke: var(--gps-blue);
   }
-
-  /* 各ステップの説明 */
+  
   .home-process__content {
     min-width: 0;
   }
-
+  
   .home-process__content h3 {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr);
@@ -415,27 +426,26 @@
     font-size: 1rem;
     line-height: 1.6;
   }
-
+  
   .home-process__number {
     padding-top: 2px;
     color: var(--gps-blue);
     font-size: .8rem;
     font-weight: 700;
   }
-
+  
   .home-process__content p {
     margin: 8px 0 0;
     color: var(--gps-muted);
     font-size: .85rem;
     line-height: 1.8;
   }
-
-  /* 紹介後の案内：タップで開く */
+  
   .home-process-support {
     margin-top: 24px;
     border-top: 1px solid var(--gps-line);
   }
-
+  
   .home-process-support summary {
     padding: 14px 0;
     color: var(--gps-navy);
@@ -443,74 +453,72 @@
     font-weight: 700;
     cursor: pointer;
   }
-
+  
   .home-process-support summary::marker {
     color: var(--gps-blue);
   }
-
+  
   .home-process-support summary:focus-visible {
     outline: 3px solid var(--gps-blue);
     outline-offset: 4px;
   }
-
+  
   .home-process-support > p {
     margin: 0 0 14px;
     color: var(--gps-muted);
     font-size: .8rem;
     line-height: 1.8;
   }
-
-  /* スマホ・本文の幅が狭い画面：図を左、説明を右にする */
+  
   @media (max-width: 1000px) {
+  
     .home-process {
-        --process-visual-width: clamp(92px, 27vw, 116px);
-
-        grid-template-columns: 1fr;
-        gap: 0;
+      --process-visual-width: clamp(92px, 27vw, 116px);
+      grid-template-columns: 1fr;
+      gap: 0;
     }
-
+  
     .home-process > li {
-        display: grid;
-        grid-template-columns:
-            var(--process-visual-width)
-            minmax(0, 1fr);
-        align-items: center;
-        gap: 14px;
-        padding: 12px 0 24px;
+      display: grid;
+      grid-template-columns:
+        var(--process-visual-width)
+        minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0 24px;
     }
-
+  
     .home-process > li:last-child {
-        padding-bottom: 0;
+      padding-bottom: 0;
     }
-
-    /* 縦並びでは下向きの矢印にする */
+  
     .home-process > li:not(:last-child)::after {
-        top: auto;
-        right: auto;
-        bottom: 4px;
-        left: calc(var(--process-visual-width) / 2 - 5px);
-        transform: rotate(135deg);
+      top: auto;
+      right: auto;
+      bottom: 4px;
+      left: calc(var(--process-visual-width) / 2 - 5px);
+      transform: rotate(135deg);
     }
-
+  
     .home-process__illustration {
-        margin: 0;
+      margin: 0;
     }
-
+  
     .home-process__content h3 {
-        grid-template-columns: 22px minmax(0, 1fr);
-        gap: 6px;
-        font-size: .95rem;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 6px;
+      font-size: .95rem;
     }
-
+  
     .home-process__content p {
-        margin-top: 6px;
-        font-size: .82rem;
+      margin-top: 6px;
+      font-size: .82rem;
     }
   }
   
   
   /* =========================================================
-     登録人数・公開ストーリー数
+     06. 登録人数・公開ストーリー数
      ========================================================= */
   
   .home-proof {
@@ -585,14 +593,17 @@
   }
   
   @media (max-width: 950px) {
+  
     .home-proof {
       align-items: flex-start;
       flex-direction: column;
       gap: 15px;
     }
+  
   }
   
   @media (max-width: 700px) {
+  
     .home-proof {
       padding: 16px 18px;
     }
@@ -628,9 +639,11 @@
     .home-proof__metric small {
       font-size: .55rem;
     }
+  
   }
   
   @media (max-width: 420px) {
+  
     .home-proof__metric > strong {
       font-size: 1.15rem;
     }
@@ -638,11 +651,12 @@
     .home-proof__metric span {
       font-size: .43rem;
     }
+  
   }
   
   
   /* =========================================================
-     04. 既存JavaScriptが生成する人物カード
+     07. JavaScriptが生成する人物カード
      ========================================================= */
   
   .home-story-grid {
@@ -745,7 +759,6 @@
     overflow-wrap: anywhere;
   }
   
-  /* 大学 → 会社の経歴表示 */
   .career-preview-journey {
     margin: 14px 18px 0;
     padding: 14px 0 16px;
@@ -826,7 +839,6 @@
     overflow-wrap: anywhere;
   }
   
-  /* 経験の抜粋 */
   .career-preview-decision {
     margin: 0 18px;
     padding: 14px 0 16px;
@@ -940,7 +952,7 @@
   
   
   /* =========================================================
-     05. プロフィールへの入口
+     08. プロフィールへの入口
      ========================================================= */
   
   .home-my-gps-section {
@@ -997,7 +1009,7 @@
   
   
   /* =========================================================
-     06. お知らせ
+     09. お知らせ
      ========================================================= */
   
   .home-news-section {
@@ -1063,8 +1075,7 @@
   
   
   /* =========================================================
-     07. カード下のバー
-     表示・選択状態は既存JavaScriptが管理
+     10. カード下のインジケーター
      ========================================================= */
   
   .carousel-indicators {
@@ -1099,16 +1110,20 @@
   .carousel-indicators button.active::after {
     background: var(--gps-blue);
   }
-
-  /* 追加：運営メンバーの相談カード */
+  
+  
+  /* =========================================================
+     11. 相談できる運営メンバー
+     ========================================================= */
+  
   .home-consultation-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
+  
   .home-consultation-card__body {
     padding: 0 18px 20px;
   }
-
+  
   .home-consultation-card__career {
     margin: 0;
     color: var(--gps-muted);
@@ -1116,14 +1131,14 @@
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
-
+  
   .home-consultation-card__label {
     margin: 18px 0 6px;
     color: var(--gps-blue);
     font-size: .72rem;
     font-weight: 700;
   }
-
+  
   .home-consultation-card__topic {
     margin: 0;
     color: var(--gps-text);
@@ -1131,63 +1146,66 @@
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
-
+  
   .home-consultation-card__actions {
     display: grid;
     margin-top: auto;
     padding: 18px;
     border-top: 1px solid var(--gps-line);
   }
-
+  
   .home-consultation-card__actions > a {
     min-width: 0;
   }
   
   
   /* =========================================================
-     08. タブレット
+     12. タブレット
      ========================================================= */
   
   @media (max-width: 1100px) {
+  
     .home-hero__layout {
-        grid-template-columns: 1fr;
+      grid-template-columns: 1fr;
     }
-
+  
     .home-hero__visual {
-        max-width: 480px;
-        justify-self: center;
+      max-width: 480px;
+      justify-self: center;
     }
-
+  
     .home-story-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
+  
     .home-my-gps-section {
-        align-items: flex-start;
-        flex-direction: column;
+      align-items: flex-start;
+      flex-direction: column;
     }
-
+  
     .home-my-gps-section .home-actions {
-        flex-direction: row;
+      flex-direction: row;
     }
+  
   }
-
-
-  /* サイドメニューが非表示になる幅では、本文とフッターを全幅に戻す */
+  
   @media (max-width: 768px) {
+  
     .career-gps-home,
     .home-page > .gps-footer {
-        width: 100%;
-        margin-left: 0;
+      width: 100%;
+      margin-left: 0;
     }
+  
   }
   
   
   /* =========================================================
-     09. スマートフォン
+     13. スマートフォン
      ========================================================= */
   
   @media (max-width: 700px) {
+  
     .career-gps-home {
       --gps-gutter: 18px;
     }
@@ -1198,49 +1216,47 @@
     }
   
     .home-hero {
-        padding-top: 22px;
-        padding-bottom: 32px;
+      padding-top: 22px;
+      padding-bottom: 32px;
     }
-
+  
     .home-hero__layout {
-        gap: 20px;
+      gap: 20px;
     }
-
+  
     .home-hero h1 {
-        font-size: clamp(1.55rem, 6.5vw, 2rem);
+      font-size: clamp(1.55rem, 6.5vw, 2rem);
     }
-
+  
     .home-hero__lead {
-        margin-top: 16px;
-        font-size: .85rem;
+      margin-top: 16px;
+      font-size: .85rem;
     }
-
+  
     .home-hero__lead br {
-        display: none;
+      display: none;
     }
-
-    /* スマホでは、冒頭の2つのボタンを非表示にする */
+  
     .home-hero__main > .home-actions {
-        display: none;
+      display: none;
     }
-
+  
     .home-hero__visual {
-        display: none;
+      display: none;
     }
-
+  
     .home-benefits {
-        grid-template-columns: 1fr;
-        gap: 16px;
-        margin-top: 0;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 0;
     }
-
+  
     .home-benefit {
-        padding: 20px 18px;
+      padding: 20px 18px;
     }
-    
-    /* スマホでは社員向けカードを非表示にする */
+  
     .home-benefit--employee {
-        display: none;
+      display: none;
     }
   
     .home-section-heading-row {
@@ -1254,7 +1270,7 @@
       font-size: 1.5rem;
     }
   
-    /* 人物カードは横スクロール */
+    /* 人物カードの横スクロール */
     .home-story-grid {
       display: flex;
       flex-wrap: nowrap;
@@ -1315,135 +1331,255 @@
     .announcement-category {
       display: none;
     }
+  
   }
   
   
   /* =========================================================
-     10. 動きを抑える設定
+     14. 動きを抑える設定
      ========================================================= */
   
   @media (prefers-reduced-motion: reduce) {
+  
     .career-gps-home *,
     .career-gps-home *::before,
     .career-gps-home *::after {
       scroll-behavior: auto !important;
       transition: none !important;
     }
+  
   }
-
-
+  
+  
   /* =========================================================
-    創業者のプロフィール写真：ホーム・キャリア詳細共通
-    ========================================================= */
-
+     15. 創業者のプロフィール写真
+     ========================================================= */
+  
   .home-consultation-card .home-career-avatar.founder-avatar,
   .career-detail-page .career-profile__avatar.founder-avatar {
     --founder-photo-size: 72px;
-
+  
     position: relative;
-
     flex: 0 0 var(--founder-photo-size);
     width: var(--founder-photo-size);
     height: var(--founder-photo-size);
-
+  
     overflow: hidden;
     border-radius: 50%;
     box-shadow: none;
   }
-
+  
   .founder-avatar > .founder-avatar__image {
     position: absolute;
     inset: 0;
-
     display: block;
     width: 100%;
     height: 100%;
-
     object-fit: cover;
     object-position: center;
     background-color: #fff;
   }
-
+  
   .founder-avatar > .founder-avatar__image[hidden] {
     display: none;
   }
-
+  
   @media (max-width: 700px) {
+  
     .home-consultation-card .home-career-avatar.founder-avatar,
     .career-detail-page .career-profile__avatar.founder-avatar {
       --founder-photo-size: 64px;
     }
+  
   }
-
-
-/* ホーム冒頭から体験談を選ぶ */
-.home-story-entry {
-  display: grid;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.career-gps-home .home-story-entry__link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1px 14px;
-  min-height: 60px;
-  padding: 10px 16px;
-  box-sizing: border-box;
-  background: #fff;
-  border: 1px solid var(--gps-line);
-  border-left: 3px solid var(--gps-blue);
-  border-radius: 6px;
-  color: var(--gps-navy);
-  text-align: left;
-  text-decoration: none;
-}
-
-.home-story-entry__topic {
-  grid-column: 1;
-  color: var(--gps-blue);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.home-story-entry__title {
-  grid-column: 1;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.55;
-}
-
-.home-story-entry__link::after {
-  content: "";
-  grid-area: 1 / 2 / 3 / 3;
-  width: 9px;
-  height: 9px;
-  box-sizing: border-box;
-  border-top: 2px solid var(--gps-blue);
-  border-right: 2px solid var(--gps-blue);
-  transform: rotate(45deg);
-}
-
-.career-gps-home .home-story-entry__link:is(:hover, :focus-visible) {
-  background: var(--gps-soft);
-  border-color: var(--gps-blue);
-}
-
-.home-story-entry-secondary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 20px;
-  margin-top: 4px;
-}
-
-.career-gps-home .home-story-entry-secondary a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--gps-blue);
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
+  
+  
+  /* =========================================================
+     16. ホーム冒頭の体験談カード
+     ========================================================= */
+  
+  .home-story-entry {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  
+  .career-gps-home .home-story-entry__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1px 14px;
+  
+    min-height: 60px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+  
+    background: #fff;
+  
+    border: 1px solid var(--gps-line);
+    border-left: 3px solid var(--gps-blue);
+    border-radius: 6px;
+  
+    color: var(--gps-navy);
+    text-align: left;
+    text-decoration: none;
+  }
+  
+  .home-story-entry__topic {
+    grid-column: 1;
+    color: var(--gps-blue);
+    font-size: .75rem;
+    font-weight: 700;
+  }
+  
+  .home-story-entry__title {
+    grid-column: 1;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  
+  .home-story-entry__link::after {
+    content: "";
+  
+    grid-area: 1 / 2 / 3 / 3;
+  
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+  
+    border-top: 2px solid var(--gps-blue);
+    border-right: 2px solid var(--gps-blue);
+  
+    transform: rotate(45deg);
+  }
+  
+  .career-gps-home
+  .home-story-entry__link:is(:hover, :focus-visible) {
+    background: var(--gps-soft);
+    border-color: var(--gps-blue);
+  }
+  
+  .home-story-entry-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 20px;
+    margin-top: 4px;
+  }
+  
+  .career-gps-home .home-story-entry-secondary a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gps-blue);
+    font-size: .85rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  
+  
+  /* =========================================================
+     17. 今回追加した転職・社内異動の体験談カード
+     ========================================================= */
+  
+  .home-featured-stories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 0 24px;
+  }
+  
+  .home-featured-stories .home-story-entry__link {
+    align-content: center;
+    min-width: 0;
+    row-gap: 5px;
+    padding-block: 15px;
+  }
+  
+  .home-featured-stories .home-story-entry__title {
+    text-wrap: balance;
+  }
+  
+  @media (max-width: 900px) {
+  
+    .home-featured-stories {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+  
+  }
+  
+  @media (max-width: 700px) {
+  
+    .home-similar-section .home-section-heading-row {
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+  
+    .home-featured-stories .home-story-entry__link {
+      padding-block: 12px;
+    }
+  
+  }
+  
+  
+  /* =========================================================
+     18. 悩み別の経験談リンク
+     従来Home.html内にあったCSSを移動
+     ========================================================= */
+  
+  #home-search-topics {
+    margin: 0 0 24px;
+  }
+  
+  #home-search-topics p {
+    margin: 0 0 10px;
+    color: var(--gps-navy, #0d2744);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  
+  #home-search-topics ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  #home-search-topics li {
+    max-width: 100%;
+  }
+  
+  #home-search-topics a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+  
+    min-height: 44px;
+    max-width: 100%;
+    padding: 10px 14px;
+  
+    border: 1px solid var(--gps-line, #dce5ee);
+    border-radius: 24px;
+  
+    background: #fff;
+    color: var(--gps-blue, #1d5f9e);
+  
+    font-size: 15px;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  
+  #home-search-topics a:hover {
+    background: #f5f9fc;
+    border-color: #1d5f9e;
+  }
+  
+  #home-search-topics a:focus-visible {
+    outline: 2px solid #1d5f9e;
+    outline-offset: 3px;
+  }
