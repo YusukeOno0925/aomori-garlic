@@ -1,468 +1,268 @@
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
     'use strict';
-
-
-    /* ============================================================
-       1. DOM
-       ============================================================ */
-
-    const form = document.getElementById(
-        'login-form'
+  
+    const form = document.getElementById('login-form');
+  
+    const error = document.getElementById(
+      'error-message'
     );
-
-    const errorMessage = document.getElementById(
-        'error-message'
+  
+    const loading = document.getElementById(
+      'loading-indicator'
     );
-
-    const loadingIndicator = document.getElementById(
-        'loading-indicator'
+  
+    const button = form?.querySelector(
+      'button[type="submit"]'
     );
-
-
-    if (
-        !form
-        || !errorMessage
-        || !loadingIndicator
-    ) {
-        console.error(
-            'ログイン画面に必要なHTML要素が見つかりません。'
+  
+    if (!form || !error || !loading || !button) {
+      return;
+    }
+  
+    const idle = button.textContent.trim();
+  
+    let endpoint = '';
+    let busy = false;
+  
+  
+    // ============================================================
+    // REGISTRATION COMPLETED NOTICE
+    // ============================================================
+  
+    try {
+      const key = 'imnormal:registered';
+  
+      const age =
+        Date.now() -
+        Number(sessionStorage.getItem(key));
+  
+      sessionStorage.removeItem(key);
+  
+      if (age >= 0 && age < 300000) {
+        const notice = document.createElement('p');
+  
+        notice.setAttribute('role', 'status');
+  
+        notice.textContent =
+          '登録は完了しました。登録したメールアドレスとパスワードでログインしてください。';
+  
+        form.before(notice);
+      }
+  
+    } catch {}
+  
+  
+    // ============================================================
+    // ERROR MESSAGE
+    // ============================================================
+  
+    function show(text) {
+      error.textContent = text;
+      error.style.display = 'block';
+    }
+  
+  
+    // ============================================================
+    // LOADING
+    // ============================================================
+  
+    function setBusy(value) {
+      busy = value;
+  
+      button.disabled = value || !endpoint;
+  
+      button.textContent = value
+        ? 'ログインしています…'
+        : idle;
+  
+      button.setAttribute(
+        'aria-busy',
+        String(value)
+      );
+  
+      loading.style.display = value
+        ? 'flex'
+        : 'none';
+    }
+  
+  
+    // ============================================================
+    // REQUEST
+    // ============================================================
+  
+    async function request(url, options = {}) {
+      const controller = new AbortController();
+  
+      const timer = setTimeout(
+        () => controller.abort(),
+        15000
+      );
+  
+      try {
+        const r = await fetch(url, {
+          cache: 'no-store',
+          credentials: 'include',
+          ...options,
+          signal: controller.signal
+        });
+  
+        const body = r.redirected
+          ? null
+          : await r.json().catch(() => null);
+  
+        return { r, body };
+  
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  
+  
+    // ============================================================
+    // INITIALIZE
+    // ============================================================
+  
+    async function init() {
+      button.disabled = true;
+      error.style.display = 'none';
+  
+      try {
+        const { r, body } = await request(
+          '/get-environment'
         );
-
+  
+        if (!r.ok || !body?.base_url?.trim()) {
+          throw Error();
+        }
+  
+        endpoint =
+          body.base_url.trim().replace(/\/$/, '') +
+          '/login/';
+  
+        button.disabled = false;
+  
+      } catch {
+        show(
+          'ログイン画面の準備に失敗しました。再読み込みしてください。'
+        );
+      }
+    }
+  
+  
+    // ============================================================
+    // INPUT
+    // ============================================================
+  
+    form.addEventListener('input', () => {
+      if (endpoint) {
+        error.style.display = 'none';
+      }
+    });
+  
+  
+    // ============================================================
+    // LOGIN
+    // ============================================================
+  
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+  
+      if (
+        busy ||
+        !endpoint ||
+        !form.reportValidity()
+      ) {
         return;
-    }
-
-
-    const loginButton = form.querySelector(
-        'button[type="submit"]'
-    );
-
-
-    if (!loginButton) {
-        console.error(
-            'ログインボタンが見つかりません。'
+      }
+  
+      const data = new FormData(form);
+  
+      const fields = new URLSearchParams({
+        email: String(
+          data.get('email') || ''
+        ).trim(),
+  
+        password: String(
+          data.get('password') || ''
+        )
+      });
+  
+      error.style.display = 'none';
+  
+      setBusy(true);
+  
+      let leaving = false;
+  
+      try {
+        const { r, body } = await request(
+          endpoint,
+          {
+            method: 'POST',
+            body: fields
+          }
         );
-
-        return;
-    }
-
-
-    /* ============================================================
-       2. STATE
-       ============================================================ */
-
-    let baseUrl = '';
-
-    let isSubmitting = false;
-    const idleLabel = loginButton.textContent.trim();
-
-
-    /* ============================================================
-       3. ERROR MESSAGE
-       ============================================================ */
-
-    function showError(message) {
-        errorMessage.textContent =
-            message
-            || (
-                'ログインに失敗しました。'
-                + 'Emailアドレスまたはパスワードをご確認ください。'
-            );
-
-
-        errorMessage.style.display =
-            'block';
-    }
-
-
-    function hideError() {
-        errorMessage.textContent = '';
-
-        errorMessage.style.display =
-            'none';
-    }
-
-
-    /* ============================================================
-       4. LOADING
-       ============================================================ */
-
-    function setSubmittingState(submitting) {
-        isSubmitting = submitting;
-
-        loginButton.disabled =
-            submitting;
-
-
-        if (submitting) {
-            loginButton.textContent =
-                'ログインしています…';
-
-            loginButton.setAttribute(
-                'aria-busy',
-                'true'
-            );
-
-            loadingIndicator.style.display =
-                'flex';
-
-        } else {
-            loginButton.textContent =
-                idleLabel;
-
-            loginButton.removeAttribute(
-                'aria-busy'
-            );
-
-            loadingIndicator.style.display =
-                'none';
+  
+        if (!r.ok) {
+          const msg =
+            body?.detail || body?.message;
+  
+          show(
+            typeof msg === 'string' && msg.trim()
+              ? msg
+              : 'ログインに失敗しました。入力内容をご確認ください。'
+          );
+  
+          return;
         }
-    }
-
-
-    /* ============================================================
-       5. API ERROR
-       ============================================================ */
-
-    async function getApiErrorMessage(response) {
-        const defaultMessage =
-            'ログインに失敗しました。Emailアドレスまたはパスワードをご確認ください。';
-
-
-        try {
-            const responseData =
-                await response.json();
-
-
-            if (
-                responseData
-                && typeof responseData.message
-                    === 'string'
-                && responseData.message.trim()
-            ) {
-                return responseData.message;
-            }
-
-
-            if (
-                responseData
-                && typeof responseData.detail
-                    === 'string'
-                && responseData.detail.trim()
-            ) {
-                return responseData.detail;
-            }
-
-
-            if (
-                responseData
-                && Array.isArray(
-                    responseData.detail
-                )
-            ) {
-                const messages =
-                    responseData.detail
-                        .map(
-                            item => {
-                                if (
-                                    item
-                                    && typeof item.msg
-                                        === 'string'
-                                ) {
-                                    return item.msg;
-                                }
-
-                                return '';
-                            }
-                        )
-                        .filter(Boolean);
-
-
-                if (
-                    messages.length > 0
-                ) {
-                    return messages.join('、');
-                }
-            }
-
-        } catch (error) {
-            /*
-             * JSONで返ってこないエラーでも
-             * ログイン画面自体は壊さない。
-             */
-            console.warn(
-                'ログインエラーレスポンスを解析できませんでした。',
-                error
-            );
-        }
-
-
-        return defaultMessage;
-    }
-
-
-    /* ============================================================
-       6. ENVIRONMENT
-       ============================================================ */
-
-    async function loadEnvironment() {
-        const response = await fetch(
-            '/get-environment',
-            {
-                method: 'GET'
-            }
+  
+        // main.pyのログイン成功時は
+        // 303でHome.htmlへリダイレクトされる。
+        const home = new URL(
+          '/Home.html',
+          new URL(endpoint, location.href)
         );
-
-
-        if (!response.ok) {
-            throw new Error(
-                'ログイン画面の準備に失敗しました。ページを再読み込みしてください。'
-            );
+  
+        if (!r.redirected || r.url !== home.href) {
+          show(
+            'ログイン結果を確認できませんでした。再読み込みしてお試しください。'
+          );
+  
+          return;
         }
-
-
-        const responseData =
-            await response.json();
-
-
+  
+        const check = await request(
+          '/check-login-status/'
+        );
+  
         if (
-            !responseData
-            || typeof responseData.base_url
-                !== 'string'
-            || !responseData.base_url.trim()
+          !check.r.ok ||
+          check.body?.is_logged_in !== true
         ) {
-            throw new Error(
-                'ログイン画面の設定を確認できませんでした。ページを再読み込みしてください。'
-            );
+          show(
+            'ログイン状態を確認できませんでした。Cookieの設定をご確認ください。'
+          );
+  
+          return;
         }
-
-
-        baseUrl =
-            responseData.base_url
-                .replace(
-                    /\/$/,
-                    ''
-                );
-    }
-
-
-    /* ============================================================
-       7. LOGIN API
-       ============================================================ */
-
-    async function login(
-        email,
-        password
-    ) {
-        const requestData =
-            new URLSearchParams({
-                email: email,
-                password: password
-            });
-
-
-        const response = await fetch(
-            `${baseUrl}/login/`,
-            {
-                method: 'POST',
-
-                headers: {
-                    'Content-Type':
-                        'application/x-www-form-urlencoded'
-                },
-
-                body:
-                    requestData
-            }
+  
+        location.replace(
+          window.CareerReturn?.destination('login') ||
+          '/Home.html'
         );
-
-
-        if (!response.ok) {
-            const message =
-                await getApiErrorMessage(
-                    response
-                );
-
-
-            throw new Error(
-                message
-            );
+  
+        leaving = true;
+  
+      } catch {
+        show(
+          '通信を確認できませんでした。時間をおいてお試しください。'
+        );
+  
+      } finally {
+        if (!leaving) {
+          setBusy(false);
         }
-
-
-        // 2xx でも失敗が明示された場合は完了扱いにしない。
-        const result = await response.json().catch(() => null);
-        if (result === false || result?.success === false) {
-            throw new Error(
-                typeof result?.message === 'string' && result.message
-                    ? result.message : 'ログインに失敗しました。'
-            );
-        }
-    }
-
-
-    /* ============================================================
-       8. INPUT CHANGE
-       ============================================================ */
-
-    /*
-     * ログイン失敗後にユーザーが入力し直したら、
-     * 古いエラー表示を消す。
-     */
-    form.addEventListener(
-        'input',
-        function () {
-            if (
-                errorMessage.style.display
-                !== 'none'
-            ) {
-                hideError();
-            }
-        }
-    );
-
-
-    /* ============================================================
-       9. SUBMIT
-       ============================================================ */
-
-    form.addEventListener(
-        'submit',
-        async function (event) {
-            event.preventDefault();
-
-
-            if (isSubmitting) {
-                return;
-            }
-
-
-            hideError();
-
-
-            /*
-             * HTML側はnovalidateだが、
-             * JSからブラウザ標準Validationを利用する。
-             */
-            if (
-                !form.checkValidity()
-            ) {
-                form.reportValidity();
-
-                return;
-            }
-
-
-            if (!baseUrl) {
-                showError(
-                    'ログイン画面の準備が完了していません。ページを再読み込みしてください。'
-                );
-
-                return;
-            }
-
-
-            const formData =
-                new FormData(
-                    form
-                );
-
-
-            const email =
-                String(
-                    formData.get('email')
-                    || ''
-                ).trim();
-
-
-            const password =
-                String(
-                    formData.get('password')
-                    || ''
-                );
-
-
-            setSubmittingState(
-                true
-            );
-
-
-            try {
-                await login(
-                    email,
-                    password
-                );
-
-
-                window.location.href =
-                    window.CareerReturn?.destination('login') || 'Home.html';
-
-            } catch (error) {
-                console.error(
-                    'ログイン中にエラーが発生しました:',
-                    error
-                );
-
-
-                showError(
-                    error.message
-                    || (
-                        'ログインに失敗しました。'
-                        + 'Emailアドレスまたはパスワードをご確認ください。'
-                    )
-                );
-
-
-                setSubmittingState(
-                    false
-                );
-            }
-        }
-    );
-
-
-    /* ============================================================
-       10. INITIALIZE
-       ============================================================ */
-
-    async function initialize() {
-        /*
-         * baseUrl取得前の送信を防ぐ。
-         */
-        loginButton.disabled =
-            true;
-
-
-        hideError();
-
-
-        try {
-            await loadEnvironment();
-
-
-            loginButton.disabled =
-                false;
-
-        } catch (error) {
-            console.error(
-                '環境情報の取得中にエラーが発生しました:',
-                error
-            );
-
-
-            showError(
-                error.message
-                || (
-                    'ログイン画面の準備に失敗しました。'
-                    + 'ページを再読み込みしてください。'
-                )
-            );
-
-
-            loginButton.disabled =
-                true;
-        }
-    }
-
-
-    initialize();
-});
+      }
+    });
+  
+    init();
+  });
