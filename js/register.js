@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let baseUrl = '';
 
     let isSubmitting = false;
+    const idleLabel = registerButton.textContent.trim();
 
     let hasRedirected = false;
 
@@ -182,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } else {
             registerButton.textContent =
-                'Career GPSをはじめる';
+                idleLabel;
 
 
             registerButton.removeAttribute(
@@ -328,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
        7. REDIRECT
        ============================================================ */
 
-    function redirectToHome() {
+    function redirectAfterSignup() {
         if (hasRedirected) {
             return;
         }
@@ -338,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
         window.location.href =
-            '/Home.html';
+            window.CareerReturn?.destination('register') || '/Home.html';
     }
 
 
@@ -353,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
          * event_callbackが返らないケースもあるため、
          * fallback timeoutを必ず用意する。
          *
-         * redirectToHome()側でも二重遷移を防止する。
+         * redirectAfterSignup()側でも二重遷移を防止する。
          */
 
         if (
@@ -362,12 +363,13 @@ document.addEventListener('DOMContentLoaded', function () {
             && typeof gtag
                 !== 'function'
         ) {
-            redirectToHome();
+            redirectAfterSignup();
 
             return;
         }
 
 
+        const context = window.CareerReturn?.context();
         const gtagFunction =
             typeof window.gtag === 'function'
                 ? window.gtag
@@ -380,10 +382,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 'sign_up',
                 {
                     method: 'form',
+                    ...(context ? {
+                        signup_source: 'career_detail',
+                        career_id: context.id,
+                        decision_id: context.decision_id
+                    } : {}),
 
                     event_callback:
                         function () {
-                            redirectToHome();
+                            redirectAfterSignup();
                         },
 
                     event_timeout:
@@ -398,14 +405,14 @@ document.addEventListener('DOMContentLoaded', function () {
             );
 
 
-            redirectToHome();
+            redirectAfterSignup();
 
             return;
         }
 
 
         window.setTimeout(
-            redirectToHome,
+            redirectAfterSignup,
             1100
         );
     }
@@ -444,7 +451,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
 
-        return response;
+        // 2xx でも失敗が明示された場合は完了扱いにしない。
+        const result = await response.json().catch(() => null);
+        if (result === false || result?.success === false) {
+            throw new Error(
+                typeof result?.message === 'string' && result.message
+                    ? result.message : '登録に失敗しました。'
+            );
+        }
     }
 
 
@@ -498,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
                 /*
-                 * 登録成功後はGA4計測を送ってHomeへ。
+                 * 登録成功を計測して、元の体験談またはホームへ。
                  */
                 trackSignUpAndRedirect();
 

@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let baseUrl = '';
 
     let isSubmitting = false;
+    const idleLabel = loginButton.textContent.trim();
 
 
     /* ============================================================
@@ -106,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } else {
             loginButton.textContent =
-                'ログインする';
+                idleLabel;
 
             loginButton.removeAttribute(
                 'aria-busy'
@@ -288,7 +289,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
 
-        return response;
+        // 2xx でも失敗が明示された場合は完了扱いにしない。
+        const result = await response.json().catch(() => null);
+        if (result === false || result?.success === false) {
+            throw new Error(
+                typeof result?.message === 'string' && result.message
+                    ? result.message : 'ログインに失敗しました。'
+            );
+        }
     }
 
 
@@ -385,12 +393,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 );
 
 
-                /*
-                 * 既存仕様を維持。
-                 * ログイン成功後はHomeへ遷移する。
-                 */
                 window.location.href =
-                    'Home.html';
+                    window.CareerReturn?.destination('login') || 'Home.html';
 
             } catch (error) {
                 console.error(

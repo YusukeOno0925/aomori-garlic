@@ -1,6031 +1,3749 @@
-// ============================================================
-// Career Detail / Career GPS
-// career_detail.js
-// ============================================================
+document.addEventListener('DOMContentLoaded', async () => {
 
-let careerDetailIsLoggedIn = false;
-let careerOutcomeChart = null;
-let careerDetailCareerId = '';
-let careerDetailDecisionId = '';
-let careerDetailTheme = '';
-let careerDetailPrimaryDecision = null;
-let careerValueWallImpressionTracked = false;
-let careerTalkDialogInitialHtml = '';
+    'use strict';
 
+    // ========================================================
+    // 01. 共通処理
+    // ========================================================
 
-document.addEventListener(
-    'DOMContentLoaded',
-    initializeCareerDetail
-);
+    const el = key =>
+        document.getElementById('career-' + key);
 
+    const one = selector =>
+        document.querySelector(selector);
 
-// ============================================================
-// 1. Initialize
-// ============================================================
-
-async function initializeCareerDetail() {
-
-    const params =
-        new URLSearchParams(
-            window.location.search
-        );
-
-
-    careerDetailCareerId =
-        normalizeText(
-            params.get('id')
-        );
-
-
-    careerDetailDecisionId =
-        normalizeText(
-            params.get('decision_id')
-        );
-
-
-    careerDetailTheme =
-        normalizeText(
-            params.get('theme')
+    const text = v =>
+        /^(null|undefined|none|n\/a)$/i.test(
+            String(v ?? '').trim()
         )
-        .toLowerCase();
+            ? ''
+            : String(v ?? '').trim();
+
+    const norm = v =>
+        text(v).toLowerCase().replace(/\s+/g, '');
+
+    const yes = v =>
+        /^(true|1)$/i.test(text(v));
+
+    const valid = v =>
+        /^[1-9]\d*$/.test(String(v));
+
+    const visible = x =>
+        x &&
+        typeof x === 'object' &&
+        !yes(x.is_private) &&
+        (!('is_public' in x) || yes(x.is_public));
+
+    const allowed = x =>
+        visible(x) &&
+        (!('seo_indexable' in x) || yes(x.seo_indexable));
+
+    const list = a =>
+        Array.isArray(a)
+            ? a.filter(x => x && typeof x === 'object')
+            : [];
+
+    const esc = v =>
+        text(v).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[ch]);
+
+    const cut = (s, n) =>
+        [...s].length > n
+            ? [...s].slice(0, n - 1).join('') + '…'
+            : s;
+
+    const put = (key, value) => {
+        el(key).textContent = text(value);
+    };
+
+    const fill = (key, html) => {
+        el(key).innerHTML = html;
+        el(key).hidden = !html;
+    };
+
+
+    // ========================================================
+    // 02. URLパラメータ
+    // ========================================================
+
+    const q = new URLSearchParams(location.search);
+
+    const id = q.get('id');
+
+    const wanted = q.get('decision_id');
+
+    const requestedTheme = text(
+        q.get('theme')
+    ).toLowerCase();
+
+    const theme =
+        /^[a-z0-9_-]{1,64}$/.test(requestedTheme)
+            ? requestedTheme
+            : '';
+
+    const author = one('.career-reading-author');
+
+    const headers = {
+        Accept: 'application/json'
+    };
+
+    let member = false;
+    let data;
+    let jobs;
+    let stories;
+    let story;
+    let latest;
+    let points;
+    let currentPoint;
+
+    const resume =
+        wanted &&
+        q.getAll('resume').length === 1 &&
+        ['login', 'register'].includes(q.get('resume'))
+
+            ? q.get('resume')
+            : '';
+
+    const memberFields = [
+        'final_reason',
+        'result_text',
+        'unexpected_result',
+        'learning_text',
+        'same_choice_answer',
+        'same_choice_reason',
+        'advice_text'
+    ];
 
 
-    if (!careerDetailCareerId) {
+    // ========================================================
+    // 03. ログイン状態
+    // ========================================================
 
-        showPageError(
-            '表示するキャリアが指定されていません。'
-        );
+    async function loggedIn() {
 
-        return;
-    }
+        try {
 
-
-    try {
-
-        careerDetailIsLoggedIn =
-            await checkCareerDetailLoginStatus();
-
-
-        const response =
-            await fetch(
-                `/career-detail/${encodeURIComponent(careerDetailCareerId)}`,
-                {
-                    method: 'GET',
-
-                    headers: {
-                        Accept: 'application/json'
-                    },
-
-                    credentials: 'include'
-                }
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                'キャリア情報を取得できませんでした。'
-            );
-        }
-
-
-        const data =
-            await response.json();
-
-
-        const companies =
-            Array.isArray(
-                data.companies
-            )
-                ? sortCompaniesChronologically(
-                    data.companies
-                )
-                : [];
-
-
-        const decisions =
-            Array.isArray(
-                data.career_decisions
-            )
-                ? sortDecisionsNewestFirst(
-                    data.career_decisions
-                )
-                : [];
-
-
-        careerDetailPrimaryDecision =
-            selectPrimaryDecision(
-                decisions,
-                careerDetailDecisionId
-            );
-        
-        updateCareerDetailSeo(
-                data,
-                careerDetailPrimaryDecision
-            );
-
-
-        // ====================================================
-        // Career Story View
-        // ====================================================
-
-        const hasCareerStory =
-            companies.length > 0
-            ||
-            decisions.length > 0;
-
-
-        if (hasCareerStory) {
-
-            incrementCareerStoryView(
-                careerDetailCareerId
-            );
-
-
-            if (
-                typeof gtag
-                ===
-                'function'
-            ) {
-
-                gtag(
-                    'event',
-                    'career_story_view',
-                    {
-                        career_id:
-                            careerDetailCareerId,
-
-                        decision_id:
-                            careerDetailPrimaryDecision?.id
-                            || '',
-
-                        theme:
-                            careerDetailTheme
-                            || '',
-
-                        login_status:
-                            careerDetailIsLoggedIn
-                                ? 'logged_in'
-                                : 'guest'
-                    }
-                );
-            }
-        }
-
-
-        // ====================================================
-        // Render
-        // ====================================================
-
-        configureCareerDetailNavigation();
-
-
-        renderPersonSnapshot(data, companies);
-
-
-        renderCareerEntryProfile(data, companies);
-
-
-        renderDecisionHero(
-            careerDetailPrimaryDecision
-        );
-
-
-        renderDecisionProcess(
-            careerDetailPrimaryDecision
-        );
-
-
-        renderAfterChoice(
-            careerDetailPrimaryDecision,
-            companies
-        );
-
-
-        renderLookingBack(
-            careerDetailPrimaryDecision
-        );
-        
-        
-        renderCareerTalk(
-            data.career_talk
-        );
-        
-        
-        renderCareerJourney(
-            companies
-        );
-
-
-        const authorDetails = document.querySelector('.career-reading-author');
-
-        if (authorDetails) {
-            const hasSnapshot = !getElement('career-current-snapshot').hidden;
-            const hasJourney = !getElement('career-journey-section').hidden;
-
-            authorDetails.hidden = !(hasSnapshot || hasJourney);
-        }
-
-
-        renderOtherDecisions(
-            decisions,
-            careerDetailPrimaryDecision
-        );
-
-
-        updateCareerAccessUI();
-
-
-    } catch (error) {
-
-        console.error(
-            'Career Detail initialization error:',
-            error
-        );
-
-
-        showPageError(
-            'キャリア情報の読み込みに失敗しました。'
-        );
-    }
-}
-
-
-// ============================================================
-// 2. Login
-// ============================================================
-
-async function checkCareerDetailLoginStatus() {
-
-    try {
-
-        const response =
-            await fetch(
+            const r = await fetch(
                 '/check-login-status/',
                 {
-                    method:
-                        'GET',
-
-                    headers: {
-                        Accept:
-                            'application/json'
-                    },
-
-                    credentials:
-                        'include'
+                    credentials: 'include',
+                    cache: 'no-store',
+                    headers
                 }
             );
 
+            if (!r.ok || r.status === 204) {
+                return false;
+            }
 
-        return response.ok;
+            const v = await r.json();
 
+            if (!v || typeof v !== 'object') {
+                return v === true;
+            }
 
-    } catch (error) {
+            const keys = [
+                'logged_in',
+                'is_logged_in',
+                'loggedIn',
+                'isLoggedIn',
+                'authenticated',
+                'is_authenticated'
+            ];
 
-        return false;
+            const flags = keys.filter(k => k in v);
+
+            return flags.length
+
+                ? flags.every(k => yes(v[k]))
+
+                : Boolean(
+                    v.user_id ||
+                    v.user?.id ||
+                    v.username
+                );
+
+        } catch {
+            return false;
+        }
     }
-}
 
 
-// ============================================================
-// 3. Decision Selection
-// ============================================================
+    // ========================================================
+    // 04. GA4
+    // ========================================================
 
-function selectPrimaryDecision(
-    decisions,
-    requestedDecisionId
-) {
+    function track(event, extra = {}) {
 
-    if (
-        !Array.isArray(
-            decisions
-        )
-        ||
-        decisions.length === 0
-    ) {
+        try {
 
-        return null;
+            window.gtag?.('event', event, {
+
+                page_type: 'career_detail',
+
+                career_id: id,
+
+                decision_id: story?.id || '',
+
+                theme,
+
+                login_status:
+                    member ? 'logged_in' : 'guest',
+
+                ...extra
+
+            });
+
+        } catch {
+            // 計測がブロックされても画面を維持
+        }
     }
 
 
-    if (requestedDecisionId) {
+    // ========================================================
+    // 05. エラー表示
+    // ========================================================
 
-        const requested =
-            decisions.find(
-                decision =>
-                    String(
-                        decision.id
-                    )
-                    ===
-                    String(
-                        requestedDecisionId
-                    )
+    function fail(message, retry = false) {
+
+        if (!retry) {
+            head(
+                'ページが見つかりません｜Career GPS',
+                ''
             );
-
-
-        if (requested) {
-            return requested;
         }
+
+        one('main.career-detail-page').innerHTML = `
+
+            <section class="career-gps-section career-error">
+
+                <h1 class="career-reading-title">
+                    ${esc(message)}
+                </h1>
+
+                <a href="Career_overview.html">
+                    体験談一覧に戻る
+                </a>
+
+                ${
+                    retry
+                        ? '<a href="">再読み込み</a>'
+                        : ''
+                }
+
+            </section>
+        `;
     }
 
 
-    // decision_id がない既存URLとの互換
-    return decisions[0];
-}
-
-
-// ============================================================
-// 3-A. Career Detail SEO
-// ============================================================
-
-function updateCareerDetailSeo(
-    data,
-    decision
-) {
+    // ========================================================
+    // 06. パラメータ確認
+    // ========================================================
 
     if (
-        !careerDetailCareerId
-        ||
-        !decision
+        !valid(id) ||
+        q.getAll('id').length !== 1 ||
+
+        (
+            q.has('decision_id') &&
+
+            (
+                !valid(wanted) ||
+                q.getAll('decision_id').length !== 1
+            )
+        )
     ) {
 
-        return;
-
+        return fail(
+            '体験談のURLを確認してください。'
+        );
     }
 
 
-    const canonicalUrl =
-        createCareerDetailCanonicalUrl(
-            decision
+    // ========================================================
+    // 07. データ取得・初期描画
+    // ========================================================
+
+    try {
+
+        member = await loggedIn();
+
+        const loadStory = scope => fetch(
+            '/career-detail/' + id +
+            (scope ? '/member' : ''),
+
+            {
+                headers,
+                cache: 'no-store',
+                credentials: scope ? 'include' : 'omit'
+            }
         );
 
-
-    const pageTitle =
-        createCareerDetailSeoTitle(
-            decision
-        );
-
-
-    const description =
-        createCareerDetailSeoDescription(
-            data,
-            decision
-        );
-
-
-    // --------------------------------------------------------
-    // Title
-    // --------------------------------------------------------
-
-    document.title =
-        pageTitle;
-
-
-    const titleElement =
-        document.getElementById(
-            'career-detail-page-title'
-        );
-
-
-    if (titleElement) {
-
-        titleElement.textContent =
-            pageTitle;
-
-    }
-
-
-    // --------------------------------------------------------
-    // Meta Description
-    // --------------------------------------------------------
-
-    setMetaContent(
-        'career-detail-meta-description',
-        description
-    );
-
-
-    // --------------------------------------------------------
-    // OGP
-    // --------------------------------------------------------
-
-    setMetaContent(
-        'career-detail-og-title',
-        pageTitle
-    );
-
-
-    setMetaContent(
-        'career-detail-og-description',
-        description
-    );
-
-
-    setMetaContent(
-        'career-detail-og-url',
-        canonicalUrl
-    );
-
-
-    // --------------------------------------------------------
-    // Index / Noindex
-    // --------------------------------------------------------
-
-    const robots =
-        document.getElementById(
-            'career-detail-robots'
-        );
-
-
-    if (robots) {
-
-        robots.setAttribute(
-            'content',
-            'index,follow,max-image-preview:large'
-        );
-
-    }
-
-
-    const canonical =
-        document.getElementById(
-            'career-detail-canonical'
-        );
-
-
-    if (canonical) {
-
-        canonical.setAttribute(
-            'href',
-            canonicalUrl
-        );
-
-    }
-
-
-    // --------------------------------------------------------
-    // Structured Data
-    // --------------------------------------------------------
-
-    updateCareerDetailStructuredData(
-        decision,
-        canonicalUrl
-    );
-
-}
-
-
-
-// ============================================================
-// SEO Title / Description
-// 公開された意思決定の文章だけを使い、選択の種類は推測しません。
-// ============================================================
-
-// 短いタイトルに迷いを補足する編集ルール。Googleの基準ではありません。
-const CAREER_SEO_SHORT_TITLE_LENGTH = 20;
-const CAREER_SEO_TITLE_LENGTH = 48;
-
-// 抜粋の編集上限。検索結果での表示文字数を保証するものではありません。
-const CAREER_SEO_DESCRIPTION_LENGTH = 220;
-
-function careerSeoText(value) {
-    return normalizeDisplayText(value).replace(/\s+/gu, ' ').trim();
-}
-
-function careerSeoFirstSentence(value, count = 1) {
-    return careerSeoText(value)
-        .split(/[。！？!?]|\.(?=\s|$)/u)
-        .map(sentence => sentence.trim())
-        .filter(Boolean)
-        .slice(0, count)
-        .join('。');
-}
-
-function careerSeoLimit(value, limit) {
-    const text = careerSeoText(value);
-    const characters = Array.from(text);
-
-    return characters.length > limit
-        ? `${characters.slice(0, limit - 1).join('').trimEnd()}…`
-        : text;
-}
-
-function createCareerDetailSeoTitle(decision) {
-    const enteredTitle = careerSeoText(decision?.title);
-    const dilemma = careerSeoFirstSentence(decision?.dilemma_text);
-    const trigger = careerSeoFirstSentence(decision?.trigger_text);
-
-    let sourceTitle = enteredTitle || dilemma || trigger
-        || createDecisionHeroTitle(decision);
-
-    if (
-        enteredTitle
-        && Array.from(enteredTitle).length < CAREER_SEO_SHORT_TITLE_LENGTH
-        && dilemma
-        && !enteredTitle.includes(dilemma)
-    ) {
-        sourceTitle = `${enteredTitle}｜${dilemma}`;
-    }
-
-    const path = getDecisionPath(decision?.decision_type);
-    const suffixes = {
-        change: '転職を選んだ理由',
-        stay: '今の会社に残った理由',
-        internal: '社内異動を選んだ理由'
-    };
-
-    const suffix = suffixes[path.key] || 'キャリアの意思決定';
-
-    return `${careerSeoLimit(sourceTitle, CAREER_SEO_TITLE_LENGTH)}`
-        + `｜${suffix} - Career GPS`;
-}
-
-function createCareerDetailSeoDescription(data, decision) {
-    // dataは呼び出し互換用。職種・会社・非公開情報はここでは使いません。
-    const parts = [];
-    const seen = new Set();
-    const title = careerSeoText(decision?.title);
-
-    if (title) {
-        parts.push(title.replace(/[。！？!?]+$/u, ''));
-        seen.add(careerSeoFirstSentence(title));
-    }
-
-    const publicExcerpts = [
-        ['迷い：', decision?.dilemma_text, 1],
-        ['重視したこと：', decision?.priority_text, 2],
-        ['きっかけ：', decision?.trigger_text, 1]
-    ];
-
-    for (const [label, value, count] of publicExcerpts) {
-        const sentence = careerSeoFirstSentence(value, count);
-
-        if (!sentence || seen.has(sentence) || title.includes(sentence)) {
-            continue;
-        }
-
-        // ごく短い断片だけが末尾に残る場合は、新たな項目を追加しません。
-        const used = Array.from(`${parts.join('。')}。`).length;
-
-        if (parts.length && CAREER_SEO_DESCRIPTION_LENGTH - used < 20) {
-            break;
-        }
-
-        parts.push(`${label}${sentence}`);
-        seen.add(sentence);
+        let r = await loadStory(member);
 
         if (
-            Array.from(`${parts.join('。')}。`).length
-            >= CAREER_SEO_DESCRIPTION_LENGTH
+            member &&
+            [401, 403].includes(r.status)
         ) {
-            break;
+
+            member = false;
+
+            r = await loadStory(false);
         }
-    }
 
-    const description = parts.length
-        ? `${parts.join('。')}。`
-        : 'キャリアのきっかけ・迷い・判断軸を、公開された経験から紹介します。';
+        if ([403, 404, 410].includes(r.status)) {
 
-    return careerSeoLimit(description, CAREER_SEO_DESCRIPTION_LENGTH);
-}
+            return fail(
+                'このページは現在公開されていません。'
+            );
+        }
 
+        if (!r.ok) {
+            throw Error('HTTP ' + r.status);
+        }
 
-// ============================================================
-// SEO Canonical URL
-// ============================================================
+        data = await r.json();
 
-function createCareerDetailCanonicalUrl(
-    decision
-) {
+        if (
+            member &&
+            data?.view_scope !== 'member'
+        ) {
+            member = false;
+        }
 
-    const url =
-        new URL(
-            '/Career_detail.html',
-            window.location.origin
+        if (member) {
+            document.body.classList.add(
+                'is-career-member'
+            );
+        }
+
+        const owner = data?.user_id ?? data?.id;
+
+        if (
+            !visible(data) ||
+            (
+                owner != null &&
+                String(owner) !== id
+            )
+        ) {
+
+            return fail(
+                'このプロフィールは表示できません。'
+            );
+        }
+
+        if (yes(data.hide_profession)) {
+            data.profession = '';
+        }
+
+        const allJobs = list(data.companies);
+
+        const allStories = list(
+            data.career_decisions
         );
 
 
-    url.searchParams.set(
-        'id',
-        careerDetailCareerId
-    );
+        // 未ログイン向けの回答有無を整理
+
+        if (!member) {
+
+            for (const d of allStories) {
+
+                const available =
+                    Array.isArray(d.available_sections)
+
+                        ? new Set(d.available_sections)
+                        : null;
+
+                for (const field of memberFields) {
+
+                    const flag = 'has_' + field;
+
+                    d[flag] = available
+
+                        ? available.has(field)
+
+                        : flag in d
+
+                            ? yes(d[flag])
+
+                            : Boolean(text(d[field]));
+
+                    delete d[field];
+                }
+            }
+        }
 
 
-    if (
-        decision?.id !== null
-        &&
-        decision?.id !== undefined
-        &&
-        String(
-            decision.id
-        ).trim()
-    ) {
+        // 非公開の勤務先を除外
 
-        url.searchParams.set(
-            'decision_id',
-            String(
-                decision.id
+        const hide = x =>
+            yes(data.hide_company) ||
+            yes(x.hide_company) ||
+            yes(x.company_is_private);
+
+        const masked = new Set(
+
+            [
+                ...allJobs
+                    .filter(x => !visible(x) || hide(x))
+                    .map(x => x.name),
+
+                ...allStories
+                    .filter(hide)
+                    .map(x => x.company_name)
+            ]
+            .map(norm)
+            .filter(Boolean)
+        );
+
+        jobs = allJobs
+
+            .filter(
+                x =>
+                    visible(x) &&
+                    !hide(x) &&
+                    !masked.has(norm(x.name))
+            )
+
+            .sort(
+                (a,b) =>
+                    start(a) - start(b) ||
+                    Number(a.id) - Number(b.id)
+            );
+
+        stories = allStories
+
+            .filter(
+                x =>
+                    visible(x) &&
+                    valid(x.id)
+            )
+
+            .sort(
+                (a,b) =>
+                    time(b.occurred_at) -
+                    time(a.occurred_at) ||
+
+                    b.id - a.id
+            );
+
+        for (const d of stories) {
+
+            if (
+                hide(d) ||
+                masked.has(norm(d.company_name))
+            ) {
+
+                d.company_name = '';
+                d.department = '';
+                d.position = '';
+            }
+        }
+
+
+        // 対象となる体験談
+
+        story = wanted
+
+            ? stories.find(
+                d => String(d.id) === wanted
+            )
+
+            : stories[0];
+
+        if (wanted && !story) {
+
+            return fail(
+                '指定された体験談が見つかりません。'
+            );
+        }
+
+
+        // 最新職歴
+
+        latest = jobs
+            .filter(
+                x => current(
+                    x.work_end_period,
+                    x.endYear
+                )
+            )
+            .at(-1) || jobs.at(-1);
+
+
+        // 年収・満足度
+
+        const records = jobs.flatMap(metrics);
+
+        points = records
+            .filter(x => x.salary || x.level)
+            .sort((a,b) => a.time - b.time);
+
+        const activeJobs = allJobs.filter(
+            j => current(
+                j.work_end_period,
+                j.endYear
             )
         );
 
-    }
+        const active = records.filter(
+            x => x.current
+        );
+
+        currentPoint =
+            activeJobs.length === 1 &&
+            active.length === 1 &&
+            active[0].job === activeJobs[0] &&
+            (active[0].salary || active[0].level)
+
+                ? active[0]
+                : null;
 
 
-    /*
-     * themeは付けない。
-     *
-     * ?theme=change
-     * ?theme=income
-     *
-     * など入口が違っても、
-     * 同じDecisionならcanonicalは同一。
-     */
+        // 一覧に戻るリンク
 
-    return url.toString();
+        const back = 'Career_overview.html' +
 
-}
+            (
+                theme
+                    ? '?theme=' + encodeURIComponent(theme)
+                    : ''
+            );
+
+        el('detail-back-link').href = back;
+
+        el('next-story-link').href = back;
 
 
-// ============================================================
-// SEO Meta Helper
-// ============================================================
+        // 描画
 
-function setMetaContent(
-    id,
-    value
-) {
+        profile();
 
-    const element =
-        document.getElementById(
-            id
+        journey();
+
+        author.hidden =
+            el('current-snapshot').hidden &&
+            el('journey-section').hidden;
+
+        author.open = !story;
+
+        hero();
+
+        reading();
+
+        if (member) {
+            outcome();
+        }
+
+        related();
+
+        talk();
+
+        seo();
+
+        layouts();
+
+        connectReading();
+
+
+        // ブラウザの戻る操作時に認証状態を更新
+
+        window.addEventListener(
+            'pageshow',
+            event => {
+                if (event.persisted) {
+                    location.reload();
+                }
+            }
         );
 
 
-    if (
-        !element
-        ||
-        !value
-    ) {
+        // 閲覧数
 
-        return;
+        if (story || jobs.length) {
 
+            fetch(
+                '/increment-profile-view/' + id,
+                {
+                    method: 'POST',
+                    headers,
+                    keepalive: true
+                }
+            ).catch(console.warn);
+
+            track(
+                story
+                    ? 'career_story_view'
+                    : 'career_profile_view'
+            );
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        return fail(
+            'キャリア情報の読み込みに失敗しました。',
+            true
+        );
     }
 
 
-    element.setAttribute(
-        'content',
-        value
-    );
+    // 登録ボタンのクリック計測
 
-}
+    document.addEventListener('click', e => {
 
-
-// ============================================================
-// Structured Data
-// ============================================================
-
-function updateCareerDetailStructuredData(
-    decision,
-    canonicalUrl
-) {
-
-    const script =
-        document.getElementById(
-            'career-detail-structured-data'
+        const a = e.target.closest(
+            'a[href*="Register.html"]'
         );
 
+        if (!a) return;
 
-    if (!script) {
+        const area = a.closest('header')
 
-        return;
+            ? 'header'
 
+            : a.closest('#career-value-wall')
+
+                ? 'value_wall'
+
+                : 'unknown';
+
+        track('signup_cta_click', {
+            cta_location: 'career_detail_' + area
+        });
+    });
+
+
+    // ========================================================
+    // 08. 公開可能なテキスト
+    // ========================================================
+
+    function publicText(v) {
+
+        const s = typeof v === 'string'
+
+            ? text(v).replace(/\s+/g, ' ')
+
+            : '';
+
+        if (
+            /[<>]|非公開|未設定|非開示|匿名希望|\S+@\S+\.\S+|^(不明|なし|その他|未登録|未入力|[-ー―]+)$/.test(s)
+        ) {
+            return '';
+        }
+
+        return s;
     }
 
 
-    const decisionName =
-        createDecisionHeroTitle(
-            decision
+    // ========================================================
+    // 09. SEO・OGP・構造化データ
+    // ========================================================
+
+    function head(title, desc, url = '') {
+
+        document.title = title;
+
+        const meta = (key, v) => {
+            el('detail-' + key).content = v;
+        };
+
+        meta(
+            'robots',
+
+            url
+                ? 'index,follow,max-image-preview:large'
+                : 'noindex,follow'
+        );
+
+        meta('meta-description', desc);
+
+        meta('og-title', title);
+
+        meta('og-description', desc);
+
+        meta('og-url', url);
+
+
+        const link = el('detail-canonical');
+
+        const ld = el('detail-structured-data');
+
+        if (!url) {
+
+            link.removeAttribute('href');
+
+            ld?.remove();
+
+            return;
+        }
+
+        link.href = url;
+
+        const site = new URL(url).origin;
+
+        const crumbs = [
+
+            [
+                'ホーム',
+                site + '/Home.html'
+            ],
+
+            [
+                'キャリアの体験談一覧',
+                site + '/Career_overview.html'
+            ],
+
+            [
+                publicText(
+                    el('decision-hero-title').textContent
+                ) || title,
+
+                url
+            ]
+        ];
+
+        ld.type = 'application/ld+json';
+
+        ld.textContent = JSON.stringify({
+
+            '@context': 'https://schema.org',
+
+            '@type': 'BreadcrumbList',
+
+            itemListElement: crumbs.map(
+
+                ([name,item], i) => ({
+
+                    '@type': 'ListItem',
+
+                    position: i + 1,
+
+                    name,
+
+                    item
+                })
+            )
+
+        }).replace(/</g, '\\u003c');
+    }
+
+
+    function seo() {
+
+        const d = story || {};
+
+        const entered =
+            story &&
+
+            (
+                publicText(d.title) ||
+
+                [
+                    d.trigger_text,
+                    d.priority_text,
+                    d.dilemma_text
+                ].some(publicText)
+            )
+
+                ? publicText(headline(d))
+                : '';
+
+        const company = publicText(d.company_name);
+
+        const recent = allowed(latest)
+
+            ? publicText(latest.name)
+            : '';
+
+        const role = publicText(data.profession);
+
+        const parts = [
+
+            d.dilemma_text,
+
+            d.priority_text,
+
+            d.trigger_text
+
+        ]
+        .map(publicText)
+        .filter(Boolean);
+
+        const index =
+            allowed(data) &&
+            allowed(story) &&
+            (entered || parts.length);
+
+        const base =
+            entered ||
+            parts[0]?.split(/[。！？]/)[0] ||
+            'キャリアの体験談';
+
+        const label =
+            company &&
+            !base.includes(company) &&
+            [...base, ...company].length <= 41
+
+                ? base + '｜選択当時の勤務先：' + company
+
+                : base;
+
+        const sentences = parts
+
+            .map(
+                s => s.match(
+                    /^[^。！？!?]+[。！？!?]?/
+                )?.[0]
+            )
+
+            .filter(
+                s =>
+                    s &&
+                    !entered.includes(s)
+            );
+
+        const intro = cut(
+
+            [...new Set(sentences)]
+
+                .slice(0,2)
+
+                .map(
+                    s => /[。！？!?]$/.test(s)
+                        ? s
+                        : s + '。'
+                )
+
+                .join('') || base,
+
+            95
         );
 
 
-    const structuredData = {
+        function display(schools = '') {
 
-        '@context':
-            'https://schema.org',
+            if (!index) {
 
-        '@type':
-            'BreadcrumbList',
+                return head(
 
-        itemListElement: [
+                    (
+                        story
+                            ? 'キャリアの体験談'
 
-            {
-                '@type':
-                    'ListItem',
+                            : el(
+                                'decision-hero-title'
+                            ).textContent
+                    ) + '｜Career GPS',
 
-                position:
-                    1,
-
-                name:
-                    'ホーム',
-
-                item:
-                    `${window.location.origin}/Home.html`
-            },
-
-            {
-                '@type':
-                    'ListItem',
-
-                position:
-                    2,
-
-                name:
-                    'Career GPS',
-
-                item:
-                    `${window.location.origin}/Career_overview.html`
-            },
-
-            {
-                '@type':
-                    'ListItem',
-
-                position:
-                    3,
-
-                name:
-                    decisionName,
-
-                item:
-                    canonicalUrl
+                    ''
+                );
             }
 
-        ]
+            const facts = [
 
-    };
+                company
 
+                    ? '選択当時の勤務先：' + company
 
-    script.textContent =
-        JSON.stringify(
-            structuredData
-        );
+                    : recent &&
+                        '直近の勤務先：' + recent,
 
-}
+                role &&
+                    '現在の職種：' + role,
 
+                schools &&
+                    '学歴：' + schools
 
-// ============================================================
-// 4. Decision Path
-// ============================================================
+            ].filter(Boolean);
 
-function getDecisionPath(
-    decisionType
-) {
+            const description = cut(
 
-    const type =
-        normalizeDisplayText(
-            decisionType
-        );
+                [
+                    intro,
+                    facts.join('。')
+                ]
+                .filter(Boolean)
+                .join(' '),
 
+                180
+            );
 
-    if (
-        type
-        ===
-        '転職'
-    ) {
+            const canonical =
+                'https://www.imnormal.jp/Career_detail.html?id=' +
+                id +
+                '&decision_id=' +
+                d.id;
 
-        return {
-            key:
-                'change',
+            head(
 
-            label:
-                '転職した'
-        };
-    }
+                cut(label,52) + '｜Career GPS',
 
+                description,
 
-    if (
-        type === '現職継続'
-        ||
-        type === '継続'
-        ||
-        type === '残留'
-        ||
-        type === '現職に残る'
-    ) {
-
-        return {
-            key:
-                'stay',
-
-            label:
-                '残った'
-        };
-    }
-
-
-    if (
-        type
-        ===
-        '異動'
-    ) {
-
-        return {
-            key:
-                'internal',
-
-            label:
-                '社内異動した'
-        };
-    }
-
-
-    return {
-        key:
-            'other',
-
-        label:
-            type
-            ||
-            'その他'
-    };
-}
-
-
-// ============================================================
-// 5. Hero Title
-// ============================================================
-
-function createDecisionHeroTitle(
-    decision
-) {
-
-    if (!decision) {
-
-        return (
-            'キャリアの意思決定'
-        );
-    }
-
-
-    // --------------------------------------------------------
-    // まずユーザーが入力したタイトル
-    // --------------------------------------------------------
-
-    const title =
-        normalizeDisplayText(
-            decision.title
-        );
-
-
-    if (title) {
-
-        return truncateText(
-            title,
-            54
-        );
-    }
-
-
-    // --------------------------------------------------------
-    // タイトル未入力の場合
-    // --------------------------------------------------------
-
-    const type =
-        normalizeDisplayText(
-            decision.decision_type
-        );
-
-
-    const path =
-        getDecisionPath(
-            type
-        );
-
-
-    if (
-        path.key
-        ===
-        'change'
-    ) {
-
-        return (
-            '転職という選択'
-        );
-    }
-
-
-    if (
-        path.key
-        ===
-        'stay'
-    ) {
-
-        return (
-            '今の会社に残るという選択'
-        );
-    }
-
-
-    if (
-        path.key
-        ===
-        'internal'
-    ) {
-
-        return (
-            '社内で新しい道を選んだ'
-        );
-    }
-
-
-    // 「その他という選択」は表示しない
-    const genericTypes = [
-        'その他',
-        'other',
-        'others'
-    ];
-
-
-    if (
-        type
-        &&
-        !genericTypes.includes(
-            type.toLowerCase()
-        )
-    ) {
-
-        return truncateText(
-            `${type}という選択`,
-            54
-        );
-    }
-
-
-    return (
-        'キャリアの意思決定'
-    );
-}
-
-
-// ============================================================
-// 6. Navigation
-// ============================================================
-
-function configureCareerDetailNavigation() {
-    const url = careerDetailTheme
-        ? `Career_overview.html?theme=${encodeURIComponent(careerDetailTheme)}`
-        : 'Career_overview.html';
-
-    const back = getElement('career-detail-back-link');
-
-    if (back) {
-        back.href = url;
-    }
-
-    const label = getElement('career-detail-back-label');
-
-    if (label) {
-        label.textContent = 'ほかの体験談を探す';
-    }
-
-    const next = getElement('career-next-story-link');
-
-    if (next) {
-        next.href = url;
-        next.textContent = 'ほかの人の体験談を探す →';
-    }
-}
-
-
-// ============================================================
-// 7. Person / Current Snapshot
-// ============================================================
-
-function renderPersonSnapshot(data, companies) {
-    const snapshot = getElement('career-current-snapshot');
-    if (!snapshot) return;
-
-    const latestCompany = getLatestCompany(companies);
-    const latestPoint = getLatestCareerPoint(companies);
-    const careerYears = calculateCareerYears(companies);
-
-    const items = [
-        {
-            label: '現在の勤務先',
-            value: normalizeDisplayText(latestCompany?.name)
-        },
-        {
-            label: '現在の職種',
-            value: normalizeDisplayText(data.profession)
-        },
-        {
-            label: 'キャリア歴',
-            value: careerYears === null
-                ? ''
-                : careerYears === 0 ? '1年未満' : `約${careerYears}年`
-        },
-        {
-            label: '年収レンジ',
-            value: isAvailableValue(latestPoint?.salary)
-                ? normalizeDisplayText(latestPoint.salary)
-                : ''
-        },
-        {
-            label: '仕事満足度',
-            value: isAvailableValue(latestPoint?.satisfaction_level)
-                ? formatSatisfaction(latestPoint.satisfaction_level)
-                : ''
+                canonical
+            );
         }
-    ].filter(item => isAvailableValue(item.value));
-
-    snapshot.innerHTML = items.map(item => `
-        <div class="snapshot-item">
-            <span class="snapshot-item__label">
-                ${escapeHTML(item.label)}
-            </span>
-            <strong class="snapshot-item__value">
-                ${escapeHTML(String(item.value))}
-            </strong>
-        </div>
-    `).join('');
-
-    snapshot.hidden = !items.length;
-
-    const label = document.querySelector('.career-entry__detail-label');
-    if (label) label.hidden = !items.length;
-}
 
 
-// ============================================================
-// 8. Person Helpers
-// ============================================================
+        function add(row) {
 
-function getCareerDisplayName(
-    rawName,
-    ageDecade,
-    profession
-) {
+            if (
+                !allowed(row) ||
+                yes(row.hide_institution)
+            ) {
+                return;
+            }
 
-    if (
-        rawName
-        &&
-        !looksLikeEmail(
-            rawName
+            const schools = list(row.careerStages)
+
+                .filter(
+                    x =>
+                        x.type === 'education' &&
+                        allowed(x) &&
+                        !yes(x.hide_institution)
+                )
+
+                .map(
+                    x => publicText(
+                        publicText(x.stage)
+                            .replace(/\s*入学$/, '')
+                    )
+                )
+
+                .filter(Boolean);
+
+            const names =
+                [...new Set(schools)].join('・');
+
+            if (
+                !names ||
+                !el('schools')
+            ) {
+                return;
+            }
+
+            put(
+                'schools',
+                '学歴　' + names
+            );
+
+            el('schools').hidden = false;
+
+            author.hidden = false;
+
+            if (index) {
+                display(names);
+            }
+        }
+
+
+        display();
+
+        if (
+            !allowed(data) ||
+
+            (story && !index) ||
+
+            yes(data.hide_institution)
+        ) {
+            return;
+        }
+
+        if (
+            !member &&
+            Array.isArray(data.careerStages)
+        ) {
+            return add(data);
+        }
+
+        const controller = new AbortController();
+
+        const timer = setTimeout(
+            () => controller.abort(),
+            4000
+        );
+
+        fetch(
+            '/career-overview/',
+            {
+                credentials: 'omit',
+                headers,
+                signal: controller.signal
+            }
         )
-    ) {
 
-        return rawName;
-    }
+        .then(
+            r => r.ok ? r.json() : null
+        )
 
+        .then(result => {
 
-    const parts = [];
+            const rows = list(result?.careers)
 
+                .filter(
+                    x => String(x.id) === id
+                );
 
-    if (ageDecade) {
+            if (rows.length === 1) {
+                add(rows[0]);
+            }
+        })
 
-        parts.push(
-            ageDecade
+        .catch(() => {})
+
+        .finally(
+            () => clearTimeout(timer)
         );
     }
 
 
-    if (profession) {
+    // ========================================================
+    // 10. 日付
+    // ========================================================
 
-        parts.push(
-            profession
+    function date(v) {
+
+        const m = text(v).match(
+            /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ].*)?$/
+        );
+
+        if (!m) return '';
+
+        const y = +m[1];
+
+        const mo = +(m[2] || 1);
+
+        const d = +(m[3] || 1);
+
+        const t = new Date(y, mo - 1, d);
+
+        if (
+            t.getFullYear() !== y ||
+            t.getMonth() + 1 !== mo ||
+            t.getDate() !== d
+        ) {
+            return '';
+        }
+
+        return m[1] +
+
+            (
+                m[2]
+                    ? '-' + m[2].padStart(2, '0')
+                    : ''
+            ) +
+
+            (
+                m[3]
+                    ? '-' + m[3].padStart(2, '0')
+                    : ''
+            );
+    }
+
+
+    function time(v) {
+
+        const s = date(v);
+
+        return s ? Date.parse(s) : 0;
+    }
+
+
+    function month(v) {
+
+        const s = date(v);
+
+        return s
+
+            ? s.slice(0,4) + '年' +
+
+                (
+                    s.length > 4
+
+                        ? Number(
+                            s.slice(5,7)
+                        ) + '月'
+
+                        : ''
+                )
+
+            : '';
+    }
+
+
+    function start(x) {
+
+        return time(x.work_start_period) ||
+            time(x.startYear) ||
+            Infinity;
+    }
+
+
+    function current(end, year) {
+
+        return [
+
+            end,
+            year
+
+        ].some(
+            v => /^(現在|現時点|present)$/i.test(
+                text(v)
+            )
+        )
+
+        ||
+
+        (
+            !text(end) &&
+            !text(year)
         );
     }
 
 
-    return (
-        parts.join('｜')
-        ||
-        rawName
-        ||
-        'Career Story'
-    );
-}
+    // ========================================================
+    // 11. 年収・満足度
+    // ========================================================
 
+    function score(v) {
 
-// ============================================================
-// 9. Decision Hero
-// ============================================================
+        const n = Number(
 
-// ============================================================
-// 人物カード用アイコン
-// ============================================================
+            text(v).match(
+                /\d+(?:\.\d+)?/
+            )?.[0]
+        );
 
-function renderCareerEntryProfile(data, companies) {
-    const age = getAgeDecade(data.age);
-    const profession = normalizeDisplayText(data.profession);
+        return n >= 0 && n <= 5
 
-    const facts = [
-        isAvailableValue(age) ? `現在${age}` : '',
-        isAvailableValue(profession)
-            ? `現在の職種：${profession}`
-            : '',
-        companies.length ? `経験${companies.length}社` : ''
-    ].filter(Boolean);
+            ? n
 
-    const container = getElement('career-entry-facts');
-
-    if (container) {
-        container.innerHTML = facts.map(value =>
-            `<span class="career-entry__fact">${escapeHTML(value)}</span>`
-        ).join('');
-
-        container.hidden = !facts.length;
+            : null;
     }
 
-    const name = getCareerDisplayName(
-        looksLikeEmail(data.name)
-            ? ''
-            : normalizeDisplayText(data.name),
-        age,
-        profession
-    );
 
-    getElement('career-person-title').textContent = name;
-    getElement('career-avatar').textContent =
-        Array.from(name)[0] || '?';
-}
+    function metrics(job) {
 
-function renderDecisionHero(decision) {
-    getElement('career-decision-hero-title').textContent =
-        normalizeDisplayText(decision?.title)
-        || createDecisionHeroTitle(decision);
+        if (
+            !publicText(job.name) ||
 
-    const context = [
-        formatDecisionDate(decision?.occurred_at),
-        ...[
-            decision?.company_name,
-            decision?.department,
-            decision?.position
-        ]
-            .map(normalizeDisplayText)
-            .filter(isAvailableValue)
-    ].filter(Boolean);
+            (
+                'is_private' in job &&
 
-    const element = getElement('career-decision-context');
+                ![0,false,'0'].includes(job.is_private)
+            )
+        ) {
+            return [];
+        }
 
-    element.textContent = context.length
-        ? `選択当時：${context.join(' / ')}`
-        : '';
+        const roles = list(job.roles);
 
-    element.hidden = !context.length;
+        const records = roles.length
 
-    getElement('career-entry-heading').dataset.readingExpanded =
-        'false';
+            ? roles.filter(visible)
 
-    queueCareerReadingLayout();
-}
+            : [job];
+
+        return records.map((x,i) => {
+
+            const role = x !== job;
+
+            const from = date(
+
+                role
+                    ? x.start_period
+                    : x.work_start_period
+
+            ) || date(job.startYear);
+
+            const to = role
+
+                ? x.end_period
+
+                : x.work_end_period;
+
+            const n = score(x.satisfaction_level);
+
+            return {
+
+                job,
+
+                source: x,
+
+                company:
+                    text(job.name) ||
+                    '勤務先',
+
+                role:
+                    text(x.position) ||
+                    text(x.job_category) ||
+                    (
+                        role
+                            ? '役割' + (i + 1)
+                            : ''
+                    ),
+
+                time: time(from),
+
+                label: month(from),
+
+                current:
+                    current(
+                        job.work_end_period,
+                        job.endYear
+                    ) &&
+
+                    (
+                        !role ||
+
+                        (
+                            x.end_period !== undefined &&
+                            current(to,x.endYear)
+                        )
+                    ) &&
+
+                    !!date(
+                        role ? x.start_period : from
+                    ) &&
+
+                    time(from) <= Date.now(),
+
+                salary:
+                    text(x.salary),
+
+                n,
+
+                level:
+                    n === null
+                        ? text(x.satisfaction_level)
+                        : n + ' / 5'
+            };
+        });
+    }
 
 
-// ============================================================
-// 比較：原文から確認できる二択だけを表示
-// ============================================================
+    function rows(items, cls) {
 
-function getCareerReadingComparison(decision) {
-    const dilemma = normalizeDisplayText(decision.dilemma_text);
-    const path = getDecisionPath(decision.decision_type);
+        return items
 
-    const pair = dilemma.match(
-        /^([^、，,。！？\n]{2,48}?)か[、，,／/]\s*([^、，,。！？\n]{2,48}?)か(?=迷|悩|考|検討|決|という|[、。！？\s]|$)/u
-    );
+            .filter(
+                ([,v]) => text(v)
+            )
 
-    const classify = text => {
-        if (/^転職(?:する)?$/u.test(text)) {
+            .map(([k,v]) => `
+
+                <div class="${cls}">
+
+                    <span class="${cls}__label">
+                        ${esc(k)}
+                    </span>
+
+                    <strong class="${cls}__value">
+                        ${esc(v)}
+                    </strong>
+
+                </div>
+
+            `)
+
+            .join('');
+    }
+
+
+    // ========================================================
+    // 12. プロフィール
+    // ========================================================
+
+    function profile() {
+
+        const age = Number(data.age) > 0
+
+            ? Math.floor(data.age / 10) * 10 + '代'
+
+            : '';
+
+        const role = text(data.profession);
+
+        const name =
+
+            (
+                !text(data.name).includes('@') &&
+                text(data.name)
+            ) ||
+
+            [age,role]
+                .filter(Boolean)
+                .join('｜') ||
+
+            'Career Story';
+
+        put('person-title', name);
+
+        put('avatar', [...name][0]);
+
+        const facts = [age,role]
+            .filter(Boolean)
+            .join('・');
+
+        put('entry-facts', facts);
+
+        el('entry-facts').hidden =
+
+            !facts ||
+
+            name === [age,role]
+                .filter(Boolean)
+                .join('｜');
+
+
+        const starts = jobs.flatMap(
+            x => [
+
+                start(x),
+
+                ...list(x.roles)
+                    .filter(visible)
+                    .map(
+                        r => time(r.start_period)
+                    )
+            ]
+        );
+
+        const first = Math.min(
+            ...starts.filter(Boolean)
+        );
+
+        let years = '';
+
+        if (Number.isFinite(first)) {
+
+            const a = new Date(first);
+
+            const b = new Date();
+
+            let n =
+                b.getFullYear() -
+                a.getFullYear();
+
+            if (
+                new Date(
+                    b.getFullYear(),
+                    a.getMonth(),
+                    a.getDate()
+                ) > b
+            ) {
+                n--;
+            }
+
+            years = n > 0
+
+                ? '約' + n + '年'
+
+                : '1年未満';
+        }
+
+
+        fill(
+            'current-snapshot',
+
+            rows(
+                [
+                    [
+                        current(
+                            latest?.work_end_period,
+                            latest?.endYear
+                        )
+                            ? '現在の勤務先'
+                            : '直近の勤務先',
+
+                        latest?.name
+                    ],
+
+                    [
+                        '現在の職種',
+                        role
+                    ],
+
+                    [
+                        '経験社数',
+
+                        jobs.length
+                            ? jobs.length + '社'
+                            : ''
+                    ],
+
+                    [
+                        'キャリア歴',
+                        years
+                    ],
+
+                    [
+                        '年収レンジ',
+                        currentPoint?.salary
+                    ],
+
+                    [
+                        '仕事満足度',
+                        currentPoint?.level
+                    ]
+                ],
+
+                'snapshot-item'
+            )
+        );
+
+        one('.career-entry__detail-label').hidden =
+            el('current-snapshot').hidden;
+    }
+
+
+    // ========================================================
+    // 13. 経歴タイムライン
+    // ========================================================
+
+    function journey() {
+
+        const nodes = [];
+
+        const seen = new Set();
+
+        for (const job of jobs) {
+
+            const roles = list(job.roles)
+                .filter(visible);
+
+            for (
+                const x of roles.length
+                    ? roles
+                    : [job]
+            ) {
+
+                const role = x !== job;
+
+                const a = role
+
+                    ? x.start_period
+
+                    : x.work_start_period;
+
+                const b = role
+
+                    ? x.end_period
+
+                    : x.work_end_period;
+
+                const from =
+                    date(a) || date(x.startYear);
+
+                const to =
+                    date(b) || date(x.endYear);
+
+                const company =
+                    text(job.name);
+
+                const position =
+                    text(x.position) ||
+                    text(x.job_category);
+
+                const dept =
+                    text(x.department);
+
+                const title =
+                    company ||
+                    position ||
+                    dept;
+
+                const key = JSON.stringify(
+
+                    x.id
+
+                        ? [
+                            job.id || company,
+                            role,
+                            x.id
+                        ]
+
+                        : [
+                            company,
+                            position,
+                            dept,
+                            from,
+                            to
+                        ]
+                );
+
+                if (
+                    !title ||
+                    seen.has(key)
+                ) {
+                    continue;
+                }
+
+                seen.add(key);
+
+                const now =
+                    current(b,x.endYear) &&
+
+                    (
+                        b !== undefined ||
+                        text(x.endYear)
+                    ) &&
+
+                    !to;
+
+                const left = month(from);
+
+                const right =
+                    month(to) ||
+                    (now ? '現在' : '');
+
+                const period =
+                    left && right
+
+                        ? left + ' – ' + right
+
+                        : left
+
+                            ? left + '開始'
+
+                            : right
+
+                                ? right +
+                                    (now ? '' : '終了')
+
+                                : '';
+
+                nodes.push({
+                    from,
+                    to,
+                    company,
+                    title,
+                    position,
+                    dept,
+                    left,
+                    period
+                });
+            }
+        }
+
+
+        nodes.sort(
+            (a,b) =>
+                (time(a.from) || Infinity) -
+                (time(b.from) || Infinity)
+        );
+
+        const when = date(story?.occurred_at);
+
+        const company = norm(story?.company_name);
+
+        const matches = nodes.filter(
+
+            x =>
+                company &&
+                norm(x.company) === company &&
+                when.length === 10 &&
+                x.from.length === 10 &&
+                x.to.length === 10 &&
+                x.from <= when &&
+                when <= x.to
+        );
+
+
+        const html = nodes.map(x => {
+
+            const active =
+                matches.length === 1 &&
+                matches[0] === x;
+
+            const period =
+                x.period ||
+                (nodes.length > 1 ? '時期未記載' : '');
+
+            return `
+
+                <article class="journey-node${
+                    active ? ' is-current-decision' : ''
+                }">
+
+                    ${x.left ? `
+                        <span class="journey-node__year">
+                            ${esc(x.left)}
+                        </span>
+                    ` : ''}
+
+                    <div
+                        class="journey-node__marker"
+                        aria-hidden="true"
+                    ></div>
+
+                    <h3 class="journey-node__company">
+                        ${esc(x.title)}
+                    </h3>
+
+                    ${x.position && x.position !== x.title ? `
+                        <p class="journey-node__role">
+                            ${esc(x.position)}
+                        </p>
+                    ` : ''}
+
+                    ${x.dept && x.dept !== x.title ? `
+                        <p class="journey-node__department">
+                            ${esc(x.dept)}
+                        </p>
+                    ` : ''}
+
+                    ${period ? `
+                        <span class="journey-node__period">
+                            ${esc(period)}
+                        </span>
+                    ` : ''}
+
+                    ${active ? `
+                        <span class="journey-node__decision-badge">
+                            この体験談の選択
+                        </span>
+                    ` : ''}
+
+                </article>
+
+            `;
+
+        }).join('');
+
+
+        el('journey-section').hidden =
+            !nodes.length;
+
+        el('journey-timeline').innerHTML = `
+
+            <div class="journey-track${
+                nodes.length === 1
+                    ? ' journey-track--single'
+                    : ''
+            }">
+
+                ${html}
+
+            </div>
+        `;
+    }
+
+
+    // ========================================================
+    // 14. キャリアの選択分類
+    // ========================================================
+
+    function path(d) {
+
+        const type = text(d?.decision_type);
+
+        if (type === '転職') {
+
+            return [
+                'change',
+                '転職した',
+                '転職という選択'
+            ];
+        }
+
+        if (
+            [
+                '現職継続',
+                '継続',
+                '残留',
+                '現職に残る'
+            ].includes(type)
+        ) {
+
+            return [
+                'stay',
+                '残った',
+                '今の会社に残るという選択'
+            ];
+        }
+
+        if (
+            [
+                '異動',
+                '社内異動'
+            ].includes(type)
+        ) {
+
+            return [
+                'internal',
+                '社内異動した',
+                '社内で新しい道を選んだ'
+            ];
+        }
+
+        return [
+            '',
+            '',
+
+            type && !/^(その他|others?)$/i.test(type)
+
+                ? type + 'という選択'
+
+                : 'キャリアの意思決定'
+        ];
+    }
+
+
+    function classify(s) {
+
+        if (
+            /^(?:[^、。か]{1,22}への)?転職(?:する)?$/.test(s)
+        ) {
             return 'change';
         }
 
         if (
-            /^(?:(?:今|現在)の(?:会社|職場)|現職)に(?:残る|留まる)$/u.test(text)
+            /^(?:(?:今|現在)の(?:会社|職場)|現職)に(?:残る|留まる)$/.test(s)
         ) {
             return 'stay';
         }
 
         if (
-            /^(?:社内で|社内|他部署へ|別の部署へ)?異動(?:する)?$/u.test(text)
+            /^(?:社内で|社内|他部署へ|別の部署へ|社内の[^、。か]{1,22}への)?異動(?:する)?$/.test(s)
         ) {
             return 'internal';
         }
 
         return '';
-    };
+    }
 
-    if (pair) {
-        const labels = pair.slice(1).map(text => text.trim());
-        const keys = labels.map(classify);
 
-        if (
-            keys.every(Boolean)
-            && keys[0] !== keys[1]
-            && keys.includes(path.key)
-        ) {
-            return labels.map((label, index) => ({
-                label,
-                description: '',
-                selected: keys[index] === path.key
-            }));
+    // ========================================================
+    // 15. タイトル
+    // ========================================================
+
+    function headline(d) {
+
+        return CareerStory.title(
+
+            d,
+
+            jobs.map(j => j.name)
+        );
+    }
+
+
+    function hero() {
+
+        const heading = el(
+            'decision-hero-title'
+        );
+
+        if (!story) {
+
+            const name =
+                el('person-title').textContent;
+
+            heading.textContent =
+
+                name === 'Career Story'
+
+                    ? 'キャリアプロフィール'
+
+                    : name + 'のプロフィール';
+
+            el('decision-hero').classList.add(
+                'is-profile'
+            );
+
+            one('.career-entry__person')
+                .setAttribute(
+                    'aria-label',
+                    'プロフィール'
+                );
+
+            return;
+        }
+
+        const title = headline(story);
+
+        const split = title.match(
+            /^([^｜]+)｜(.+)$/u
+        );
+
+        if (split) {
+
+            const small =
+                document.createElement('small');
+
+            small.textContent = split[2];
+
+            heading.replaceChildren(
+                split[1],
+                small
+            );
+
+        } else {
+
+            heading.textContent = title;
+        }
+
+        const type = {
+
+            change: '転職',
+
+            stay: '現職継続',
+
+            internal: '社内異動'
+
+        }[path(story)[0]];
+
+        const dateLabel = month(
+            story.occurred_at
+        );
+
+        const when = [
+
+            dateLabel && type
+
+                ? dateLabel + 'の' + type
+
+                : dateLabel ||
+                    (type && type + 'の体験談')
+
+        ].filter(Boolean);
+
+        put('when',when.join(''));
+
+        el('when').hidden = !when.length;
+
+        const dept = [
+
+            story.department,
+
+            story.position
+
+        ]
+        .map(text)
+        .filter(Boolean);
+
+        if (dept.length) {
+
+            put(
+                'decision-context',
+
+                '選択当時の所属　' +
+                dept.join('・')
+            );
+
+            el('decision-context').hidden = false;
+
+            author.hidden = false;
         }
     }
 
-    // 二択が確認できない記事では、選択肢を補作しない。
-    if (isAvailableValue(dilemma) && path.key !== 'other') {
-        return [
-            {
-                label: '当時の迷い',
-                description: dilemma,
-                selected: false
-            },
-            {
-                label: '実際の選択',
-                description: path.label,
-                selected: true
-            }
-        ];
-    }
 
-    return [];
-}
+    // ========================================================
+    // 16. 選択肢の比較
+    // ========================================================
 
+    function choices(d, body) {
 
-// ============================================================
-// 本文：迷い → 判断軸 → きっかけ → 登録後の決め手
-// ============================================================
+        const pair = body.match(
 
-function renderDecisionProcess(decision) {
-    const section = getElement('career-turning-section');
-    const container = getElement('career-turning-list');
-    const comparison = getElement('career-reading-options');
+            /^([^、，,。！？\n]{2,48}?)か[、，,／/]\s*([^、，,。！？\n]{2,48}?)か(?:[。！？]|$)/u
+        );
 
-    container.innerHTML = '';
-    comparison.innerHTML = '';
-    comparison.hidden = true;
-    comparison.parentElement.hidden = true;
+        if (!pair) return null;
 
-    if (!decision) {
-        section.hidden = true;
-        return;
-    }
+        const labels =
+            pair.slice(1).map(text);
 
-    const options = getCareerReadingComparison(decision);
+        const kinds =
+            labels.map(classify);
 
-    if (options.length) {
-        comparison.innerHTML = `
-            <h2 class="career-reading-options__title">
-                このときの選択
-            </h2>
-    
-            <div class="career-reading-options__columns">
-                ${options.map(option => `
-                    <div class="career-reading-option${
-                        option.selected ? ' is-selected' : ''
-                    }">
-                        ${option.selected
-                            ? '<span class="career-reading-option__badge">選んだ道</span>'
-                            : ''}
-    
-                        <h3>${escapeHTML(option.label)}</h3>
-    
-                        ${option.description
-                            ? `<p>${escapeHTML(option.description)}</p>`
-                            : ''}
-                    </div>
-                `).join('')}
-            </div>
-        `;
-    
-        comparison.hidden = false;
-        comparison.parentElement.hidden = false;
-    }
+        const chosen =
+            path(d)[0];
 
-    const steps = [
-        {
-            key: 'dilemma',
-            question: '何に迷った？',
-            value: decision.dilemma_text
-        },
-        {
-            key: 'priority',
-            question: '何を大切にした？',
-            value: decision.priority_text
-        },
-        {
-            key: 'trigger',
-            question: 'なぜ、この選択を考えた？',
-            value: decision.trigger_text
-        }
-    ].filter(step => isAvailableValue(step.value));
-
-    const hasMainText = steps.some(step => step.key !== 'trigger');
-    let number = 0;
-
-    const card = (step, id = '') => {
-        number++;
-    
-        const moreLabel = {
-            dilemma: '迷いを詳しく読む',
-            priority: '判断軸を詳しく読む',
-            trigger: 'きっかけを詳しく読む',
-            final: '決め手を詳しく読む'
-        }[step.key] || '詳しく読む';
-    
-        return `
-            <section
-                class="career-reading-block"
-                ${id ? `id="${id}"` : ''}
-                data-reading-disclosure
-                data-reading-more="${moreLabel}"
-            >
-                <span class="career-reading-number" aria-hidden="true">
-                    ${String(number).padStart(2, '0')}
-                </span>
-    
-                <div class="career-reading-block__content">
-                    <h2 class="career-reading-question">
-                        ${step.question}
-                    </h2>
-    
-                    <p
-                        class="career-reading-copy is-collapsed"
-                        id="career-reading-${step.key}"
-                        data-reading-text
-                    >${escapeHTML(normalizeDisplayText(step.value))}</p>
-                </div>
-    
-                <button
-                    type="button"
-                    class="career-reading-toggle"
-                    data-reading-toggle
-                    aria-controls="career-reading-${step.key}"
-                    aria-expanded="false"
-                    hidden
-                >${moreLabel}</button>
-            </section>
-        `;
-    };
-
-    container.innerHTML = steps.map(step => {
         if (
-            step.key === 'trigger'
-            && hasMainText
-            && !careerDetailIsLoggedIn
+            !kinds.every(Boolean) ||
+
+            kinds[0] === kinds[1] ||
+
+            !kinds.includes(chosen)
         ) {
+            return null;
+        }
+
+        const cards = labels.map((v,i) => {
+
+            const on =
+                kinds[i] === chosen;
+
+            const label = v.replace(
+                /への(異動|転職)$/,
+                'へ$1'
+            );
+
             return `
-                <details class="career-reading-background">
-                    <summary>きっかけを読む</summary>
 
-                    <p class="career-reading-copy">${
-                        escapeHTML(normalizeDisplayText(step.value))
-                    }</p>
-                </details>
+                <div class="career-reading-option${
+                    on ? ' is-selected' : ''
+                }">
+
+                    <span>
+                        ${on ? '選んだ道' : '検討した道'}
+                    </span>
+
+                    <strong>${esc(label)}</strong>
+
+                </div>
             `;
-        }
-
-        return card(step);
-    }).join('');
-
-    if (
-        careerDetailIsLoggedIn
-        && isAvailableValue(decision.final_reason)
-    ) {
-        container.insertAdjacentHTML(
-            'beforeend',
-            card(
-                {
-                    key: 'final',
-                    question: '最後の決め手は？',
-                    value: decision.final_reason
-                },
-                'career-reading-continuation'
-            )
-        );
-    }
-
-    section.hidden = !container.innerHTML;
-
-    queueCareerReadingLayout();
-}
-
-
-// ============================================================
-// 長文の開閉：原文を保持して、表示する行数を切り替える
-// ============================================================
-
-let careerReadingFrame = 0;
-
-function queueCareerReadingLayout() {
-    if (careerReadingFrame) return;
-
-    careerReadingFrame = window.requestAnimationFrame(() => {
-        careerReadingFrame = 0;
-
-        document
-            .querySelectorAll('[data-reading-disclosure]')
-            .forEach(wrapper => {
-                const text =
-                    wrapper.querySelector('[data-reading-text]');
-
-                const button =
-                    wrapper.querySelector('[data-reading-toggle]');
-
-                if (
-                    !text
-                    || !button
-                    || !text.getClientRects().length
-                ) {
-                    return;
-                }
-
-                const expanded =
-                    wrapper.dataset.readingExpanded === 'true';
-
-                text.classList.toggle('is-collapsed', !expanded);
-
-                const overflows =
-                    text.scrollHeight > text.clientHeight + 1;
-
-                button.hidden = !expanded && !overflows;
-
-                if (!expanded && !overflows) {
-                    text.classList.remove('is-collapsed');
-                }
-
-                button.setAttribute('aria-expanded', String(expanded));
-
-                button.textContent = expanded
-                    ? '短く表示'
-                    : wrapper.dataset.readingMore || '詳しく読む';
-
-                button.onclick = () => {
-                    wrapper.dataset.readingExpanded =
-                        String(!expanded);
-
-                    queueCareerReadingLayout();
-                };
-            });
-    });
-}
-
-window.addEventListener(
-    'resize',
-    queueCareerReadingLayout,
-    {passive: true}
-);
-
-if (document.fonts) {
-    document.fonts.ready.then(queueCareerReadingLayout);
-}
-
-
-// ============================================================
-// 11. After the Choice
-// ============================================================
-
-function renderAfterChoice(decision, companies) {
-    const section = getElement('career-outcome-section');
-
-    if (!section) {
-        return;
-    }
-
-    // 未ログインの場合は、結果欄を表示しない
-    if (!careerDetailIsLoggedIn) {
-        section.hidden = true;
-        return;
-    }
-
-    const hasStory = renderAfterChoiceStory(decision);
-
-    const hasOutcome = renderCareerOutcomeData(
-        companies,
-        decision
-    );
-
-    section.hidden = !(hasStory || hasOutcome);
-}
-
-
-// ============================================================
-// 12. After the Choice - Story
-// ============================================================
-
-function renderAfterChoiceStory(
-    decision
-) {
-
-    const story =
-        getElement(
-            'career-after-choice-story'
-        );
-
-
-    const resultWrapper =
-        getElement(
-            'career-after-choice-result-wrapper'
-        );
-
-
-    const result =
-        getElement(
-            'career-after-choice-result'
-        );
-
-
-    const unexpectedWrapper =
-        getElement(
-            'career-after-choice-unexpected-wrapper'
-        );
-
-
-    const unexpected =
-        getElement(
-            'career-after-choice-unexpected'
-        );
-
-
-    const learningWrapper =
-        getElement(
-            'career-after-choice-learning-wrapper'
-        );
-
-
-    const learning =
-        getElement(
-            'career-after-choice-learning'
-        );
-
-
-    if (!story) {
-
-        return false;
-    }
-
-
-    // Result / Unexpected / Learning は
-    // 登録後の価値として扱う。
-
-    if (
-        !decision
-        ||
-        !careerDetailIsLoggedIn
-    ) {
-
-        story.hidden =
-            true;
-
-
-        return false;
-    }
-
-
-    const resultText =
-        normalizeDisplayText(
-            decision.result_text
-        );
-
-
-    const unexpectedText =
-        normalizeDisplayText(
-            decision.unexpected_result
-        );
-
-
-    const learningText =
-        normalizeDisplayText(
-            decision.learning_text
-        );
-
-
-    const hasResult =
-        Boolean(
-            resultText
-        );
-
-
-    const hasUnexpected =
-        Boolean(
-            unexpectedText
-        );
-
-
-    const hasLearning =
-        Boolean(
-            learningText
-        );
-
-
-    setTextBlock(
-        resultWrapper,
-        result,
-        resultText
-    );
-
-
-    setTextBlock(
-        unexpectedWrapper,
-        unexpected,
-        unexpectedText
-    );
-
-
-    setTextBlock(
-        learningWrapper,
-        learning,
-        learningText
-    );
-
-
-    const hasStory =
-        hasResult
-        ||
-        hasUnexpected
-        ||
-        hasLearning;
-
-
-    story.hidden =
-        !hasStory;
-
-
-    return hasStory;
-}
-
-
-// ============================================================
-// 13. Career Outcome Data
-// ============================================================
-
-function renderCareerOutcomeData(
-    companies,
-    decision
-) {
-
-    const kpis =
-        getElement(
-            'career-outcome-kpis'
-        );
-
-
-    const comparison =
-        getElement(
-            'career-outcome-comparison'
-        );
-
-
-    const chartWrapper =
-        getElement(
-            'career-outcome-chart-wrapper'
-        );
-
-
-    const lock =
-        getElement(
-            'career-outcome-lock'
-        );
-
-
-    if (!kpis) {
-
-        return false;
-    }
-
-
-    const points =
-        createCareerOutcomePoints(
-            companies
-        );
-
-
-    if (
-        points.length
-        ===
-        0
-    ) {
-
-        kpis.innerHTML =
-            '';
-
-
-        if (comparison) {
-
-            comparison.hidden =
-                true;
-
-
-            comparison.innerHTML =
-                '';
-        }
-
-
-        if (chartWrapper) {
-
-            chartWrapper.hidden =
-                true;
-        }
-
-
-        if (lock) {
-
-            lock.hidden =
-                true;
-        }
-
-
-        destroyCareerOutcomeChart();
-
-
-        return false;
-    }
-
-
-    const latestPoint =
-        getLatestCareerPointFromPoints(
-            points
-        );
-
-
-    const kpiItems = [];
-
-
-    if (
-        latestPoint
-        &&
-        isAvailableValue(
-            latestPoint.salary
-        )
-    ) {
-
-        kpiItems.push({
-            label:
-                '現在の年収レンジ',
-
-            value:
-                normalizeDisplayText(
-                    latestPoint.salary
-                )
         });
-    }
-
-
-    if (
-        latestPoint
-        &&
-        isAvailableValue(
-            latestPoint.satisfaction_level
-        )
-    ) {
-
-        kpiItems.push({
-            label:
-                '現在の仕事満足度',
-
-            value:
-                formatSatisfaction(
-                    latestPoint.satisfaction_level
-                )
-        });
-    }
-
-
-    kpis.innerHTML =
-        kpiItems
-            .map(
-                item => `
-
-                    <div class="outcome-kpi">
-
-                        <span class="outcome-kpi__label">
-                            ${escapeHTML(item.label)}
-                        </span>
-
-                        <strong class="outcome-kpi__value">
-                            ${
-                                escapeHTML(
-                                    String(item.value)
-                                )
-                            }
-                        </strong>
-
-                    </div>
-
-                `
-            )
-            .join('');
-
-
-    renderOutcomeComparison(
-        comparison,
-        points,
-        decision
-    );
-
-
-    renderOutcomeTrend(
-        chartWrapper,
-        points
-    );
-
-
-    if (lock) {
-
-        lock.hidden =
-            true;
-    }
-
-
-    return true;
-}
-
-
-// ============================================================
-// 14. Before / After
-// ============================================================
-
-function renderOutcomeComparison(
-    container,
-    points,
-    decision
-) {
-
-    if (!container) {
-
-        return;
-    }
-
-
-    const pair =
-        getBeforeAfterPoints(
-            points,
-            decision
-        );
-
-
-    if (
-        !pair.before
-        ||
-        !pair.after
-    ) {
-
-        container.hidden =
-            true;
-
-
-        container.innerHTML =
-            '';
-
-
-        return;
-    }
-
-
-    container.innerHTML = `
-
-        <div class="career-outcome-comparison__column">
-
-            <p class="career-outcome-comparison__eyebrow">
-                BEFORE
-            </p>
-
-            <h3 class="career-outcome-comparison__title">
-                選択前
-            </h3>
-
-            ${
-                createOutcomeComparisonValue(
-                    '年収',
-                    pair.before.salary
-                )
-            }
-
-            ${
-                createOutcomeComparisonValue(
-                    '仕事満足度',
-
-                    isAvailableValue(
-                        pair.before.satisfaction_level
-                    )
-                        ? formatSatisfaction(
-                            pair.before.satisfaction_level
-                        )
-                        : ''
-                )
-            }
-
-        </div>
-
-
-        <div class="career-outcome-comparison__arrow">
-            →
-        </div>
-
-
-        <div
-            class="
-                career-outcome-comparison__column
-                career-outcome-comparison__column--after
-            "
-        >
-
-            <p class="career-outcome-comparison__eyebrow">
-                AFTER
-            </p>
-
-            <h3 class="career-outcome-comparison__title">
-                選択後
-            </h3>
-
-            ${
-                createOutcomeComparisonValue(
-                    '年収',
-                    pair.after.salary
-                )
-            }
-
-            ${
-                createOutcomeComparisonValue(
-                    '仕事満足度',
-
-                    isAvailableValue(
-                        pair.after.satisfaction_level
-                    )
-                        ? formatSatisfaction(
-                            pair.after.satisfaction_level
-                        )
-                        : ''
-                )
-            }
-
-        </div>
-
-    `;
-
-
-    container.hidden =
-        false;
-}
-
-
-function createOutcomeComparisonValue(
-    label,
-    value
-) {
-
-    if (
-        !isAvailableValue(
-            value
-        )
-    ) {
-
-        return '';
-    }
-
-
-    return `
-
-        <div class="career-outcome-comparison__value">
-
-            <span>
-                ${escapeHTML(label)}
-            </span>
-
-            <strong>
-                ${
-                    escapeHTML(
-                        normalizeDisplayText(
-                            value
-                        )
-                    )
-                }
-            </strong>
-
-        </div>
-
-    `;
-}
-
-
-// ============================================================
-// 15. Before / After Point Selection
-// ============================================================
-
-function getBeforeAfterPoints(
-    points,
-    decision
-) {
-
-    if (
-        !Array.isArray(
-            points
-        )
-        ||
-        points.length < 2
-    ) {
 
         return {
-            before:
-                null,
 
-            after:
-                null
+            html: `
+                <div
+                    class="career-reading-options__columns"
+                    id="career-reading-options"
+                >
+                    ${cards.join('')}
+                </div>
+            `,
+
+            rest:
+                body.slice(pair[0].length).trim(),
+
+            kinds
         };
     }
 
 
-    const decisionDate =
-        getSortableDate(
-            decision?.occurred_at
-        );
+    // ========================================================
+    // 17. 体験談本文
+    // ========================================================
+
+    function reading() {
+
+        if (!story) return;
+
+        const d = story;
+
+        const k = CareerStory.key(d);
+
+        const t = text(d.trigger_text);
+
+        const m = text(d.dilemma_text);
+
+        const p = text(d.priority_text);
+
+        const pair = choices(d,m);
+
+        const content = [];
 
 
-    if (
-        decisionDate
-        >
-        0
-    ) {
+        const add = (
+            label,
+            body,
+            cls = '',
+            key = ''
+        ) => {
 
-        const beforeCandidates =
-            points.filter(
-                point => {
+            if (!body) return;
 
-                    const pointDate =
-                        getPointSortableDate(
-                            point
-                        );
+            const anchor = key
+
+                ? ' id="career-reading-' + key + '"'
+
+                : '';
+
+            content.push(`
+
+                <section class="v3-part ${cls}">
+
+                    <h2>${esc(label)}</h2>
+
+                    <p class="career-reading-copy"${anchor}>${esc(body)}</p>
+
+                </section>
+            `);
+        };
 
 
-                    return (
-                        pointDate > 0
-                        &&
-                        pointDate <= decisionDate
-                    );
+        let more = false;
+
+
+        // 読み切れる長さに調整
+
+        const preview = (v,limit) => {
+
+            const first =
+                v.split(/\n\s*\n/)[0];
+
+            const sentences =
+
+                first.match(
+                    /[^。！？]+[。！？]?/gu
+                ) || [];
+
+            let a = '';
+
+            for (const x of sentences) {
+
+                if (
+                    a &&
+                    (a + x).length > limit
+                ) {
+                    break;
                 }
+
+                a += x;
+            }
+
+            a = cut(
+                a || first,
+                limit + 26
             );
 
+            if (a !== v) {
+                more = true;
+            }
 
-        const afterCandidates =
-            points.filter(
-                point =>
-                    getPointSortableDate(
-                        point
-                    )
-                    >
-                    decisionDate
+            return a;
+        };
+
+
+        // ----------------------------------------------------
+        // A. 時系列で読ませる投稿
+        // ----------------------------------------------------
+
+        if (k === '2-e032a8d5') {
+
+            add(
+                '配属先で見えたこと',
+
+                '新卒で配属されたのは国内向けの部署。この先10年ほどは、海外駐在の機会がなさそうだと感じた。',
+
+                'v3-point',
+
+                'trigger'
             );
 
+            add(
+                '異動を相談した結果',
 
-        const before =
-            beforeCandidates.length > 0
-                ? beforeCandidates[
-                    beforeCandidates.length - 1
-                ]
-                : null;
+                '海外駐在の可能性がある本部への異動を希望したが、まずは今の部署で仕事を覚えるように言われた。',
+
+                'v3-point'
+            );
+
+            add(
+                '転職を考えたもう一つの理由',
+
+                '20代で本業の年収1,000万円を超えたい。そのためにも海外駐在が必要だと考えた。',
+
+                'v3-point'
+            );
+
+            more = true;
 
 
-        const after =
-            afterCandidates.length > 0
-                ? afterCandidates[0]
-                : null;
+        // ----------------------------------------------------
+        // B. 選択肢が明確な投稿
+        // ----------------------------------------------------
 
+        } else if (pair) {
+
+            content.push(pair.html);
+
+            add(
+                '当時の迷い',
+
+                preview(pair.rest,155)
+                    .replace(
+                        /。(?=そこで)/,
+                        '。\n\n'
+                    ),
+
+                '',
+
+                'dilemma'
+            );
+
+            add(
+                '仕事選びで大切にしたこと',
+
+                preview(p,120),
+
+                '',
+
+                'priority'
+            );
+
+            more ||= !!t;
+
+
+        // ----------------------------------------------------
+        // C. 迷い・判断軸がある投稿
+        // ----------------------------------------------------
+
+        } else if (m || p) {
+
+            const line = m.match(
+                /給与は条件として比較できますが[^。]+。/
+            )?.[0];
+
+            const focus =
+                k === '3-b3b31359' && line;
+
+            add(
+                '当時の迷い',
+
+                focus || preview(m,85),
+
+                'v3-lead',
+
+                'dilemma'
+            );
+
+            add(
+
+                focus
+                    ? 'それでも、収入を優先した理由'
+                    : '大切にしたこと',
+
+                preview(p,100),
+
+                '',
+
+                'priority'
+            );
+
+            more ||= !!t || !!focus;
+
+
+        // ----------------------------------------------------
+        // D. きっかけのみの投稿
+        // ----------------------------------------------------
+
+        } else if (t) {
+
+            add(
+                '選択のきっかけ',
+
+                preview(t,155),
+
+                '',
+
+                'trigger'
+            );
+        }
+
+
+        // ----------------------------------------------------
+        // 公開原文
+        // ----------------------------------------------------
+
+        const original = text(d.title);
 
         if (
-            before
-            &&
-            after
+            more ||
+
+            (
+                original &&
+                original !== headline(d)
+            )
         ) {
 
-            return {
-                before,
-                after
-            };
-        }
-    }
+            const source = [
 
+                [
+                    '元のタイトル',
 
-    // Decision日時との紐付けが取れない場合のFallback
+                    original !== headline(d) &&
+                    original
+                ],
 
-    return {
-        before:
-            points[0],
+                ['きっかけ',t],
 
-        after:
-            points[
-                points.length - 1
+                ['当時の迷い',m],
+
+                ['大切にしたこと',p]
+
             ]
-    };
-}
+
+            .filter(
+                ([,v]) => v
+            )
+
+            .map(([h,v]) => `
+
+                <h3>${h}</h3>
+
+                <p class="career-reading-copy">${esc(v)}</p>
+
+            `)
+
+            .join('');
 
 
-// ============================================================
-// 16. Outcome Trend
-// ============================================================
+            content.push(`
 
-function renderOutcomeTrend(
-    chartWrapper,
-    points
-) {
+                <details class="career-reading-background">
 
-    if (!chartWrapper) {
+                    <summary>
+                        <span>本人の文章</span>
+                    </summary>
 
-        return;
-    }
+                    ${source}
+
+                </details>
+            `);
+        }
 
 
-    const satisfactionPoints =
-        points.filter(
-            point =>
-                parseSatisfaction(
-                    point.satisfaction_level
+        fill(
+            'turning-list',
+
+            content.join('')
+        );
+
+        el('turning-section').hidden =
+            !content.length;
+
+
+        // ----------------------------------------------------
+        // 会員限定の回答
+        // ----------------------------------------------------
+
+        const has = key => member
+
+            ? !!text(d[key])
+
+            : d['has_' + key] === true;
+
+        const kind = path(d)[0];
+
+        const decision =
+
+            pair?.kinds.includes('internal') &&
+            kind === 'change'
+
+                ? '社内異動も考えていたのに、なぜ転職を選んだ？'
+
+                : ({
+
+                    change:
+                        '転職を決めた理由は？',
+
+                    internal:
+                        '社内異動を選んだ決め手は？',
+
+                    stay:
+                        '今の職場に残ると決めた理由は？'
+
+                })[kind] || '最後の決め手は？';
+
+
+        const topics = [
+
+            [
+                'final_reason',
+                decision,
+                'reading-continuation'
+            ],
+
+            [
+                'result_text',
+                '選んだあと、実際どうなった？',
+                'after-choice-result-wrapper'
+            ],
+
+            [
+                'unexpected_result',
+                '想定外だったことは？',
+                'after-choice-unexpected-wrapper'
+            ],
+
+            [
+                'learning_text',
+                'そこから何を学んだ？',
+                'after-choice-learning-wrapper'
+            ],
+
+            [
+                'same_choice_answer',
+
+                has('same_choice_answer')
+
+                    ? '今なら、同じ選択をする？'
+
+                    : '今の振り返り',
+
+                'looking-back-section'
+            ],
+
+            [
+                'advice_text',
+                '当時の自分に何を伝えたい？',
+                'message-section'
+            ]
+
+        ]
+
+        .filter(
+            ([key]) =>
+
+                has(key) ||
+
+                (
+                    key === 'same_choice_answer' &&
+                    has('same_choice_reason')
                 )
-                !==
-                null
         );
 
 
-    // ========================================================
-    // 比較できる履歴が不足
-    // ========================================================
+        // ----------------------------------------------------
+        // 続きがない投稿には登録案内を表示しない
+        // ----------------------------------------------------
 
-    if (
-        satisfactionPoints.length
-        <
-        2
-    ) {
+        if (!topics.length) {
 
-        destroyCareerOutcomeChart();
+            if (k === '2-e032a8d5') {
 
-
-        setOutcomeWrapperCompact(
-            chartWrapper
-        );
-
-
-        chartWrapper.innerHTML = `
-
-            <div class="career-outcome-empty">
-
-                <p class="career-outcome-empty__label">
-                    CURRENT STATUS
-                </p>
-
-                <p class="career-outcome-empty__text">
-                    現在は比較できる仕事満足度の履歴が十分ではありません。
-                </p>
-
-                <p class="career-outcome-empty__sub">
-                    過去の役割履歴が増えると、
-                    変化を時系列で確認できます。
-                </p>
-
-            </div>
-
-        `;
-
-
-        chartWrapper.hidden =
-            false;
-
-
-        return;
-    }
-
-
-    // ========================================================
-    // Guest
-    // ========================================================
-
-    if (
-        !careerDetailIsLoggedIn
-    ) {
-
-        destroyCareerOutcomeChart();
-
-
-        setOutcomeWrapperCompact(
-            chartWrapper
-        );
-
-
-        chartWrapper.innerHTML = `
-
-            <div class="career-outcome-guest">
-
-                <div class="career-outcome-guest__icon">
-                    🔒
-                </div>
-
-                <p class="career-outcome-guest__title">
-                    選択後の変化を詳しく見る
-                </p>
-
-                <p class="career-outcome-guest__text">
-                    仕事満足度がキャリアの変化とともに
-                    どう動いたのかを確認できます。
-                </p>
-
-                <a
-                    href="/Register.html"
-                    class="career-outcome-guest__cta"
-                >
-                    無料で続きを見る
-                </a>
-
-            </div>
-
-        `;
-
-
-        chartWrapper.hidden =
-            false;
-
-
-        return;
-    }
-
-
-    // ========================================================
-    // Logged in
-    // ========================================================
-
-    restoreCareerOutcomeCanvas();
-
-
-    resetOutcomeWrapperForChart(
-        chartWrapper
-    );
-
-
-    renderCareerOutcomeChart(
-        satisfactionPoints
-    );
-}
-
-
-// ============================================================
-// 17. Outcome Wrapper
-// ============================================================
-
-function setOutcomeWrapperCompact(
-    wrapper
-) {
-
-    wrapper.classList.add(
-        'is-compact'
-    );
-
-
-    wrapper.style.height =
-        'auto';
-
-
-    wrapper.style.minHeight =
-        '0';
-}
-
-
-function resetOutcomeWrapperForChart(
-    wrapper
-) {
-
-    wrapper.classList.remove(
-        'is-compact'
-    );
-
-
-    wrapper.style.height =
-        '';
-
-
-    wrapper.style.minHeight =
-        '';
-}
-
-
-// ============================================================
-// 18. Career Outcome Points
-// ============================================================
-
-function createCareerOutcomePoints(
-    companies
-) {
-
-    if (
-        !Array.isArray(
-            companies
-        )
-    ) {
-
-        return [];
-    }
-
-
-    const points = [];
-
-
-    companies.forEach(
-        company => {
-
-            const roles =
-                Array.isArray(
-                    company.roles
-                )
-                    ? company.roles
-                    : [];
-
-
-            const validRoles =
-                roles.filter(
-                    role =>
-                        isAvailableValue(
-                            role.salary
-                        )
-                        ||
-                        isAvailableValue(
-                            role.satisfaction_level
-                        )
+                const link = el(
+                    'next-story-link'
                 );
 
+                link.previousElementSibling.textContent =
+                    'ほかの人はどうした？';
 
-            // ------------------------------------------------
-            // Role履歴がある場合
-            // ------------------------------------------------
+                link.href =
+                    'Career_overview.html?theme=change&choice=internal';
 
-            if (
-                validRoles.length
-                >
-                0
-            ) {
+                link.textContent =
+                    '社内異動を選んだ人の体験談へ →';
 
-                validRoles.forEach(
-                    (
-                        role,
-                        roleIndex
-                    ) => {
+                const second =
+                    link.cloneNode(false);
 
-                        points.push({
+                second.removeAttribute('id');
 
-                            type:
-                                'role',
+                second.href =
+                    'Career_overview.html?theme=change&dilemma=income';
 
-                            companyId:
-                                company.id,
+                second.textContent =
+                    '年収・待遇で迷った人の体験談へ →';
 
-                            company:
-                                normalizeDisplayText(
-                                    company.name
-                                )
-                                ||
-                                '勤務先',
+                link.after(second);
+            }
 
-                            roleId:
-                                role.id,
+            return;
+        }
 
-                            role:
-                                normalizeDisplayText(
-                                    role.position
-                                )
-                                ||
-                                normalizeDisplayText(
-                                    role.job_category
-                                )
-                                ||
-                                `役割${roleIndex + 1}`,
 
-                            department:
-                                normalizeDisplayText(
-                                    role.department
-                                ),
+        // ----------------------------------------------------
+        // 質問の優先順位
+        // ----------------------------------------------------
 
-                            start:
-                                normalizeDateValue(
-                                    role.start_period
-                                ),
+        const preferred =
 
-                            end:
-                                normalizeDateValue(
-                                    role.end_period
-                                ),
+            pair && has('final_reason')
 
-                            startYear:
-                                getYearFromDate(
-                                    role.start_period
-                                )
-                                ||
-                                normalizeYearValue(
-                                    company.startYear
-                                ),
+                ? 'final_reason'
 
-                            endYear:
-                                getYearFromDate(
-                                    role.end_period
-                                )
-                                ||
-                                normalizeYearValue(
-                                    company.endYear
-                                ),
+                : has('same_choice_answer')
 
-                            salary:
-                                role.salary,
+                    ? 'same_choice_answer'
 
-                            satisfaction_level:
-                                role.satisfaction_level,
+                    : topics[0][0];
 
-                            displayOrder:
-                                Number(
-                                    role.display_order
-                                )
+        const index = topics.findIndex(
+            ([key]) => key === preferred
+        );
 
-                        });
+        topics.unshift(
+            ...topics.splice(index,1)
+        );
+
+        const [key,question] = topics[0];
+
+
+        // ----------------------------------------------------
+        // ログイン済み
+        // ----------------------------------------------------
+
+        if (member) {
+
+            fill(
+                'answers',
+
+                topics.map(
+                    ([field,h,anchor]) => {
+
+                        const values =
+
+                            field === 'same_choice_answer'
+
+                                ? [
+                                    field,
+                                    'same_choice_reason'
+                                ]
+
+                                : [field];
+
+                        const paragraphs = values
+
+                            .filter(has)
+
+                            .map(
+                                x => `
+                                    <p
+                                        class="career-reading-copy"
+                                        id="career-${x.replaceAll('_','-')}"
+                                    >${esc(d[x])}</p>
+                                `
+                            )
+
+                            .join('');
+
+                        return `
+
+                            <section
+                                id="career-${anchor}"
+                                class="v3-part"
+                                data-part="${field}"
+                            >
+
+                                <h2>${esc(h)}</h2>
+
+                                ${paragraphs}
+
+                            </section>
+
+                        `;
                     }
-                );
 
+                ).join('')
+            );
 
-                return;
-            }
-
-
-            // ------------------------------------------------
-            // Role履歴がない場合はCompany値
-            // ------------------------------------------------
-
-            if (
-                isAvailableValue(
-                    company.salary
-                )
-                ||
-                isAvailableValue(
-                    company.satisfaction_level
-                )
-            ) {
-
-                points.push({
-
-                    type:
-                        'company',
-
-                    companyId:
-                        company.id,
-
-                    company:
-                        normalizeDisplayText(
-                            company.name
-                        )
-                        ||
-                        '勤務先',
-
-                    roleId:
-                        null,
-
-                    role:
-                        normalizeDisplayText(
-                            company.position
-                        )
-                        ||
-                        normalizeDisplayText(
-                            company.job_category
-                        ),
-
-                    department:
-                        normalizeDisplayText(
-                            company.department
-                        ),
-
-                    start:
-                        normalizeDateValue(
-                            company.work_start_period
-                        ),
-
-                    end:
-                        normalizeDateValue(
-                            company.work_end_period
-                        ),
-
-                    startYear:
-                        normalizeYearValue(
-                            company.startYear
-                        ),
-
-                    endYear:
-                        normalizeYearValue(
-                            company.endYear
-                        ),
-
-                    salary:
-                        company.salary,
-
-                    satisfaction_level:
-                        company.satisfaction_level,
-
-                    displayOrder:
-                        0
-
-                });
-            }
-        }
-    );
-
-
-    points.sort(
-        compareCareerOutcomePoints
-    );
-
-
-    return points;
-}
-
-
-// ============================================================
-// 19. Outcome Point Sorting
-// ============================================================
-
-function compareCareerOutcomePoints(
-    a,
-    b
-) {
-
-    const aDate =
-        getPointSortableDate(
-            a
-        );
-
-
-    const bDate =
-        getPointSortableDate(
-            b
-        );
-
-
-    if (
-        aDate > 0
-        &&
-        bDate > 0
-        &&
-        aDate !== bDate
-    ) {
-
-        return (
-            aDate
-            -
-            bDate
-        );
-    }
-
-
-    return (
-        Number(
-            a.companyId
-            ||
-            0
-        )
-        -
-        Number(
-            b.companyId
-            ||
-            0
-        )
-    );
-}
-
-
-function getPointSortableDate(
-    point
-) {
-
-    const date =
-        getSortableDate(
-            point?.start
-        );
-
-
-    if (
-        date
-        >
-        0
-    ) {
-
-        return date;
-    }
-
-
-    const year =
-        Number(
-            point?.startYear
-        );
-
-
-    if (
-        Number.isFinite(
-            year
-        )
-    ) {
-
-        return (
-            new Date(
-                year,
-                0,
-                1
-            )
-            .getTime()
-        );
-    }
-
-
-    return 0;
-}
-
-
-// ============================================================
-// 20. Latest Career Point
-// ============================================================
-
-function getLatestCareerPoint(
-    companies
-) {
-
-    return (
-        getLatestCareerPointFromPoints(
-            createCareerOutcomePoints(
-                companies
-            )
-        )
-    );
-}
-
-
-function getLatestCareerPointFromPoints(
-    points
-) {
-
-    if (
-        !Array.isArray(
-            points
-        )
-        ||
-        points.length === 0
-    ) {
-
-        return null;
-    }
-
-
-    const currentPoints =
-        points.filter(
-            isCurrentCareerPoint
-        );
-
-
-    if (
-        currentPoints.length
-        >
-        0
-    ) {
-
-        return (
-            currentPoints[
-                currentPoints.length - 1
-            ]
-        );
-    }
-
-
-    return (
-        points[
-            points.length - 1
-        ]
-    );
-}
-
-
-function isCurrentCareerPoint(
-    point
-) {
-
-    const end =
-        normalizeDisplayText(
-            point?.end
-        )
-        .toLowerCase();
-
-
-    const endYear =
-        normalizeDisplayText(
-            point?.endYear
-        )
-        .toLowerCase();
-
-
-    if (
-        [
-            '現時点',
-            '現在',
-            'present'
-        ]
-        .includes(
-            endYear
-        )
-    ) {
-
-        return true;
-    }
-
-
-    if (
-        end
-        ||
-        /^\d{4}$/.test(
-            endYear
-        )
-    ) {
-
-        return false;
-    }
-
-
-    return true;
-}
-
-
-// ============================================================
-// 21. Satisfaction Chart
-// ============================================================
-
-function renderCareerOutcomeChart(
-    points
-) {
-
-    const canvas =
-        getElement(
-            'career-outcome-chart'
-        );
-
-
-    const wrapper =
-        getElement(
-            'career-outcome-chart-wrapper'
-        );
-
-
-    if (
-        !canvas
-        ||
-        typeof Chart === 'undefined'
-    ) {
-
-        if (wrapper) {
-
-            wrapper.hidden =
-                true;
+            return;
         }
 
 
-        return;
-    }
+        // ----------------------------------------------------
+        // 未ログイン
+        // ----------------------------------------------------
 
+        const wall = el('value-wall');
 
-    const validPoints =
-        points.filter(
-            point =>
-                parseSatisfaction(
-                    point.satisfaction_level
-                )
-                !==
-                null
+        el('turning-section').hidden = false;
+
+        wall.hidden = false;
+
+        wall.dataset.label = question;
+
+        put(
+            'reading-gate-title',
+
+            question
+        );
+
+        put(
+            'reading-gate-description',
+
+            key === 'same_choice_answer' &&
+            has(key) &&
+            has('same_choice_reason')
+
+                ? 'この人の答えと、その理由を読めます。'
+
+                : 'この問いへの回答を本人の言葉で読めます。'
+        );
+
+        put(
+            'reading-gate-cta',
+
+            '無料登録して答えを読む'
         );
 
 
-    if (
-        validPoints.length
-        <
-        2
-    ) {
+        // ----------------------------------------------------
+        // 会員登録案内の表示計測
+        // ----------------------------------------------------
 
-        destroyCareerOutcomeChart();
+        if (resume) return;
 
-        return;
-    }
+        let seen = false;
 
+        let observer;
 
-    const labels =
-        validPoints.map(
-            createOutcomePointLabel
+        const mark = () => {
+
+            if (seen) return;
+
+            seen = true;
+
+            observer?.disconnect();
+
+            track(
+                'career_value_wall_view',
+                {section:key}
+            );
+        };
+
+        wall.querySelectorAll('a').forEach(
+
+            a => a.addEventListener(
+
+                'click',
+
+                mark,
+
+                {once:true}
+            )
         );
 
+        if (window.IntersectionObserver) {
 
-    const satisfactionValues =
-        validPoints.map(
-            point =>
-                parseSatisfaction(
-                    point.satisfaction_level
-                )
-        );
+            observer = new IntersectionObserver(
 
+                entries => {
 
-    destroyCareerOutcomeChart();
+                    if (
+                        entries.some(
 
-
-    careerOutcomeChart =
-        new Chart(
-            canvas,
-            {
-
-                type:
-                    'line',
-
-
-                data: {
-
-                    labels,
-
-
-                    datasets: [
-
-                        {
-                            label:
-                                '仕事満足度',
-
-                            data:
-                                satisfactionValues,
-
-                            borderColor:
-                                '#1d5f9e',
-
-                            backgroundColor:
-                                '#1d5f9e',
-
-                            borderWidth:
-                                2.4,
-
-                            pointRadius:
-                                5,
-
-                            pointHoverRadius:
-                                6,
-
-                            pointBorderWidth:
-                                2,
-
-                            pointBackgroundColor:
-                                '#ffffff',
-
-                            pointBorderColor:
-                                '#1d5f9e',
-
-                            spanGaps:
-                                true,
-
-                            tension:
-                                0
-                        }
-
-                    ]
+                            e =>
+                                e.isIntersecting &&
+                                e.intersectionRatio >= 0.25
+                        )
+                    ) {
+                        mark();
+                    }
                 },
 
+                {
+                    threshold: 0.25
+                }
+            );
 
-                options: {
+            observer.observe(wall);
+        }
+    }
 
-                    responsive:
-                        true,
 
-                    maintainAspectRatio:
-                        false,
+    // ========================================================
+    // 18. 登録・ログイン後の復帰
+    // ========================================================
 
+    function connectReading() {
 
-                    interaction: {
+        if (!story) return;
 
-                        mode:
-                            'index',
+        const route = window.CareerReturn;
 
-                        intersect:
-                            false
-                    },
+        const wall = el('value-wall');
 
+        const status = el('return-status');
 
-                    plugins: {
+        const talkLink = el('entry-talk-link');
 
-                        legend: {
+        if (
+            !author.hidden &&
+            !talkLink.hidden
+        ) {
 
-                            position:
-                                'top',
+            one('.career-reading-author__body')
+                .append(talkLink);
+        }
 
-                            align:
-                                'start',
 
+        if (
+            !member &&
+            route &&
+            (!wall.hidden || resume)
+        ) {
 
-                            labels: {
+            const by = publicText(data.name);
 
-                                usePointStyle:
-                                    true,
+            route.prepare({
 
-                                pointStyle:
-                                    'circle',
+                id,
 
-                                boxWidth:
-                                    8,
+                decision_id: story.id,
 
-                                boxHeight:
-                                    8,
+                theme,
 
-                                padding:
-                                    20,
+                title:
+                    cut(
+                        publicText(headline(story)),
+                        72
+                    ),
 
-                                color:
-                                    '#637386',
+                name:
+                    by.includes('@')
+                        ? ''
+                        : cut(by,22),
 
-                                font: {
+                label:
+                    wall.dataset.label || ''
+            });
 
-                                    size:
-                                        11,
+            for (const a of [
 
-                                    weight:
-                                        '600'
-                                }
-                            }
-                        },
+                el('reading-gate-cta'),
 
+                one('header .header-register-btn')
 
-                        tooltip: {
+            ]) {
 
-                            enabled:
-                                true,
-
-
-                            callbacks: {
-
-                                title(context) {
-
-                                    const index =
-                                        context[0]
-                                            ?.dataIndex;
-
-
-                                    const point =
-                                        validPoints[
-                                            index
-                                        ];
-
-
-                                    if (!point) {
-
-                                        return '';
-                                    }
-
-
-                                    return [
-                                        point.company,
-                                        point.role
-                                    ]
-                                    .filter(Boolean)
-                                    .join(' / ');
-                                },
-
-
-                                label(context) {
-
-                                    return (
-                                        `満足度：`
-                                        +
-                                        `${context.parsed.y} / 5`
-                                    );
-                                }
-                            }
-                        }
-                    },
-
-
-                    scales: {
-
-                        x: {
-
-                            grid: {
-
-                                display:
-                                    false
-                            },
-
-
-                            border: {
-
-                                display:
-                                    false
-                            },
-
-
-                            ticks: {
-
-                                color:
-                                    '#637386',
-
-                                font: {
-
-                                    size:
-                                        10
-                                },
-
-                                maxRotation:
-                                    0,
-
-                                minRotation:
-                                    0,
-
-                                autoSkip:
-                                    false
-                            }
-                        },
-
-
-                        y: {
-
-                            min:
-                                0,
-
-                            max:
-                                5.5,
-
-
-                            grid: {
-
-                                color:
-                                    'rgba(13,39,68,0.07)'
-                            },
-
-
-                            border: {
-
-                                display:
-                                    false
-                            },
-
-
-                            ticks: {
-
-                                stepSize:
-                                    1,
-
-                                color:
-                                    '#8997a6',
-
-                                font: {
-
-                                    size:
-                                        10
-                                }
-                            }
-                        }
-                    }
+                if (a) {
+                    a.href = route.authURL('register');
                 }
             }
-        );
 
+            for (const a of [
 
-    if (wrapper) {
+                one('.career-reading-gate__login a'),
 
-        wrapper.hidden =
-            false;
-    }
-}
+                one('#login-button')
 
+            ]) {
 
-function destroyCareerOutcomeChart() {
-
-    if (careerOutcomeChart) {
-
-        careerOutcomeChart.destroy();
-
-        careerOutcomeChart =
-            null;
-    }
-}
-
-
-function restoreCareerOutcomeCanvas() {
-
-    const wrapper =
-        getElement(
-            'career-outcome-chart-wrapper'
-        );
-
-
-    if (!wrapper) {
-
-        return;
-    }
-
-
-    const existingCanvas =
-        document.getElementById(
-            'career-outcome-chart'
-        );
-
-
-    if (existingCanvas) {
-
-        wrapper.hidden =
-            false;
-
-
-        return;
-    }
-
-
-    wrapper.innerHTML = `
-        <canvas id="career-outcome-chart"></canvas>
-    `;
-
-
-    wrapper.hidden =
-        false;
-}
-
-
-function createOutcomePointLabel(
-    point
-) {
-
-    const start =
-        point.start
-            ? formatYearMonth(
-                point.start
-            )
-            : (
-                point.startYear
-                    ? String(
-                        point.startYear
-                    )
-                    : ''
-            );
-
-
-    const role =
-        normalizeDisplayText(
-            point.role
-        );
-
-
-    if (
-        start
-        &&
-        role
-    ) {
-
-        return [
-            start,
-            role
-        ];
-    }
-
-
-    return (
-        start
-        ||
-        role
-        ||
-        normalizeDisplayText(
-            point.company
-        )
-        ||
-        'Career'
-    );
-}
-
-
-// ============================================================
-// 22. Looking Back
-// ============================================================
-
-function renderLookingBack(
-    decision
-) {
-
-    const section =
-        getElement(
-            'career-looking-back-section'
-        );
-
-
-    const answerWrapper =
-        getElement(
-            'career-looking-back-answer-wrapper'
-        );
-
-
-    const answer =
-        getElement(
-            'career-looking-back-answer'
-        );
-
-
-    const reasonWrapper =
-        getElement(
-            'career-looking-back-reason-wrapper'
-        );
-
-
-    const reason =
-        getElement(
-            'career-looking-back-reason'
-        );
-
-
-    const messageSection =
-        getElement(
-            'career-message-section'
-        );
-
-
-    const message =
-        getElement(
-            'career-message'
-        );
-
-
-    const messageLock =
-        getElement(
-            'career-message-lock'
-        );
-
-
-    if (!section) {
-
-        return;
-    }
-
-
-    // Looking Back自体を登録後の価値にする
-
-    if (
-        !decision
-        ||
-        !careerDetailIsLoggedIn
-    ) {
-
-        section.hidden =
-            true;
-
-
-        return;
-    }
-
-
-    const answerText =
-        normalizeDisplayText(
-            decision.same_choice_answer
-        );
-
-
-    const reasonText =
-        normalizeDisplayText(
-            decision.same_choice_reason
-        );
-
-
-    const adviceText =
-        normalizeDisplayText(
-            decision.advice_text
-        );
-
-
-    // --------------------------------------------------------
-    // Same choice?
-    // --------------------------------------------------------
-
-    setTextBlock(
-        answerWrapper,
-        answer,
-        answerText
-    );
-
-
-    // --------------------------------------------------------
-    // Reason
-    // --------------------------------------------------------
-
-    setTextBlock(
-        reasonWrapper,
-        reason,
-        reasonText
-    );
-
-
-    // --------------------------------------------------------
-    // Advice to past self
-    // --------------------------------------------------------
-
-    if (
-        messageSection
-        &&
-        message
-    ) {
-
-        if (adviceText) {
-
-            message.innerHTML = `
-
-                <p>
-                    ${escapeHTML(adviceText)}
-                </p>
-
-            `;
-
-
-            messageSection.hidden =
-                false;
-
-        } else {
-
-            message.innerHTML =
-                '';
-
-
-            messageSection.hidden =
-                true;
-        }
-    }
-
-
-    if (messageLock) {
-
-        messageLock.hidden =
-            true;
-    }
-
-
-    const hasContent =
-        Boolean(
-            answerText
-            ||
-            reasonText
-            ||
-            adviceText
-        );
-
-
-    section.hidden =
-        !hasContent;
-}
-
-
-// ============================================================
-// Career Talk
-// ============================================================
-
-function renderCareerTalk(
-    careerTalk
-) {
-
-    const section =
-        getElement(
-            'career-talk-section'
-        );
-
-
-    if (!section) {
-
-        return;
-    }
-
-    section.classList.toggle('is-secondary', !careerDetailIsLoggedIn);
-
-
-    if (
-        !careerTalk
-        ||
-        careerTalk.enabled
-        !==
-        true
-    ) {
-
-        section.hidden =
-            true;
-
-        return;
-    }
-
-
-    const price =
-        getElement(
-            'career-talk-price'
-        );
-
-
-    const duration =
-        getElement(
-            'career-talk-duration'
-        );
-
-
-    const message =
-        getElement(
-            'career-talk-message'
-        );
-
-
-    const cta =
-        getElement(
-            'career-talk-cta'
-        );
-
-
-    const priceYen =
-        Number(
-            careerTalk.price_yen
-        );
-
-
-    const durationMinutes =
-        Number(
-            careerTalk.duration_minutes
-        );
-
-
-    if (price) {
-
-        price.textContent =
-            Number.isFinite(priceYen)
-                ? `${priceYen.toLocaleString('ja-JP')}円`
-                : '';
-    }
-
-
-    if (duration) {
-
-        duration.textContent =
-            Number.isFinite(
-                durationMinutes
-            )
-                ? `${durationMinutes}分`
-                : '';
-    }
-
-
-    const hostMessage =
-        normalizeDisplayText(
-            careerTalk.host_message
-        );
-
-
-    if (message) {
-
-        if (hostMessage) {
-
-            message.textContent =
-                hostMessage;
-
-            message.hidden =
-                false;
-
-        } else {
-
-            message.textContent =
-                '';
-
-            message.hidden =
-                true;
-        }
-    }
-
-
-    if (cta) {
-
-        cta.dataset.hostUserId =
-            careerDetailCareerId;
-    
-        cta.dataset.decisionId =
-            careerDetailPrimaryDecision?.id
-            ||
-            '';
-    
-        cta.dataset.priceYen =
-            Number.isFinite(priceYen)
-                ? String(priceYen)
-                : '';
-    
-        cta.dataset.durationMinutes =
-            Number.isFinite(
-                durationMinutes
-            )
-                ? String(durationMinutes)
-                : '';
-    }
-
-
-    section.hidden =
-        false;
-}
-
-
-// ============================================================
-// Career Talk Modal
-// ============================================================
-
-document.addEventListener(
-    'click',
-    function (
-        event
-    ) {
-
-        const talkButton =
-            event.target.closest(
-                '#career-talk-cta'
-            );
-
-
-        if (!talkButton) {
-
-            return;
-        }
-
-
-        openCareerTalkModal(
-            talkButton
-        );
-    }
-);
-
-
-function openCareerTalkModal(
-    talkButton
-) {
-
-    const modal =
-        getElement(
-            'career-talk-modal'
-        );
-
-
-    if (!modal) {
-
-        return;
-    }
-
-
-    const dialog =
-        modal.querySelector(
-            '.career-talk-modal__dialog'
-        );
-
-
-    if (dialog) {
-
-        if (
-            !careerTalkDialogInitialHtml
-        ) {
-
-            careerTalkDialogInitialHtml =
-                dialog.innerHTML;
-
-        } else if (
-            !getElement(
-                'career-talk-form'
-            )
-        ) {
-
-            dialog.innerHTML =
-                careerTalkDialogInitialHtml;
-        }
-
-    }
-
-
-    const hostUserId =
-        normalizeText(
-            talkButton.dataset.hostUserId
-        );
-
-
-    const decisionId =
-        normalizeText(
-            talkButton.dataset.decisionId
-        );
-
-
-    const priceYen =
-        Number(
-            talkButton.dataset.priceYen
-        );
-
-
-    const durationMinutes =
-        Number(
-            talkButton.dataset.durationMinutes
-        );
-
-
-    const hostInput =
-        getElement(
-            'career-talk-host-user-id'
-        );
-
-
-    const decisionInput =
-        getElement(
-            'career-talk-decision-id'
-        );
-
-
-    const price =
-        getElement(
-            'career-talk-modal-price'
-        );
-
-
-    const duration =
-        getElement(
-            'career-talk-modal-duration'
-        );
-
-
-    if (hostInput) {
-
-        hostInput.value =
-            hostUserId;
-    }
-
-
-    if (decisionInput) {
-
-        decisionInput.value =
-            decisionId;
-    }
-
-
-    if (price) {
-
-        price.textContent =
-            Number.isFinite(priceYen)
-                ? `${priceYen.toLocaleString('ja-JP')}円`
-                : '';
-    }
-
-
-    if (duration) {
-
-        duration.textContent =
-            Number.isFinite(
-                durationMinutes
-            )
-                ? `${durationMinutes}分`
-                : '';
-    }
-
-
-    modal.hidden =
-        false;
-
-
-    document.body.classList.add(
-        'career-talk-modal-open'
-    );
-
-
-    const nameInput =
-        getElement(
-            'career-talk-requester-name'
-        );
-
-
-    if (nameInput) {
-
-        setTimeout(
-            () => {
-                nameInput.focus();
-            },
-            0
-        );
-    }
-
-
-    if (
-        typeof gtag
-        ===
-        'function'
-    ) {
-
-        gtag(
-            'event',
-            'career_talk_cta_click',
-            {
-
-                page_type:
-                    'career_detail',
-
-                career_id:
-                    careerDetailCareerId,
-
-                decision_id:
-                    careerDetailPrimaryDecision?.id
-                    ||
-                    '',
-
-                login_status:
-                    careerDetailIsLoggedIn
-                        ? 'logged_in'
-                        : 'guest',
-
-                price_yen:
-                    Number.isFinite(priceYen)
-                        ? priceYen
-                        : 0,
-
-                duration_minutes:
-                    Number.isFinite(
-                        durationMinutes
-                    )
-                        ? durationMinutes
-                        : 0
-
+                if (a) {
+                    a.href = route.authURL('login');
+                }
             }
-        );
-
-    }
-
-}
+        }
 
 
-function closeCareerTalkModal() {
-
-    const modal =
-        getElement(
-            'career-talk-modal'
-        );
+        if (!resume) return;
 
 
-    if (!modal) {
+        // URLの復帰用パラメータを削除
 
-        return;
-    }
+        const url = new URL(location.href);
 
+        url.searchParams.delete('resume');
 
-    modal.hidden =
-        true;
+        history.replaceState(
 
+            history.state,
 
-    const dialog =
-        modal.querySelector(
-            '.career-talk-modal__dialog'
+            '',
+
+            url.pathname +
+            url.search +
+            url.hash
         );
 
 
-    if (
-        dialog
-        &&
-        careerTalkDialogInitialHtml
-    ) {
+        let target = null;
 
-        dialog.innerHTML =
-            careerTalkDialogInitialHtml;
-    }
+        if (member) {
 
-
-    document.body.classList.remove(
-        'career-talk-modal-open'
-    );
-
-}
-
-
-document.addEventListener(
-    'click',
-    function (
-        event
-    ) {
-
-        if (
-            event.target.closest(
-                '#career-talk-modal-close'
-            )
-            ||
-            event.target.closest(
-                '#career-talk-modal-backdrop'
-            )
-        ) {
-
-            closeCareerTalkModal();
-
-        }
-
-    }
-);
-
-
-document.addEventListener(
-    'keydown',
-    function (
-        event
-    ) {
-
-        if (
-            event.key
-            !==
-            'Escape'
-        ) {
-
-            return;
+            target =
+                el('answers').firstElementChild;
         }
 
 
-        const modal =
-            getElement(
-                'career-talk-modal'
-            );
+        if (!target) {
 
+            el('turning-section').hidden = false;
 
-        if (
-            modal
-            &&
-            !modal.hidden
-        ) {
+            status.hidden = false;
 
-            closeCareerTalkModal();
+            if (!member) {
 
-        }
+                wall.hidden = true;
 
-    }
-);
+                status.textContent =
+                    'ログイン状態を確認できませんでした。';
 
+                const link =
+                    document.createElement('a');
 
-// ============================================================
-// Career Talk Request Submit
-// ============================================================
+                link.href =
+                    route?.authURL('login') ||
+                    'Login.html';
 
-document.addEventListener(
-    'submit',
-    async function (
-        event
-    ) {
+                link.textContent =
+                    'ログインしてこの体験談に戻る →';
 
-        const form =
-            event.target.closest(
-                '#career-talk-form'
-            );
+                status.append(link);
 
-
-        if (!form) {
-
-            return;
-        }
-
-
-        event.preventDefault();
-
-
-        const submitButton =
-            getElement(
-                'career-talk-submit'
-            );
-
-
-        const hostUserId =
-            normalizeText(
-                getElement(
-                    'career-talk-host-user-id'
-                )?.value
-            );
-
-
-        const decisionId =
-            normalizeText(
-                getElement(
-                    'career-talk-decision-id'
-                )?.value
-            );
-
-
-        const requesterName =
-            normalizeText(
-                getElement(
-                    'career-talk-requester-name'
-                )?.value
-            );
-
-
-        const requesterEmail =
-            normalizeText(
-                getElement(
-                    'career-talk-requester-email'
-                )?.value
-            );
-
-
-        const questionText =
-            normalizeText(
-                getElement(
-                    'career-talk-question'
-                )?.value
-            );
-
-
-        const preferredScheduleText =
-            normalizeText(
-                getElement(
-                    'career-talk-preferred-schedule'
-                )?.value
-            );
-
-
-        if (
-            !hostUserId
-            ||
-            !requesterName
-            ||
-            !requesterEmail
-            ||
-            !questionText
-        ) {
-
-            return;
-        }
-
-
-        if (submitButton) {
-
-            submitButton.disabled =
-                true;
-
-            submitButton.textContent =
-                '送信中...';
-        }
-
-
-        try {
-
-            const response =
-                await fetch(
-                    '/career-talk/request',
+                track(
+                    'career_resume_login_required',
                     {
-                        method:
-                            'POST',
-
-                        headers: {
-                            'Content-Type':
-                                'application/json',
-
-                            Accept:
-                                'application/json'
-                        },
-
-                        credentials:
-                            'include',
-
-                        body:
-                            JSON.stringify({
-                                host_user_id:
-                                    Number(
-                                        hostUserId
-                                    ),
-
-                                decision_id:
-                                    decisionId
-                                        ? Number(
-                                            decisionId
-                                        )
-                                        : null,
-
-                                requester_name:
-                                    requesterName,
-
-                                requester_email:
-                                    requesterEmail,
-
-                                question_text:
-                                    questionText,
-
-                                preferred_schedule_text:
-                                    preferredScheduleText
-                                    ||
-                                    null
-                            })
+                        resume_source: resume
                     }
                 );
 
+            } else {
 
-            const result =
-                await response.json();
-
-
-            if (!response.ok) {
-
-                throw new Error(
-                    result?.detail
-                    ||
-                    'Career Talkを申し込めませんでした。'
-                );
+                status.textContent =
+                    'この体験談には、現在表示できる続きがありません。';
             }
 
+            target = status;
 
-            if (
-                typeof gtag
-                ===
-                'function'
-            ) {
+        } else {
 
-                gtag(
-                    'event',
-                    'career_talk_request',
-                    {
+            const notice =
+                document.createElement('p');
 
-                        page_type:
-                            'career_detail',
+            notice.className =
+                'career-resume-label';
 
-                        career_id:
-                            careerDetailCareerId,
+            const name =
+                publicText(data.name);
 
-                        decision_id:
-                            careerDetailPrimaryDecision?.id
-                            ||
-                            '',
+            notice.textContent =
 
-                        login_status:
-                            careerDetailIsLoggedIn
-                                ? 'logged_in'
-                                : 'guest',
+                (
+                    name && !name.includes('@')
 
-                        request_id:
-                            result.request_id
-                            ||
-                            ''
+                        ? cut(name,22) + 'さんの'
 
-                    }
-                );
+                        : ''
 
-            }
+                ) + '体験談の続き';
 
-
-            showCareerTalkSuccess();
-
-
-        } catch (error) {
-
-            window.alert(
-                error.message
-                ||
-                'Career Talkの申込に失敗しました。'
-            );
-
-
-            if (submitButton) {
-
-                submitButton.disabled =
-                    false;
-
-                submitButton.textContent =
-                    'Career Talkを申し込む';
-            }
-
+            target.prepend(notice);
         }
 
-    }
-);
 
+        // 読んでいた回答へスクロール
 
-// ============================================================
-// Career Talk Success
-// ============================================================
+        target.tabIndex = -1;
 
-function showCareerTalkSuccess() {
+        requestAnimationFrame(() =>
 
-    const dialog =
-        document.querySelector(
-            '.career-talk-modal__dialog'
-        );
+            requestAnimationFrame(() => {
 
+                target.focus({
+                    preventScroll: true
+                });
 
-    if (!dialog) {
+                const top =
 
-        return;
-    }
+                    target.getBoundingClientRect().top +
 
+                    scrollY -
 
-    dialog.innerHTML = `
+                    one('header').getBoundingClientRect().bottom -
 
-        <div class="career-talk-success">
+                    18;
 
-            <p class="career-section-label">
-                REQUEST SENT
-            </p>
+                window.scrollTo({
 
-            <h2 class="career-talk-success__title">
-                申込を受け付けました
-            </h2>
+                    top: Math.max(0,top),
 
-            <p class="career-talk-success__description">
-                本人へ受付可否を確認したあと、
-                ご登録いただいたメールアドレスへ
-                日程をご連絡します。
-            </p>
-
-            <button
-                type="button"
-                class="career-talk-success__close"
-                id="career-talk-success-close"
-            >
-                閉じる
-            </button>
-
-        </div>
-
-    `;
-
-
-    const closeButton =
-        getElement(
-            'career-talk-success-close'
-        );
-
-
-    if (closeButton) {
-
-        closeButton.addEventListener(
-            'click',
-            closeCareerTalkModal
-        );
-    }
-
-}
-
-
-// ============================================================
-// 23. Career Context / Journey
-// ============================================================
-
-function renderCareerJourney(
-    companies,
-    decision = careerDetailPrimaryDecision
-) {
-    const section = getElement('career-journey-section');
-    const container = getElement('career-journey-timeline');
-
-    if (!section || !container) return;
-
-    const nodes = createJourneyNodes(companies);
-
-    container.innerHTML = '';
-    section.hidden = !nodes.length;
-
-    if (!nodes.length) return;
-
-    // 会社・開始日・終了日が明確で、一意に一致する場合だけ強調。
-    const decisionDate =
-        careerJourneyCalendarDate(decision?.occurred_at);
-
-    const companyName =
-        normalizeComparable(decision?.company_name);
-
-    const fullDate = /^\d{4}-\d{1,2}-\d{1,2}/;
-
-    const matches =
-        decisionDate && fullDate.test(decisionDate) && companyName
-            ? nodes.filter(node =>
-                normalizeComparable(node.company) === companyName
-                && fullDate.test(node.start)
-                && fullDate.test(node.end)
-                && getSortableDate(node.start)
-                    <= getSortableDate(decisionDate)
-                && getSortableDate(decisionDate)
-                    <= getSortableDate(node.end)
-            )
-            : [];
-
-    const highlighted = matches.length === 1 ? matches[0] : null;
-    const single = nodes.length === 1;
-
-    container.innerHTML = `
-        <div class="journey-track${
-            single ? ' journey-track--single' : ''
-        }">
-            ${nodes.map(node => {
-                const active = node === highlighted;
-                const title =
-                    node.company || node.role || node.department;
-
-                const period = careerJourneyPeriod(node);
-                const dateLabel = careerJourneyStartLabel(node);
-
-                return `
-                    <article class="journey-node${
-                        active ? ' is-current-decision' : ''
-                    }">
-                        ${dateLabel ? `
-                            <span class="journey-node__year">
-                                ${escapeHTML(dateLabel)}
-                            </span>
-                        ` : ''}
-
-                        <div
-                            class="journey-node__marker"
-                            aria-hidden="true"
-                        ></div>
-
-                        <h3 class="journey-node__company">
-                            ${escapeHTML(title)}
-                        </h3>
-
-                        ${node.role && node.role !== title ? `
-                            <p class="journey-node__role">
-                                ${escapeHTML(node.role)}
-                            </p>
-                        ` : ''}
-
-                        ${node.department
-                            && node.department !== title ? `
-                            <p class="journey-node__department">
-                                ${escapeHTML(node.department)}
-                            </p>
-                        ` : ''}
-
-                        ${period ? `
-                            <span class="journey-node__period">
-                                ${escapeHTML(period)}
-                            </span>
-                        ` : single ? '' : `
-                            <span class="journey-node__period">
-                                時期未記載
-                            </span>
-                        `}
-
-                        ${active ? `
-                            <span class="journey-node__decision-badge">
-                                この体験談の選択
-                            </span>
-                        ` : ''}
-                    </article>
-                `;
-            }).join('')}
-        </div>
-    `;
-}
-
-function createJourneyNodes(companies) {
-    const nodes = [];
-    const list = Array.isArray(companies) ? companies : [];
-
-    const text = value =>
-        isAvailableValue(value)
-            ? normalizeDisplayText(value)
-            : '';
-
-    const year = value => {
-        const normalized = normalizeYearValue(value);
-        return /^\d{4}$/.test(normalized) ? normalized : '';
-    };
-
-    list.filter(company =>
-        company && typeof company === 'object'
-    ).forEach(company => {
-        const roles = Array.isArray(company.roles)
-            ? company.roles.filter(role =>
-                role && typeof role === 'object'
-            )
-            : [];
-
-        const entries = roles.length ? roles : [null];
-
-        entries.forEach(role => {
-            const record = role || company;
-
-            const rawStart = role
-                ? role.start_period
-                : company.work_start_period;
-
-            const rawEnd = role
-                ? role.end_period
-                : company.work_end_period;
-
-            const start = careerJourneyCalendarDate(rawStart);
-            const end = careerJourneyCalendarDate(rawEnd);
-
-            const startYear = start
-                ? start.slice(0, 4)
-                : year(record.startYear) || year(rawStart);
-
-            const endYear = end
-                ? end.slice(0, 4)
-                : year(record.endYear) || year(rawEnd);
-
-            const explicitCurrent = [
-                rawEnd,
-                record.endYear
-            ].some(value =>
-                /^(現在|現時点|present)$/i.test(text(value))
-            );
-
-            const endField = role
-                ? 'end_period'
-                : 'work_end_period';
-
-            const explicitNullEnd =
-                Object.prototype.hasOwnProperty.call(record, endField)
-                && rawEnd === null;
-
-            const knownStart =
-                Boolean(start || year(record.startYear))
-                || /^\d{4}$/.test(text(rawStart));
-
-            const current = explicitCurrent
-                || (explicitNullEnd && knownStart && !endYear);
-
-            const node = {
-                companyId: text(company.id),
-                roleId: role ? text(role.id) : '',
-                roleRecord: Boolean(role),
-                company: text(company.name),
-                role:
-                    text(record.position)
-                    || text(record.job_category),
-                department: text(record.department),
-                start,
-                end,
-                startYear,
-                endYear,
-                current,
-                sourceOrder: nodes.length
-            };
-
-            if (node.company || node.role || node.department) {
-                nodes.push(node);
-            }
-        });
-    });
-
-    const seen = new Set();
-
-    const unique = nodes.filter(node => {
-        const key = node.roleId
-            ? JSON.stringify([
-                'role',
-                node.companyId || node.company,
-                node.roleId
-            ])
-            : node.companyId && !node.roleRecord
-                ? JSON.stringify(['company', node.companyId])
-                : JSON.stringify([
-                    'values',
-                    node.company,
-                    node.role,
-                    node.department,
-                    node.start,
-                    node.end,
-                    node.startYear,
-                    node.endYear,
-                    node.current
-                ]);
-
-        if (seen.has(key)) return false;
-
-        seen.add(key);
-        return true;
-    });
-
-    const startOrder = value =>
-        getSortableDate(
-            value.length === 7 ? `${value}-01` : value
-        );
-
-    return unique.sort((a, b) => {
-        const leftYear = a.startYear ? Number(a.startYear) : null;
-        const rightYear = b.startYear ? Number(b.startYear) : null;
-
-        if (leftYear === null && rightYear === null) {
-            return a.sourceOrder - b.sourceOrder;
-        }
-
-        if (leftYear === null) return 1;
-        if (rightYear === null) return -1;
-        if (leftYear !== rightYear) return leftYear - rightYear;
-
-        if (Boolean(a.start) !== Boolean(b.start)) {
-            return a.start ? -1 : 1;
-        }
-
-        return (
-            a.start ? startOrder(a.start) - startOrder(b.start) : 0
-        ) || a.sourceOrder - b.sourceOrder;
-    });
-}
-
-function careerJourneyCalendarDate(value) {
-    if (!isAvailableValue(value)) return '';
-
-    const raw = String(value).trim();
-
-    const match = raw.match(
-        /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?:T.*)?$/
-    );
-
-    if (!match) return '';
-
-    const date = parseDateOnly(
-        `${match[1]}-${match[2]}-${match[3] || '1'}`
-    );
-
-    if (
-        !date
-        || date.getFullYear() !== Number(match[1])
-        || date.getMonth() + 1 !== Number(match[2])
-        || (
-            match[3]
-            && date.getDate() !== Number(match[3])
-        )
-    ) {
-        return '';
-    }
-
-    return `${match[1]}-${match[2].padStart(2, '0')}`
-        + (
-            match[3]
-                ? `-${match[3].padStart(2, '0')}`
-                : ''
-        );
-}
-
-function careerJourneyStartLabel(node) {
-    const match = String(node.start).match(
-        /^(\d{4})-(\d{1,2})(?:-|$)/
-    );
-
-    if (match) {
-        return `${match[1]}年${Number(match[2])}月`;
-    }
-
-    return node.startYear ? `${node.startYear}年` : '';
-}
-
-function careerJourneyPeriod(node) {
-    const month = value => {
-        const match = String(value).match(
-            /^(\d{4})-(\d{1,2})(?:-|$)/
-        );
-
-        return match
-            ? `${match[1]}年${Number(match[2])}月`
-            : '';
-    };
-
-    const start =
-        month(node.start)
-        || (node.startYear ? `${node.startYear}年` : '');
-
-    const end =
-        month(node.end)
-        || (
-            node.endYear
-                ? `${node.endYear}年`
-                : node.current ? '現在' : ''
-        );
-
-    if (start && end) return `${start} – ${end}`;
-    if (start) return `${start}開始`;
-    if (node.current) return '現在';
-
-    return end ? `${end}終了` : '';
-}
-
-
-// ============================================================
-// 25. Other Decisions
-// ============================================================
-
-function renderOtherDecisions(decisions, primaryDecision) {
-    const section = getElement('career-other-decisions-section');
-    const container = getElement('career-other-decisions-list');
-
-    if (!section || !container) return;
-
-    const others = (
-        Array.isArray(decisions) ? decisions : []
-    ).filter(decision =>
-        decision
-        && String(decision.id) !== String(primaryDecision?.id || '')
-    );
-
-    section.hidden = !others.length;
-
-    container.innerHTML = others.slice(0, 4).map(decision => {
-        const title =
-            normalizeDisplayText(decision.title)
-            || normalizeDisplayText(decision.dilemma_text)
-            || createDecisionHeroTitle(decision);
-
-        const url = createCareerDetailUrl(
-            careerDetailCareerId,
-            decision.id,
-            careerDetailTheme
-        );
-
-        return `
-            <a
-                class="career-other-decision-card"
-                href="${escapeHTML(url)}"
-            >
-                <h3 class="career-other-decision-card__title">
-                    ${escapeHTML(truncateText(title, 40))}
-                </h3>
-
-                <span class="career-other-decision-card__link">
-                    この選択を見る →
-                </span>
-            </a>
-        `;
-    }).join('');
-}
-
-
-// ============================================================
-// 26. Career Detail URL
-// ============================================================
-
-function createCareerDetailUrl(
-    careerId,
-    decisionId,
-    theme
-) {
-
-    const params =
-        new URLSearchParams();
-
-
-    params.set(
-        'id',
-        String(
-            careerId
-        )
-    );
-
-
-    if (decisionId) {
-
-        params.set(
-            'decision_id',
-            String(
-                decisionId
-            )
-        );
-    }
-
-
-    if (theme) {
-
-        params.set(
-            'theme',
-            theme
-        );
-    }
-
-
-    return (
-        `Career_detail.html?`
-        +
-        params.toString()
-    );
-}
-
-
-// ============================================================
-// 27. Access UI
-// ============================================================
-
-function updateCareerAccessUI() {
-
-    updateCareerValueWall();
-}
-
-
-function updateCareerValueWall() {
-    const wall = getElement('career-value-wall');
-    const decision = careerDetailPrimaryDecision;
-
-    if (!wall) {
-        return;
-    }
-
-    // 実際にデータがある項目だけを登録案内に使う
-    const items = decision ? [
-        ['最後の決め手', decision.final_reason],
-        ['選択後の結果', decision.result_text],
-        ['想定外だったこと', decision.unexpected_result],
-        ['得られた学び', decision.learning_text],
-        [
-            '今の振り返り',
-            normalizeDisplayText(decision.same_choice_answer)
-            || normalizeDisplayText(decision.same_choice_reason)
-        ],
-        ['当時の自分への言葉', decision.advice_text]
-    ].filter(([, value]) => isAvailableValue(value)) : [];
-
-    wall.hidden = careerDetailIsLoggedIn || !items.length;
-
-    if (wall.hidden) {
-        return;
-    }
-
-    const hasReason = isAvailableValue(decision.final_reason);
-    const hasResult = isAvailableValue(decision.result_text);
-
-    getElement('career-reading-gate-title').textContent = hasReason
-        ? '最後に、この道を選んだ決め手は？'
-        : `${items[0][0]}は、どうだった？`;
-
-    getElement('career-reading-gate-description').textContent =
-        hasReason && hasResult
-            ? '無料登録すると、この人の決め手と選択後の結果を読めます。'
-            : `無料登録すると、この人の「${items[0][0]}」を読めます。`;
-
-    getElement('career-reading-benefits').innerHTML = items
-        .slice(0, 3)
-        .map(([label]) => `<li>${escapeHTML(label)}</li>`)
-        .join('');
-
-    getElement('career-reading-gate-cta').textContent =
-        hasReason && hasResult
-            ? '無料登録して決め手と結果を読む'
-            : `無料登録して${items[0][0]}を読む`;
-
-    // 公開本文がない記事でも、登録案内は表示する
-    getElement('career-turning-section').hidden = false;
-
-    observeCareerValueWall(wall);
-}
-
-
-// ============================================================
-// Career Value Wall Impression
-//
-// Value Wallが「存在した」ではなく、
-// 実際にユーザーの画面内へ入った時だけ計測する。
-// ============================================================
-
-function observeCareerValueWall(
-    wall
-) {
-
-    if (
-        !wall
-        ||
-        careerValueWallImpressionTracked
-        ||
-        typeof IntersectionObserver
-        ===
-        'undefined'
-    ) {
-
-        return;
-    }
-
-
-    const observer =
-        new IntersectionObserver(
-            entries => {
-
-                const entry =
-                    entries[0];
+                    behavior: 'instant'
+                });
 
 
                 if (
-                    !entry
-                    ||
-                    !entry.isIntersecting
-                    ||
-                    entry.intersectionRatio < 0.25
-                    ||
-                    careerValueWallImpressionTracked
+                    target !== status &&
+                    'IntersectionObserver' in window
                 ) {
 
+                    const view =
+                        new IntersectionObserver(
+
+                            ([entry], observer) => {
+
+                                if (entry.isIntersecting) {
+
+                                    observer.disconnect();
+
+                                    track(
+                                        'career_story_resume',
+
+                                        {
+                                            resume_source: resume,
+
+                                            section: target.id
+                                        }
+                                    );
+                                }
+                            }
+                        );
+
+                    view.observe(target);
+                }
+            })
+        );
+    }
+
+
+    // ========================================================
+    // 19. 長いタイトルの展開
+    // ========================================================
+
+    function layouts() {
+
+        let frame;
+
+        function resize() {
+
+            cancelAnimationFrame(frame);
+
+            frame = requestAnimationFrame(() => {
+
+                document
+
+                    .querySelectorAll(
+                        '[data-reading-disclosure]'
+                    )
+
+                    .forEach(box => {
+
+                        const p = box.querySelector(
+                            '[data-reading-text]'
+                        );
+
+                        const btn = box.querySelector(
+                            '[data-reading-toggle]'
+                        );
+
+                        const open =
+
+                            btn.getAttribute(
+                                'aria-expanded'
+                            ) === 'true';
+
+                        p.classList.toggle(
+                            'is-collapsed',
+                            !open
+                        );
+
+                        btn.hidden =
+
+                            !open &&
+
+                            p.scrollHeight <=
+                            p.clientHeight + 1;
+
+                        if (btn.hidden) {
+
+                            p.classList.remove(
+                                'is-collapsed'
+                            );
+                        }
+
+                        btn.textContent = open
+
+                            ? '短く表示'
+
+                            : box.dataset.readingMore;
+
+                        btn.onclick = () => {
+
+                            btn.setAttribute(
+                                'aria-expanded',
+
+                                String(!open)
+                            );
+
+                            resize();
+                        };
+                    });
+            });
+        }
+
+        resize();
+
+        window.addEventListener(
+            'resize',
+            resize,
+            {passive:true}
+        );
+
+        document.fonts?.ready.then(resize);
+    }
+
+
+    // ========================================================
+    // 20. 転職・異動前後の比較対象
+    // ========================================================
+
+    function choicePair(d) {
+
+        const day = date(d.occurred_at);
+
+        const kind = path(d)[0];
+
+        if (
+            day.length !== 10 ||
+
+            time(day) > Date.now() ||
+
+            !valid(d.job_experience_id) ||
+
+            !valid(d.role_history_id) ||
+
+            !['change','internal'].includes(kind)
+        ) {
+            return [];
+        }
+
+        const roles = jobs
+
+            .flatMap(metrics)
+
+            .filter(x => x.job !== x.source);
+
+        const begin = x =>
+            date(x.source.start_period);
+
+        const end = x =>
+            date(x.source.end_period);
+
+        const prev = time(day) - 86400000;
+
+        const left = roles.filter(
+
+            x =>
+                end(x).length === 10 &&
+                time(end(x)) === prev
+        );
+
+        const right = roles.filter(
+            x => begin(x) === day
+        );
+
+        if (
+            left.length !== 1 ||
+            right.length !== 1
+        ) {
+            return [];
+        }
+
+        const a = left[0];
+
+        const b = right[0];
+
+        if (
+            begin(a).length !== 10 ||
+
+            begin(a) >= day ||
+
+            (
+                text(b.source.end_period) &&
+
+                (
+                    end(b).length !== 10 ||
+                    end(b) < day
+                )
+            ) ||
+
+            String(b.job.id) !==
+                String(d.job_experience_id) ||
+
+            String(b.source.id) !==
+                String(d.role_history_id) ||
+
+            (a.job === b.job) !==
+                (kind === 'internal')
+        ) {
+            return [];
+        }
+
+        if (
+            roles.some(
+                x =>
+                    x !== a &&
+                    x !== b &&
+
+                    (
+                        !begin(x) ||
+                        begin(x) <= day
+                    ) &&
+
+                    (
+                        !end(x) ||
+                        time(end(x)) >= prev
+                    )
+            )
+        ) {
+            return [];
+        }
+
+        const salary =
+            a.salary && b.salary;
+
+        const level =
+            a.level && b.level;
+
+        return salary || level
+
+            ? [a,b].map(x => ({
+
+                salary:
+                    salary ? x.salary : '',
+
+                level:
+                    level ? x.level : ''
+            }))
+
+            : [];
+    }
+
+
+    // ========================================================
+    // 21. 選択後の年収・満足度
+    // ========================================================
+
+    function outcome() {
+
+        const [before,after] =
+            choicePair(story || {});
+
+        const plot = points.filter(
+
+            x =>
+                x.n !== null &&
+                x.time &&
+                x.time <= Date.now()
+        );
+
+        const chart =
+            plot.length >= 2 &&
+            !!window.Chart;
+
+        const figures =
+            !!(currentPoint || before || chart);
+
+        el('outcome-section').hidden =
+
+            !figures &&
+            !el('answers').children.length;
+
+        el('figures').hidden =
+            !figures;
+
+        el('outcome-chart-wrapper').hidden =
+            !chart;
+
+
+        fill(
+            'outcome-kpis',
+
+            rows(
+                [
+                    [
+                        '現在の年収レンジ',
+                        currentPoint?.salary
+                    ],
+
+                    [
+                        '現在の仕事満足度',
+                        currentPoint?.level
+                    ]
+                ],
+
+                'outcome-kpi'
+            )
+        );
+
+
+        if (before && after) {
+
+            const col = (p,next) => {
+
+                const cls =
+                    'career-outcome-comparison__';
+
+                const values = [
+
+                    ['年収',p.salary],
+
+                    ['仕事満足度',p.level]
+
+                ]
+
+                .filter(
+                    ([,v]) => v
+                )
+
+                .map(([k,v]) => `
+
+                    <div class="${cls}value">
+
+                        <span>${k}</span>
+
+                        <strong>${esc(v)}</strong>
+
+                    </div>
+
+                `)
+
+                .join('');
+
+
+                return `
+
+                    <div class="${cls}column${
+                        next ? ' ' + cls + 'column--after' : ''
+                    }">
+
+                        <p class="${cls}eyebrow">
+                            ${next ? 'AFTER' : 'BEFORE'}
+                        </p>
+
+                        <h3 class="${cls}title">
+                            ${next ? '選択後' : '選択前'}
+                        </h3>
+
+                        ${values}
+
+                    </div>
+
+                `;
+            };
+
+            fill(
+
+                'outcome-comparison',
+
+                col(before,false) +
+
+                '<div class="career-outcome-comparison__arrow">→</div>' +
+
+                col(after,true)
+            );
+        }
+
+
+        // ----------------------------------------------------
+        // 満足度グラフ
+        // ----------------------------------------------------
+
+        if (!chart) return;
+
+        const box = el(
+            'outcome-chart-wrapper'
+        );
+
+        try {
+
+            new Chart(
+                el('outcome-chart'),
+
+                {
+                    type: 'line',
+
+                    data: {
+
+                        labels: plot.map(
+
+                            p =>
+
+                                [
+                                    p.label,
+                                    p.role
+                                ]
+                                .filter(Boolean)
+                                .length === 2
+
+                                    ? [p.label,p.role]
+
+                                    : p.label ||
+                                        p.role ||
+                                        p.company
+                        ),
+
+                        datasets: [
+                            {
+
+                                label: '仕事満足度',
+
+                                data: plot.map(
+                                    p => p.n
+                                ),
+
+                                borderColor: '#1d5f9e',
+
+                                backgroundColor: '#1d5f9e',
+
+                                borderWidth: 2.4,
+
+                                pointRadius: 5,
+
+                                pointHoverRadius: 6,
+
+                                pointBorderWidth: 2,
+
+                                pointBackgroundColor: '#fff',
+
+                                pointBorderColor: '#1d5f9e',
+
+                                tension: 0
+                            }
+                        ]
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        interaction: {
+
+                            mode: 'index',
+
+                            intersect: false
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                position: 'top',
+
+                                align: 'start',
+
+                                labels: {
+
+                                    usePointStyle: true,
+
+                                    boxWidth: 8,
+
+                                    padding: 20
+                                }
+                            },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    title: items => {
+
+                                        const p =
+                                            plot[
+                                                items[0].dataIndex
+                                            ];
+
+                                        return [
+
+                                            p.company,
+
+                                            p.role
+
+                                        ]
+                                        .filter(Boolean)
+                                        .join(' / ');
+                                    },
+
+                                    label: ctx =>
+
+                                        '満足度：' +
+                                        ctx.parsed.y +
+                                        ' / 5'
+                                }
+                            }
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                grid: {
+                                    display: false
+                                },
+
+                                ticks: {
+
+                                    font: {
+                                        size: 10
+                                    },
+
+                                    maxRotation: 0
+                                }
+                            },
+
+                            y: {
+
+                                min: 0,
+
+                                max: 5.5,
+
+                                ticks: {
+
+                                    stepSize: 1,
+
+                                    font: {
+                                        size: 10
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+        } catch (error) {
+
+            box.hidden = true;
+
+            console.warn(error);
+        }
+    }
+
+
+    // ========================================================
+    // 22. 同一ユーザーの別の体験談
+    // ========================================================
+
+    function related() {
+
+        const others = stories.filter(
+            x => x !== story
+        );
+
+        el('other-decisions-section').hidden =
+            !others.length;
+
+        fill(
+
+            'other-decisions-list',
+
+            others.map(x => {
+
+                const params = new URLSearchParams({
+
+                    id,
+
+                    decision_id: x.id
+                });
+
+                if (theme) {
+
+                    params.set(
+                        'theme',
+                        theme
+                    );
+                }
+
+                const title = headline(x);
+
+                return `
+
+                    <a
+                        class="career-other-decision-card"
+                        href="Career_detail.html?${esc(params)}"
+                    >
+
+                        <h3 class="career-other-decision-card__title">
+                            ${esc(cut(title,40))}
+                        </h3>
+
+                        <span class="career-other-decision-card__link">
+                            この選択を見る →
+                        </span>
+
+                    </a>
+
+                `;
+
+            }).join('')
+        );
+    }
+
+
+    // ========================================================
+    // 23. Career Talk
+    // ========================================================
+
+    function talk() {
+
+        const host = data.career_talk;
+
+        if (host?.enabled !== true) {
+            return;
+        }
+
+        const t = key =>
+            el('talk-' + key);
+
+        const money =
+            text(host.price_yen);
+
+        const minutes =
+            text(host.duration_minutes);
+
+        const number = v =>
+
+            /^\d+$/.test(v) &&
+
+            Number.isSafeInteger(+v);
+
+        const price =
+            number(money);
+
+        const duration =
+            number(minutes) && +minutes > 0;
+
+        const link =
+            el('entry-talk-link');
+
+        const modal =
+            t('modal');
+
+        const button =
+            t('cta');
+
+        const dialog = modal.querySelector(
+            '.career-talk-modal__dialog'
+        );
+
+        const initial =
+            dialog.innerHTML;
+
+        const section =
+            t('section');
+
+        section.classList.toggle(
+            'is-secondary',
+            !member
+        );
+
+        section.hidden = false;
+
+        link.hidden = false;
+
+        link.textContent =
+
+            price && duration
+
+                ? '相談の時間・料金'
+
+                : '相談内容を見る';
+
+        put(
+
+            'talk-price',
+
+            price
+
+                ? Number(money)
+                    .toLocaleString('ja-JP') + '円'
+
+                : '料金未設定'
+        );
+
+        put(
+
+            'talk-duration',
+
+            duration
+
+                ? Number(minutes) + '分'
+
+                : '時間未設定'
+        );
+
+        put(
+            'talk-message',
+            host.host_message
+        );
+
+        t('message').hidden =
+            !text(host.host_message);
+
+        Object.assign(
+            button.dataset,
+
+            {
+                hostUserId: id,
+
+                decisionId:
+                    story?.id || '',
+
+                priceYen:
+                    price ? money : '',
+
+                durationMinutes:
+                    duration ? minutes : ''
+            }
+        );
+
+
+        // ----------------------------------------------------
+        // モーダルを閉じる
+        // ----------------------------------------------------
+
+        function close() {
+
+            modal.hidden = true;
+
+            document.body.classList.remove(
+                'career-talk-modal-open'
+            );
+
+            button.focus();
+        }
+
+
+        // ----------------------------------------------------
+        // モーダルを開く
+        // ----------------------------------------------------
+
+        button.onclick = () => {
+
+            dialog.innerHTML = initial;
+
+            t('host-user-id').value = id;
+
+            t('decision-id').value =
+                story?.id || '';
+
+            for (const k of [
+
+                'price',
+
+                'duration'
+
+            ]) {
+
+                t('modal-' + k).textContent =
+                    t(k).textContent;
+            }
+
+            t('modal-close').onclick = close;
+
+            t('form').onsubmit = submit;
+
+            modal.hidden = false;
+
+            document.body.classList.add(
+                'career-talk-modal-open'
+            );
+
+            t('requester-name').focus();
+
+            track(
+
+                'career_talk_cta_click',
+
+                {
+                    ...(
+                        price
+                            ? {price_yen:+money}
+                            : {}
+                    ),
+
+                    ...(
+                        duration
+                            ? {duration_minutes:+minutes}
+                            : {}
+                    )
+                }
+            );
+        };
+
+
+        t('modal-backdrop').onclick = close;
+
+
+        document.addEventListener(
+            'keydown',
+
+            e => {
+
+                if (
+                    !modal.hidden &&
+                    e.key === 'Escape'
+                ) {
+                    close();
+                }
+            }
+        );
+
+
+        // ----------------------------------------------------
+        // 申込処理
+        // ----------------------------------------------------
+
+        let sending = false;
+
+        async function submit(e) {
+
+            e.preventDefault();
+
+            if (sending) return;
+
+            const form =
+                e.currentTarget;
+
+            const send =
+                t('submit');
+
+            const value = key =>
+                t(key).value.trim();
+
+            const payload = {
+
+                host_user_id:
+                    Number(id),
+
+                decision_id:
+                    story
+                        ? Number(story.id)
+                        : null,
+
+                requester_name:
+                    value('requester-name'),
+
+                requester_email:
+                    value('requester-email'),
+
+                question_text:
+                    value('question'),
+
+                preferred_schedule_text:
+                    value('preferred-schedule') ||
+                    null
+            };
+
+
+            if (
+                !payload.requester_name ||
+
+                !payload.requester_email ||
+
+                !payload.question_text
+            ) {
+
+                return alert(
+                    'お名前、メールアドレス、聞いてみたいことを入力してください。'
+                );
+            }
+
+
+            sending = true;
+
+            send.disabled = true;
+
+            send.textContent = '送信中…';
+
+
+            try {
+
+                const r = await fetch(
+
+                    '/career-talk/request',
+
+                    {
+                        method: 'POST',
+
+                        credentials: 'include',
+
+                        headers: {
+
+                            ...headers,
+
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                const result = await r.json()
+                    .catch(() => ({}));
+
+                if (!r.ok) {
+
+                    throw Error(
+
+                        typeof result.detail === 'string'
+
+                            ? result.detail
+
+                            : '申込に失敗しました。'
+                    );
+                }
+
+
+                track(
+
+                    'career_talk_request',
+
+                    {
+                        request_id:
+                            result?.request_id || ''
+                    }
+                );
+
+
+                if (!form.isConnected) {
                     return;
                 }
 
 
-                careerValueWallImpressionTracked =
-                    true;
+                dialog.innerHTML = `
 
+                    <div class="career-talk-success">
 
-                if (
-                    typeof gtag
-                    ===
-                    'function'
-                ) {
+                        <p class="career-section-label">
+                            REQUEST SENT
+                        </p>
 
-                    gtag(
-                        'event',
-                        'career_value_wall_view',
-                        {
+                        <h2
+                            class="career-talk-success__title"
+                            id="career-talk-modal-title"
+                        >
+                            申込を受け付けました
+                        </h2>
 
-                            page_type:
-                                'career_detail',
+                        <p class="career-talk-success__description">
+                            本人へ受付可否を確認したあと、
+                            ご登録いただいたメールアドレスへ
+                            日程をご連絡します。
+                        </p>
 
-                            career_id:
-                                careerDetailCareerId,
+                        <button
+                            type="button"
+                            class="career-talk-success__close"
+                            id="career-talk-success-close"
+                        >
+                            閉じる
+                        </button>
 
-                            decision_id:
-                                careerDetailPrimaryDecision?.id
-                                ||
-                                '',
+                    </div>
 
-                            theme:
-                                careerDetailTheme
-                                ||
-                                '',
+                `;
 
-                            login_status:
-                                careerDetailIsLoggedIn
-                                    ? 'logged_in'
-                                    : 'guest'
+                t('success-close').onclick = close;
 
-                        }
-                    );
+                if (!modal.hidden) {
 
+                    t('success-close').focus();
                 }
 
+            } catch (error) {
 
-                observer.unobserve(
-                    wall
-                );
+                alert(error.message);
 
+                send.disabled = false;
 
-                observer.disconnect();
+                send.textContent =
+                    'Career Talkを申し込む';
 
-            },
-            {
-                threshold:
-                    0.25
-            }
-        );
+            } finally {
 
-
-    observer.observe(
-        wall
-    );
-
-}
-
-
-// ============================================================
-// 28. Decision Sorting
-// ============================================================
-
-function sortDecisionsNewestFirst(
-    decisions
-) {
-
-    return [
-        ...decisions
-    ]
-    .sort(
-        (
-            a,
-            b
-        ) => {
-
-            const aDate =
-                getSortableDate(
-                    a.occurred_at
-                );
-
-
-            const bDate =
-                getSortableDate(
-                    b.occurred_at
-                );
-
-
-            if (
-                aDate
-                !==
-                bDate
-            ) {
-
-                return (
-                    bDate
-                    -
-                    aDate
-                );
-            }
-
-
-            return (
-                Number(
-                    b.id
-                    ||
-                    0
-                )
-                -
-                Number(
-                    a.id
-                    ||
-                    0
-                )
-            );
-        }
-    );
-}
-
-
-// ============================================================
-// 29. Company Sorting
-// ============================================================
-
-function sortCompaniesChronologically(
-    companies
-) {
-
-    return [
-        ...companies
-    ]
-    .sort(
-        (
-            a,
-            b
-        ) => {
-
-            const aDate =
-                getSortableDate(
-                    a.work_start_period
-                );
-
-
-            const bDate =
-                getSortableDate(
-                    b.work_start_period
-                );
-
-
-            if (
-                aDate > 0
-                &&
-                bDate > 0
-                &&
-                aDate !== bDate
-            ) {
-
-                return (
-                    aDate
-                    -
-                    bDate
-                );
-            }
-
-
-            const aYear =
-                getSortableYear(
-                    a.startYear
-                );
-
-
-            const bYear =
-                getSortableYear(
-                    b.startYear
-                );
-
-
-            if (
-                aYear
-                !==
-                bYear
-            ) {
-
-                return (
-                    aYear
-                    -
-                    bYear
-                );
-            }
-
-
-            return (
-                Number(
-                    a.id
-                    ||
-                    0
-                )
-                -
-                Number(
-                    b.id
-                    ||
-                    0
-                )
-            );
-        }
-    );
-}
-
-
-// ============================================================
-// 30. Latest Company
-// ============================================================
-
-function getLatestCompany(
-    companies
-) {
-
-    if (
-        !Array.isArray(
-            companies
-        )
-        ||
-        companies.length === 0
-    ) {
-
-        return null;
-    }
-
-
-    const sorted =
-        sortCompaniesChronologically(
-            companies
-        );
-
-
-    // 現職扱いの会社が複数ある場合は、
-    // その中で最も新しい会社を採用する
-    const currentCompanies =
-        sorted.filter(
-            isCurrentCareer
-        );
-
-
-    if (
-        currentCompanies.length
-        >
-        0
-    ) {
-
-        return (
-            currentCompanies[
-                currentCompanies.length - 1
-            ]
-        );
-    }
-
-
-    // 現職がない場合は
-    // 最も新しい職歴を返す
-    return (
-        sorted[
-            sorted.length - 1
-        ]
-        ||
-        null
-    );
-}
-
-
-function isCurrentCareer(
-    company
-) {
-
-    const rawEnd =
-        normalizeDisplayText(
-            company?.work_end_period
-        );
-
-
-    const endYear =
-        normalizeDisplayText(
-            company?.endYear
-        )
-        .toLowerCase();
-
-
-    if (
-        [
-            '現時点',
-            '現在',
-            'present'
-        ]
-        .includes(
-            endYear
-        )
-    ) {
-
-        return true;
-    }
-
-
-    if (
-        rawEnd
-        ||
-        /^\d{4}$/.test(
-            endYear
-        )
-    ) {
-
-        return false;
-    }
-
-
-    return true;
-}
-
-
-// ============================================================
-// 31. Career Years
-// ============================================================
-
-function calculateCareerYears(
-    companies
-) {
-
-    if (
-        !Array.isArray(
-            companies
-        )
-        ||
-        companies.length === 0
-    ) {
-
-        return null;
-    }
-
-
-    const dates = [];
-
-
-    companies.forEach(
-        company => {
-
-            const companyDate =
-                parseDateOnly(
-                    company.work_start_period
-                );
-
-
-            if (companyDate) {
-
-                dates.push(
-                    companyDate
-                );
-            }
-
-
-            const roles =
-                Array.isArray(
-                    company.roles
-                )
-                    ? company.roles
-                    : [];
-
-
-            roles.forEach(
-                role => {
-
-                    const roleDate =
-                        parseDateOnly(
-                            role.start_period
-                        );
-
-
-                    if (roleDate) {
-
-                        dates.push(
-                            roleDate
-                        );
-                    }
-                }
-            );
-        }
-    );
-
-
-    let firstDate =
-        null;
-
-
-    if (
-        dates.length
-        >
-        0
-    ) {
-
-        firstDate =
-            new Date(
-                Math.min(
-                    ...dates.map(
-                        date =>
-                            date.getTime()
-                    )
-                )
-            );
-
-    } else {
-
-        const years =
-            companies
-                .map(
-                    company =>
-                        Number(
-                            normalizeYearValue(
-                                company.startYear
-                            )
-                        )
-                )
-                .filter(
-                    year =>
-                        Number.isFinite(
-                            year
-                        )
-                        &&
-                        year > 0
-                );
-
-
-        if (
-            years.length
-            ===
-            0
-        ) {
-
-            return null;
-        }
-
-
-        firstDate =
-            new Date(
-                Math.min(
-                    ...years
-                ),
-                0,
-                1
-            );
-    }
-
-
-    const today =
-        new Date();
-
-
-    let years =
-        today.getFullYear()
-        -
-        firstDate.getFullYear();
-
-
-    const anniversaryPassed =
-        (
-            today.getMonth()
-            >
-            firstDate.getMonth()
-        )
-        ||
-        (
-            today.getMonth()
-            ===
-            firstDate.getMonth()
-            &&
-            today.getDate()
-            >=
-            firstDate.getDate()
-        );
-
-
-    if (
-        !anniversaryPassed
-    ) {
-
-        years -= 1;
-    }
-
-
-    return Math.max(
-        0,
-        years
-    );
-}
-
-
-// ============================================================
-// 32. Date Helpers
-// ============================================================
-
-function formatDecisionDate(
-    value
-) {
-
-    const date =
-        parseDateOnly(
-            value
-        );
-
-
-    if (!date) {
-
-        return '';
-    }
-
-
-    return (
-        new Intl.DateTimeFormat(
-            'ja-JP',
-            {
-                year:
-                    'numeric',
-
-                month:
-                    'long'
-            }
-        )
-        .format(
-            date
-        )
-    );
-}
-
-
-function formatYearMonth(
-    value
-) {
-
-    const date =
-        parseDateOnly(
-            value
-        );
-
-
-    if (!date) {
-
-        return '';
-    }
-
-
-    return (
-        `${date.getFullYear()}年`
-        +
-        `${date.getMonth() + 1}月`
-    );
-}
-
-
-function getYearFromDate(
-    value
-) {
-
-    const date =
-        parseDateOnly(
-            value
-        );
-
-
-    return (
-        date
-            ? date.getFullYear()
-            : null
-    );
-}
-
-
-function getSortableYear(
-    value
-) {
-
-    const normalized =
-        normalizeYearValue(
-            value
-        );
-
-
-    const number =
-        Number(
-            normalized
-        );
-
-
-    return (
-        Number.isFinite(
-            number
-        )
-            ? number
-            : 9999
-    );
-}
-
-
-function getSortableDate(
-    value
-) {
-
-    const date =
-        parseDateOnly(
-            value
-        );
-
-
-    return (
-        date
-            ? date.getTime()
-            : 0
-    );
-}
-
-
-function parseDateOnly(
-    value
-) {
-
-    if (
-        !isAvailableValue(
-            value
-        )
-    ) {
-
-        return null;
-    }
-
-
-    const raw =
-        String(
-            value
-        )
-        .trim();
-
-
-    const match =
-        raw.match(
-            /^(\d{4})-(\d{1,2})-(\d{1,2})/
-        );
-
-
-    if (match) {
-
-        const year =
-            Number(
-                match[1]
-            );
-
-
-        const month =
-            Number(
-                match[2]
-            );
-
-
-        const day =
-            Number(
-                match[3]
-            );
-
-
-        const date =
-            new Date(
-                year,
-                month - 1,
-                day
-            );
-
-
-        return (
-            Number.isNaN(
-                date.getTime()
-            )
-                ? null
-                : date
-        );
-    }
-
-
-    const date =
-        new Date(
-            raw
-        );
-
-
-    return (
-        Number.isNaN(
-            date.getTime()
-        )
-            ? null
-            : date
-    );
-}
-
-
-function normalizeDateValue(
-    value
-) {
-
-    return (
-        isAvailableValue(
-            value
-        )
-            ? String(value)
-            : null
-    );
-}
-
-
-function normalizeYearValue(
-    value
-) {
-
-    if (
-        !isAvailableValue(
-            value
-        )
-    ) {
-
-        return '';
-    }
-
-
-    const text =
-        normalizeDisplayText(
-            value
-        );
-
-
-    if (
-        text === '現在'
-        ||
-        text === '現時点'
-        ||
-        text.toLowerCase()
-        ===
-        'present'
-    ) {
-
-        return text;
-    }
-
-
-    const match =
-        text.match(
-            /\d{4}/
-        );
-
-
-    return (
-        match
-            ? match[0]
-            : ''
-    );
-}
-
-
-// ============================================================
-// 33. Satisfaction Helpers
-// ============================================================
-
-function parseSatisfaction(
-    value
-) {
-
-    if (
-        !isAvailableValue(
-            value
-        )
-    ) {
-
-        return null;
-    }
-
-
-    const match =
-        String(
-            value
-        )
-        .match(
-            /\d+(?:\.\d+)?/
-        );
-
-
-    if (!match) {
-
-        return null;
-    }
-
-
-    const number =
-        Number(
-            match[0]
-        );
-
-
-    if (
-        !Number.isFinite(
-            number
-        )
-        ||
-        number < 0
-        ||
-        number > 5
-    ) {
-
-        return null;
-    }
-
-
-    return number;
-}
-
-
-function formatSatisfaction(
-    value
-) {
-
-    const number =
-        parseSatisfaction(
-            value
-        );
-
-
-    if (
-        number
-        ===
-        null
-    ) {
-
-        return (
-            normalizeDisplayText(
-                value
-            )
-        );
-    }
-
-
-    return (
-        `${number} / 5`
-    );
-}
-
-
-// ============================================================
-// 34. Generic DOM Helpers
-// ============================================================
-
-function getElement(
-    ...ids
-) {
-
-    for (
-        const id
-        of
-        ids
-    ) {
-
-        const element =
-            document.getElementById(
-                id
-            );
-
-
-        if (element) {
-
-            return element;
-        }
-    }
-
-
-    return null;
-}
-
-
-function setTextBlock(
-    wrapper,
-    textElement,
-    value
-) {
-
-    if (
-        !wrapper
-        ||
-        !textElement
-    ) {
-
-        return;
-    }
-
-
-    const text =
-        normalizeDisplayText(
-            value
-        );
-
-
-    if (text) {
-
-        textElement.textContent =
-            text;
-
-
-        wrapper.hidden =
-            false;
-
-    } else {
-
-        textElement.textContent =
-            '';
-
-
-        wrapper.hidden =
-            true;
-    }
-}
-
-
-// ============================================================
-// 35. Generic Data Helpers
-// ============================================================
-
-function getAgeDecade(
-    age
-) {
-
-    const number =
-        Number(
-            age
-        );
-
-
-    if (
-        !Number.isFinite(
-            number
-        )
-        ||
-        number <= 0
-    ) {
-
-        return '';
-    }
-
-
-    return (
-        `${Math.floor(
-            number / 10
-        ) * 10}代`
-    );
-}
-
-
-function looksLikeEmail(
-    value
-) {
-
-    return (
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    )
-    .test(
-        normalizeDisplayText(
-            value
-        )
-    );
-}
-
-
-function normalizeComparable(
-    value
-) {
-
-    return (
-        normalizeDisplayText(
-            value
-        )
-        .toLowerCase()
-        .replace(
-            /\s+/g,
-            ''
-        )
-    );
-}
-
-
-function normalizeText(
-    value
-) {
-
-    if (
-        value === null
-        ||
-        value === undefined
-    ) {
-
-        return '';
-    }
-
-
-    return (
-        String(
-            value
-        )
-        .trim()
-    );
-}
-
-
-// ============================================================
-// 36. Display Text
-//
-// DB/APIから
-// null / "null" / "undefined" / "N/A"
-// が来ても画面には表示しない。
-// ============================================================
-
-function normalizeDisplayText(
-    value
-) {
-
-    const text =
-        normalizeText(
-            value
-        );
-
-
-    if (
-        !text
-        ||
-        [
-            'n/a',
-            'null',
-            'undefined',
-            'none'
-        ]
-        .includes(
-            text.toLowerCase()
-        )
-    ) {
-
-        return '';
-    }
-
-
-    return text;
-}
-
-
-function isAvailableValue(
-    value
-) {
-
-    return Boolean(
-        normalizeDisplayText(
-            value
-        )
-    );
-}
-
-
-function truncateText(
-    value,
-    maxLength
-) {
-
-    const text =
-        normalizeDisplayText(
-            value
-        );
-
-
-    if (!text) {
-
-        return '';
-    }
-
-
-    if (
-        text.length
-        <=
-        maxLength
-    ) {
-
-        return text;
-    }
-
-
-    return (
-        `${text
-            .slice(
-                0,
-                maxLength
-            )
-            .trim()}…`
-    );
-}
-
-
-// ============================================================
-// 37. Escape HTML
-// ============================================================
-
-function escapeHTML(
-    value
-) {
-
-    if (
-        value === null
-        ||
-        value === undefined
-    ) {
-
-        return '';
-    }
-
-
-    return (
-        String(
-            value
-        )
-        .replace(
-            /[&'`"<>]/g,
-
-            match => ({
-
-                '&':
-                    '&amp;',
-
-                "'":
-                    '&#x27;',
-
-                '`':
-                    '&#x60;',
-
-                '"':
-                    '&quot;',
-
-                '<':
-                    '&lt;',
-
-                '>':
-                    '&gt;'
-
-            })[match]
-        )
-    );
-}
-
-
-// ============================================================
-// 38. GA4 CTA Tracking
-// ============================================================
-
-document.addEventListener(
-    'click',
-
-    function (
-        event
-    ) {
-
-        const registerLink =
-            event.target.closest(
-                'a[href*="Register.html"]'
-            );
-
-
-        if (
-            !registerLink
-            ||
-            typeof gtag
-            !==
-            'function'
-        ) {
-
-            return;
-        }
-
-
-        let ctaLocation =
-            'career_detail_unknown';
-
-
-        if (
-            registerLink.classList.contains(
-                'header-register-btn'
-            )
-        ) {
-
-            ctaLocation =
-                'career_detail_header';
-
-        } else if (
-            registerLink.classList.contains(
-                'career-value-wall__cta'
-            )
-        ) {
-
-            ctaLocation =
-                'career_detail_value_wall';
-
-        } else if (
-            registerLink.classList.contains(
-                'career-outcome-guest__cta'
-            )
-        ) {
-
-            ctaLocation =
-                'career_detail_outcome';
-
-        } else if (
-            registerLink.closest(
-                '.career-message-lock'
-            )
-        ) {
-
-            ctaLocation =
-                'career_detail_message';
-        }
-
-
-        gtag(
-            'event',
-            'signup_cta_click',
-            {
-                page_type:
-                    'career_detail',
-
-                cta_location:
-                    ctaLocation,
-
-                career_id:
-                    careerDetailCareerId,
-
-                decision_id:
-                    careerDetailPrimaryDecision?.id
-                    ||
-                    ''
-            }
-        );
-    }
-);
-
-
-// ============================================================
-// 39. Career Story View Count
-// ============================================================
-
-function incrementCareerStoryView(
-    careerId
-) {
-
-    if (!careerId) {
-
-        return;
-    }
-
-
-    fetch(
-        `/increment-profile-view/${encodeURIComponent(careerId)}`,
-        {
-            method:
-                'POST',
-
-            headers: {
-                Accept:
-                    'application/json'
-            },
-
-            keepalive:
-                true
-        }
-    )
-    .then(
-        response => {
-
-            if (
-                !response.ok
-            ) {
-
-                throw new Error(
-                    'Career Story view count update failed.'
-                );
+                sending = false;
             }
         }
-    )
-    .catch(
-        error => {
-
-            console.error(
-                'Career Story view count error:',
-                error
-            );
-        }
-    );
-}
-
-
-// ============================================================
-// 40. Error
-// ============================================================
-
-function showPageError(
-    message
-) {
-
-    const main =
-        document.querySelector(
-            '.career-detail-page'
-        );
-
-
-    if (!main) {
-
-        return;
     }
 
-
-    main.innerHTML = `
-
-        <section class="career-gps-section">
-
-            <p class="career-empty-message">
-                ${escapeHTML(message)}
-            </p>
-
-        </section>
-
-    `;
-}
+});

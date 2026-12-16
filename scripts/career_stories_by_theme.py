@@ -1709,8 +1709,7 @@ async def get_career_stories_by_theme(
 
                 cd.trigger_text,
                 cd.dilemma_text,
-                cd.priority_text,
-                cd.result_text
+                cd.priority_text
 
             FROM career_decisions AS cd
 
@@ -2160,10 +2159,10 @@ async def get_career_stories_by_theme(
                         education.get(
                             "institution"
                         ),
-                        bool(
+                        is_private=(
                             education.get(
                                 "hide_institution"
-                            )
+                            ) != 0
                         )
                     )
                 )
@@ -2198,10 +2197,10 @@ async def get_career_stories_by_theme(
                         job.get(
                             "company_name"
                         ),
-                        bool(
+                        is_private=(
                             job.get(
                                 "is_private"
-                            )
+                            ) != 0
                         )
                     )
                 )
@@ -2275,6 +2274,10 @@ async def get_career_stories_by_theme(
                 else {}
             )
 
+
+            # 非公開の会社に紐づく役職・職種はテーマ別の一覧にも表示しない
+            if current_job.get("is_private") != 0:
+                current_job = {}
 
             profession = (
                 current_job.get(
@@ -2406,16 +2409,6 @@ async def get_career_stories_by_theme(
                         ),
 
 
-                    "result_text":
-                        (
-                            decision.get(
-                                "result_text"
-                            )
-                            or
-                            ""
-                        ),
-
-
                     # -------------------------------------
                     # Derived comparison metadata
                     #
@@ -2466,6 +2459,7 @@ async def get_career_stories_by_theme(
         # =================================================
 
         return JSONResponse(
+            headers={"Cache-Control": "no-store"},
             content={
 
                 "theme":

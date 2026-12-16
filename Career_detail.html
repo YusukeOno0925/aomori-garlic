@@ -2,22 +2,16 @@
 <html lang="ja">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1.0"
+        content="width=device-width,initial-scale=1"
     >
-
-    <!-- =====================================================
-        SEO
-    ====================================================== -->
 
     <title id="career-detail-page-title">
         キャリアの意思決定｜Career GPS - インノーマル
     </title>
-
 
     <meta
         id="career-detail-meta-description"
@@ -25,17 +19,11 @@
         content="キャリアの分岐点で何に迷い、何を大切にし、どんな選択をしたのか。実際の意思決定から次のキャリアを考えるCareer GPSです。"
     >
 
-
-    <!--
-        Career Detailは原則index対象。
-        個別DecisionのSEO情報はcareer_detail.jsで設定する。
-    -->
     <meta
-    id="career-detail-robots"
-    name="robots"
-    content="index,follow,max-image-preview:large"
+        id="career-detail-robots"
+        name="robots"
+        content="index,follow,max-image-preview:large"
     >
-
 
     <meta
         id="career-detail-og-title"
@@ -43,81 +31,46 @@
         content="キャリアの意思決定｜Career GPS - インノーマル"
     >
 
-
     <meta
         id="career-detail-og-description"
         property="og:description"
         content="何に迷い、何を大切にし、どんな道を選んだのか。実際のキャリアの意思決定を読み解きます。"
     >
 
-
     <meta
         property="og:image"
         content="https://www.imnormal.jp/images/ogp-career-detail.jpg"
     >
 
-
     <meta
         id="career-detail-og-url"
         property="og:url"
-        content="https://www.imnormal.jp/Career_detail.html"
+        content=""
     >
 
-
-    <meta
-        property="og:type"
-        content="article"
-    >
-
+    <meta property="og:type" content="article">
 
     <link
         id="career-detail-canonical"
         rel="canonical"
     >
 
-
-    <!-- =====================================================
-         Common CSS
-    ====================================================== -->
-
     <link
         rel="stylesheet"
         href="css/styles.css"
     >
 
-
-    <!-- =====================================================
-         Career Detail CSS
-    ====================================================== -->
-
     <link
         rel="stylesheet"
-        href="css/career_detail.css"
+        href="css/career_detail.css?v=20261216-3"
     >
-
-
-    <!-- =====================================================
-         Font
-    ====================================================== -->
 
     <link
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
 
-
-    <!-- =====================================================
-         Chart.js
-    ====================================================== -->
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/chart.js"
-    ></script>
-
-
-    <!-- =====================================================
-         Google Ads / GA4
-    ====================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script
         async
@@ -125,85 +78,31 @@
     ></script>
 
     <script>
-
-        window.dataLayer =
-            window.dataLayer || [];
+        window.dataLayer = window.dataLayer || [];
 
         function gtag() {
             dataLayer.push(arguments);
         }
 
-        gtag(
-            'js',
-            new Date()
-        );
-
-        gtag(
-            'config',
-            'AW-16918246955'
-        );
-
-        gtag(
-            'config',
-            'G-P2QH62VTEX'
-        );
-
+        gtag('js', new Date());
+        gtag('config', 'AW-16918246955');
+        gtag('config', 'G-P2QH62VTEX');
     </script>
-
-
-    <!-- =====================================================
-         Structured Data
-    ====================================================== -->
 
     <script
         id="career-detail-structured-data"
-        type="application/ld+json"
-    >
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "ホーム",
-                "item": "https://www.imnormal.jp/Home.html"
-            },
-            {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "キャリアストーリー",
-                "item": "https://www.imnormal.jp/Career_overview.html"
-            },
-            {
-                "@type": "ListItem",
-                "position": 3,
-                "name": "キャリアストーリー詳細",
-                "item": "https://www.imnormal.jp/Career_detail.html"
-            }
-        ]
-    }
-    </script>
-
+        type="application/json"
+    >{}</script>
 </head>
-
 
 <body>
 
-
-    <!-- =====================================================
-         Site Header
-    ====================================================== -->
+    <!-- ヘッダー -->
 
     <header>
-
         <div class="header-content">
 
-            <a
-                href="Home.html"
-                class="logo-link"
-            >
-
+            <a href="Home.html" class="logo-link">
                 <img
                     src="images/company-logo.jpg"
                     alt="インノーマルのロゴ"
@@ -216,14 +115,11 @@
                 >
                     インノーマル
                 </span>
-
             </a>
-
 
             <p class="lead-text">
                 〜キャリアの未来を共に創る〜
             </p>
-
 
             <div class="login-button-container">
 
@@ -234,192 +130,136 @@
                     新規登録
                 </a>
 
-
                 <a
                     href="Login.html"
                     id="login-button"
                     class="login-button"
-                    style="display: none;"
+                    style="display:none;"
                 >
                     ログイン
                 </a>
-
 
                 <a
                     href="#"
                     id="logout-button"
                     class="login-button"
-                    style="display: none;"
+                    style="display:none;"
                 >
                     ログアウト
                 </a>
 
             </div>
 
-
-            <div class="hamburger-menu">
-                ☰
-            </div>
+            <div class="hamburger-menu">☰</div>
 
         </div>
-
     </header>
 
 
-    <!-- =====================================================
-         Side Menu
-    ====================================================== -->
+    <!-- サイドメニュー -->
 
-    <aside
-        class="main-menu"
-        id="main-menu"
-    >
+    <aside class="main-menu" id="main-menu">
 
         <nav>
-
             <ul>
-
                 <li>
-
                     <a href="Home.html">
-
                         <img
                             src="images/home-icon.png"
                             alt="ホームアイコン"
                         >
-
                         ホーム
-
                     </a>
-
                 </li>
 
-
                 <li>
-
-                    <a
-                        href="Career_overview.html"
-                        class="active"
-                    >
-
+                    <a href="Career_overview.html" class="active">
                         <img
                             src="images/career-icon.png"
                             alt="キャリアストーリーアイコン"
                         >
-
                         キャリアストーリー
-
                     </a>
-
                 </li>
 
-
                 <li>
-
                     <a href="Mypage.html">
-
                         <img
                             src="images/mypage-icon.png"
                             alt="マイページアイコン"
                         >
-
                         My Page
-
                     </a>
-
                 </li>
 
-
                 <li>
-
                     <a href="Announcements.html">
-
                         <img
                             src="images/notification-icon.png"
                             alt="お知らせアイコン"
                         >
-
                         お知らせ
-
                     </a>
-
                 </li>
 
-
                 <li>
-
                     <a href="Contact.html">
-
                         <img
                             src="images/contact-icon.png"
                             alt="問い合わせアイコン"
                         >
-
                         お問い合わせ
-
                     </a>
-
                 </li>
-
             </ul>
-
         </nav>
 
     </aside>
 
 
-    <!-- =====================================================
-         Main
-    ====================================================== -->
-
     <main class="career-detail-page career-detail-page--reading">
 
-
-        <!-- =================================================
-             Back
-        ================================================== -->
+        <!-- 一覧に戻る -->
 
         <nav
             class="career-detail-back"
             aria-label="体験談を探す"
         >
-
             <a
                 href="Career_overview.html"
                 id="career-detail-back-link"
                 class="career-detail-back__link"
             >
-
                 <span
                     class="career-detail-back__arrow"
                     aria-hidden="true"
-                >
-                    ←
-                </span>
+                >←</span>
 
                 <span id="career-detail-back-label">
-                    ほかの体験談を探す
+                    体験談一覧
                 </span>
-
             </a>
 
+            <span id="career-when" hidden></span>
         </nav>
 
 
-        <!-- 初めて詳細画面に来た人への説明 -->
-        <p class="career-reading-intro">
-            経験者の迷い・選択から、自分のキャリアを考える。
-        </p>
+        <!-- 01. タイトル・プロフィール -->
 
-        <!-- 01. 体験談の入口 -->
-        <section class="career-reading-hero" id="career-decision-hero">
+        <section
+            class="career-reading-hero"
+            id="career-decision-hero"
+        >
+
             <div class="career-entry__main">
+
                 <div
                     class="career-entry__heading"
                     id="career-entry-heading"
                     data-reading-disclosure
                     data-reading-more="タイトルを全文表示"
                 >
+
                     <h1
                         class="career-reading-title is-collapsed"
                         id="career-decision-hero-title"
@@ -433,29 +273,24 @@
                         aria-controls="career-decision-hero-title"
                         aria-expanded="false"
                         hidden
-                    >タイトルを全文表示</button>
+                    >
+                        タイトルを全文表示
+                    </button>
+
                 </div>
 
-                <p
-                    class="career-entry__decision-context"
-                    id="career-decision-context"
-                    hidden
-                ></p>
-
-                <div class="career-entry__choices">
-                    <div
-                        class="career-reading-options"
-                        id="career-reading-options"
-                        hidden
-                    ></div>
-                </div>
             </div>
+
+
+            <!-- 投稿者プロフィール -->
 
             <aside
                 class="career-entry__person"
                 aria-label="この体験談の書き手"
             >
+
                 <div class="career-entry__identity">
+
                     <span
                         class="career-entry__avatar"
                         id="career-avatar"
@@ -463,6 +298,7 @@
                     >?</span>
 
                     <div class="career-entry__summary">
+
                         <strong id="career-person-title"></strong>
 
                         <div
@@ -470,53 +306,93 @@
                             id="career-entry-facts"
                             hidden
                         ></div>
+
                     </div>
+
                 </div>
 
+
                 <details class="career-reading-author">
+
                     <summary>
+
                         <span class="career-reading-author__when-closed">
-                            プロフィール・経歴を見る
+                            経歴を見る
                         </span>
+
                         <span class="career-reading-author__when-open">
-                            プロフィール・経歴を閉じる
+                            経歴を閉じる
                         </span>
+
                     </summary>
-                
+
                     <div class="career-reading-author__body">
+
+                        <p id="career-decision-context" hidden></p>
+
+                        <p id="career-schools" hidden></p>
+
                         <p class="career-entry__detail-label">
                             現在のプロフィール
                         </p>
-                
+
                         <div
                             class="career-profile__snapshot-grid"
                             id="career-current-snapshot"
                         ></div>
-                
+
                         <section
                             class="career-entry__journey"
                             id="career-journey-section"
                             aria-labelledby="career-journey-title"
                             hidden
                         >
-                            <h2 id="career-journey-title">これまでの経歴</h2>
-                
+
+                            <h2 id="career-journey-title">
+                                これまでの経歴
+                            </h2>
+
                             <div class="career-journey">
                                 <div id="career-journey-timeline"></div>
                             </div>
+
                         </section>
+
                     </div>
+
                 </details>
+
+                <a
+                    id="career-entry-talk-link"
+                    href="#career-talk-section"
+                    hidden
+                >
+                    相談内容を見る
+                </a>
+
             </aside>
+
         </section>
 
-        <!-- 02. 公開本文と登録案内 -->
+
+        <!-- 02. 迷い・判断軸・きっかけ -->
+
         <section
             class="career-gps-section career-reading-process"
             id="career-turning-section"
             hidden
         >
+
             <div id="career-turning-list"></div>
+
+            <p
+                id="career-return-status"
+                role="status"
+                hidden
+            ></p>
+
+
+            <!-- 会員登録案内 -->
 
             <aside
                 class="career-reading-gate"
@@ -524,8 +400,11 @@
                 aria-labelledby="career-reading-gate-title"
                 hidden
             >
-                <div class="career-reading-gate__icon" aria-hidden="true">
+
+                <div class="career-reading-gate__icon">
+
                     <svg
+                        aria-hidden="true"
                         viewBox="0 0 32 36"
                         width="28"
                         height="32"
@@ -533,12 +412,26 @@
                         stroke="currentColor"
                         stroke-width="2.4"
                     >
-                        <rect x="5" y="15" width="22" height="17" rx="3"/>
-                        <path d="M10 15V10a6 6 0 0 1 12 0v5M16 22v4"/>
+                        <rect
+                            x="5"
+                            y="15"
+                            width="22"
+                            height="17"
+                            rx="3"
+                        />
+
+                        <path
+                            d="M10 15V10a6 6 0 0 1 12 0v5M16 22v4"
+                        />
                     </svg>
+
+                    ここからは無料会員限定
+
                 </div>
 
+
                 <div class="career-reading-gate__message">
+
                     <h2
                         class="career-reading-question"
                         id="career-reading-gate-title"
@@ -549,13 +442,11 @@
                         id="career-reading-gate-description"
                     ></p>
 
-                    <ul
-                        class="career-reading-gate__benefits"
-                        id="career-reading-benefits"
-                    ></ul>
                 </div>
 
+
                 <div class="career-reading-gate__actions">
+
                     <a
                         href="Register.html"
                         id="career-reading-gate-cta"
@@ -569,436 +460,57 @@
                             登録済みの方はログイン
                         </a>
                     </p>
+
                 </div>
+
             </aside>
 
         </section>
 
 
-        <!-- =================================================
-             03
-             AFTER THE CHOICE
-
-             役割：
-             「選んだ結果、どうなったか」を
-             文章＋データで一つにまとめる。
-
-             ・結果
-             ・想定外
-             ・学び
-             ・年収
-             ・満足度
-        ================================================== -->
+        <!-- 03. 選択後の回答・年収・満足度 -->
 
         <section
-            class="
-                career-gps-section
-                career-outcome-section
-            "
+            class="career-reading-process"
             id="career-outcome-section"
             hidden
         >
 
-            <div class="career-section-header">
+            <div id="career-answers"></div>
 
-                <div class="career-section-header__main">
-
-                    <p class="career-section-label">
-                        AFTER THE CHOICE
-                    </p>
-
-
-                    <h2 class="career-section-title">
-                        選んだあと、実際どうなった？
-                    </h2>
-
-                </div>
-
-
-                <p class="career-section-description">
-                    選択した直後の結果だけでなく、
-                    想定外だったことや、
-                    そこから得た学び、
-                    その後の変化まで確認します。
-                </p>
-
-            </div>
-
-
-            <!-- =============================================
-                 Result Story
-            ============================================== -->
-
-            <div
-                class="career-after-choice-story"
-                id="career-after-choice-story"
-                hidden
-            >
-
-
-                <!-- -----------------------------------------
-                     Result
-                ------------------------------------------ -->
-
-                <article
-                    class="
-                        career-after-choice-item
-                        career-after-choice-item--result
-                    "
-                    id="career-after-choice-result-wrapper"
-                    hidden
-                >
-
-                    <p class="career-after-choice-item__label">
-                        RESULT
-                    </p>
-
-
-                    <h3 class="career-after-choice-item__title">
-                        実際どうなった？
-                    </h3>
-
-
-                    <p
-                        class="career-after-choice-item__text"
-                        id="career-after-choice-result"
-                    >
-                    </p>
-
-                </article>
-
-
-                <!-- -----------------------------------------
-                     Unexpected
-                ------------------------------------------ -->
-
-                <article
-                    class="
-                        career-after-choice-item
-                        career-after-choice-item--unexpected
-                    "
-                    id="career-after-choice-unexpected-wrapper"
-                    hidden
-                >
-
-                    <p class="career-after-choice-item__label">
-                        UNEXPECTED
-                    </p>
-
-
-                    <h3 class="career-after-choice-item__title">
-                        想定外だったこと
-                    </h3>
-
-
-                    <p
-                        class="career-after-choice-item__text"
-                        id="career-after-choice-unexpected"
-                    >
-                    </p>
-
-                </article>
-
-
-                <!-- -----------------------------------------
-                     Learning
-                ------------------------------------------ -->
-
-                <article
-                    class="
-                        career-after-choice-item
-                        career-after-choice-item--learning
-                    "
-                    id="career-after-choice-learning-wrapper"
-                    hidden
-                >
-
-                    <p class="career-after-choice-item__label">
-                        LEARNING
-                    </p>
-
-
-                    <h3 class="career-after-choice-item__title">
-                        そこから何を学んだ？
-                    </h3>
-
-
-                    <p
-                        class="career-after-choice-item__text"
-                        id="career-after-choice-learning"
-                    >
-                    </p>
-
-                </article>
-
-            </div>
-
-
-            <!-- =============================================
-                 Outcome KPI
-            ============================================== -->
+            <h2 id="career-figures" hidden>
+                年収・仕事満足度の記録
+            </h2>
 
             <div
                 class="career-outcome__kpis"
                 id="career-outcome-kpis"
-            >
-            </div>
-
-
-            <!-- =============================================
-                 Before / After
-            ============================================== -->
+            ></div>
 
             <div
                 class="career-outcome-comparison"
                 id="career-outcome-comparison"
                 hidden
-            >
-            </div>
-
-
-            <!-- =============================================
-                 Trend / Empty State
-            ============================================== -->
+            ></div>
 
             <div
                 class="career-outcome__chart"
                 id="career-outcome-chart-wrapper"
             >
-
-                <canvas
-                    id="career-outcome-chart"
-                >
-                </canvas>
-
-            </div>
-
-
-            <!-- =============================================
-                 Legacy Lock
-            ============================================== -->
-
-            <div
-                class="career-outcome-lock"
-                id="career-outcome-lock"
-                hidden
-            >
-
-                <div class="career-outcome-lock__blur">
-                </div>
-
-
-                <div class="career-outcome-lock__content">
-
-                    <span
-                        class="career-outcome-lock__icon"
-                        aria-hidden="true"
-                    >
-                        🔒
-                    </span>
-
-
-                    <strong>
-                        続きは無料登録後に確認できます
-                    </strong>
-
-
-                    <a href="Register.html">
-                        選択後の変化を見る
-                    </a>
-
-                </div>
-
+                <canvas id="career-outcome-chart"></canvas>
             </div>
 
         </section>
 
 
-        <!-- =================================================
-             04
-             LOOKING BACK
+        <!-- 04. 同じ人の別の体験談 -->
 
-             役割：
-             結果を知った本人が、
-             今その選択をどう評価しているか。
-
-             ・今なら同じ選択をする？
-             ・その理由
-             ・当時の自分への言葉
-        ================================================== -->
-
-        <section
-            class="
-                career-gps-section
-                career-looking-back-section
-            "
-            id="career-looking-back-section"
-            hidden
-        >
-
-            <div class="career-section-header">
-
-                <div class="career-section-header__main">
-
-                    <p class="career-section-label">
-                        LOOKING BACK
-                    </p>
-
-
-                    <h2 class="career-section-title">
-                        今振り返ると、この選択をどう思う？
-                    </h2>
-
-                </div>
-
-
-                <p class="career-section-description">
-                    結果を知った今だからこそ見える、
-                    当時の意思決定への評価です。
-                </p>
-
-            </div>
-
-
-            <div class="career-looking-back">
-
-
-                <!-- =========================================
-                     Same Choice?
-                ========================================== -->
-
-                <div
-                    class="career-looking-back__answer"
-                    id="career-looking-back-answer-wrapper"
-                    hidden
-                >
-
-                    <span class="career-looking-back__question">
-                        今なら同じ選択をする？
-                    </span>
-
-
-                    <strong
-                        class="career-looking-back__value"
-                        id="career-looking-back-answer"
-                    >
-                    </strong>
-
-                </div>
-
-
-                <!-- =========================================
-                     Reason
-                ========================================== -->
-
-                <div
-                    class="career-looking-back__reason"
-                    id="career-looking-back-reason-wrapper"
-                    hidden
-                >
-
-                    <p class="career-looking-back__reason-label">
-                        そう思う理由
-                    </p>
-
-
-                    <p
-                        class="career-looking-back__reason-text"
-                        id="career-looking-back-reason"
-                    >
-                    </p>
-
-                </div>
-
-
-                <!-- =========================================
-                     Message to Past Self
-                ========================================== -->
-
-                <div
-                    class="career-looking-back__message"
-                    id="career-message-section"
-                    hidden
-                >
-
-                    <p class="career-section-label">
-                        IF I COULD GO BACK
-                    </p>
-
-
-                    <h3 class="career-looking-back__message-title">
-                        あの頃の自分へ、今なら何と伝える？
-                    </h3>
-
-
-                    <div class="career-message-layout">
-
-                        <span
-                            class="career-message-layout__quote"
-                            aria-hidden="true"
-                        >
-                            “
-                        </span>
-
-
-                        <blockquote
-                            class="career-message"
-                            id="career-message"
-                        >
-                        </blockquote>
-
-                    </div>
-
-
-                    <!-- -------------------------------------
-                         Guest Lock
-                    -------------------------------------- -->
-
-                    <div
-                        class="career-message-lock"
-                        id="career-message-lock"
-                        hidden
-                    >
-
-                        <div class="career-message-lock__fade">
-                        </div>
-
-
-                        <div class="career-message-lock__content">
-
-                            <p>
-                                この人が当時の自分へ伝えたい言葉
-                            </p>
-
-
-                            <a href="Register.html">
-                                無料登録して読む
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             06-A
-             OTHER DECISIONS
-
-             同じ人物の別Decision。
-        ================================================== -->
-
-        <!-- 同じ人のほかのキャリア選択 -->
         <section
             class="career-gps-section career-other-decisions-section"
             id="career-other-decisions-section"
             hidden
-            >
+        >
+
             <h2 class="career-other-decisions__heading">
                 この人の、ほかのキャリア選択
             </h2>
@@ -1007,89 +519,87 @@
                 class="career-other-decisions"
                 id="career-other-decisions-list"
             ></div>
+
         </section>
 
 
-        <!-- =================================================
-            CAREER TALK
-        ================================================== -->
+        <!-- 05. Career Talk -->
 
         <section
-        class="
-            career-gps-section
-            career-talk-section
-        "
-        id="career-talk-section"
-        hidden
+            class="career-gps-section career-talk-section"
+            id="career-talk-section"
+            hidden
         >
 
-        <div class="career-talk-card">
+            <div class="career-talk-card">
 
-            <div class="career-talk-card__main">
+                <div class="career-talk-card__main">
 
-                <p class="career-section-label">
-                    CAREER TALK
-                </p>
+                    <p class="career-section-label">
+                        CAREER TALK
+                    </p>
 
-                <h2 class="career-talk-card__title">
-                    この経験を、本人に聞いてみる
-                </h2>
+                    <h2 class="career-talk-card__title">
+                        この経験について相談
+                    </h2>
 
-                <p class="career-talk-card__description">
-                    このCareer Storyを書いた本人に、
-                    当時の迷いや選択について
-                    オンラインで質問できます。
-                </p>
+                    <p class="career-talk-card__description">
+                        このCareer Storyを書いた本人に、
+                        当時の迷いや選択について
+                        オンラインで質問できます。
+                    </p>
 
-                <p
-                    class="career-talk-card__message"
-                    id="career-talk-message"
-                    hidden
-                ></p>
-
-            </div>
-
-
-            <div class="career-talk-card__action">
-
-                <div class="career-talk-card__meta">
-
-                    <span id="career-talk-duration">
-                        30分
-                    </span>
-
-                    <span class="career-talk-card__separator">
-                        /
-                    </span>
-
-                    <strong id="career-talk-price">
-                        3,000円
-                    </strong>
+                    <p
+                        class="career-talk-card__message"
+                        id="career-talk-message"
+                        hidden
+                    ></p>
 
                 </div>
 
-                <button
-                    type="button"
-                    class="career-talk-card__cta"
-                    id="career-talk-cta"
-                >
-                    この人に話を聞いてみる
-                </button>
 
-                <p class="career-talk-card__note">
-                    オンラインで実施予定
-                </p>
+                <div class="career-talk-card__action">
+
+                    <div class="career-talk-card__meta">
+
+                        <span id="career-talk-duration"></span>
+
+                        <span class="career-talk-card__separator">
+                            /
+                        </span>
+
+                        <strong id="career-talk-price"></strong>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="career-talk-card__cta"
+                        id="career-talk-cta"
+                    >
+                        この人に相談する
+                    </button>
+
+                    <p class="career-talk-card__note">
+                        オンラインで実施予定
+                    </p>
+
+                </div>
 
             </div>
-
-        </div>
 
         </section>
 
 
-        <!-- ほかの人の体験談へ -->
-        <section class="career-next-story" id="career-next-story">
+        <!-- 06. 次の体験談 -->
+
+        <section
+            class="career-next-story"
+            id="career-next-story"
+        >
+
             <div class="career-next-story__inner">
+
                 <h2 class="career-next-story__title">
                     自分に近い体験談を、もう少し探す
                 </h2>
@@ -1102,198 +612,180 @@
                     ほかの人の体験談を探す
                     <span aria-hidden="true">→</span>
                 </a>
-            </div>
-        </section>
 
+            </div>
+
+        </section>
 
     </main>
 
 
-    <!-- =====================================================
-        Career Talk Request Modal
-    ====================================================== -->
+    <!-- Career Talk申込モーダル -->
 
     <div
-    class="career-talk-modal"
-    id="career-talk-modal"
-    hidden
+        class="career-talk-modal"
+        id="career-talk-modal"
+        hidden
     >
 
-    <div
-        class="career-talk-modal__backdrop"
-        id="career-talk-modal-backdrop"
-    ></div>
+        <div
+            class="career-talk-modal__backdrop"
+            id="career-talk-modal-backdrop"
+        ></div>
 
-
-    <div
-        class="career-talk-modal__dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="career-talk-modal-title"
-    >
-
-        <button
-            type="button"
-            class="career-talk-modal__close"
-            id="career-talk-modal-close"
-            aria-label="閉じる"
+        <div
+            class="career-talk-modal__dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="career-talk-modal-title"
         >
-            ×
-        </button>
-
-
-        <div class="career-talk-modal__header">
-
-            <p class="career-section-label">
-                CAREER TALK
-            </p>
-
-            <h2
-                class="career-talk-modal__title"
-                id="career-talk-modal-title"
-            >
-                この人に話を聞いてみる
-            </h2>
-
-            <p class="career-talk-modal__description">
-                聞いてみたいことと希望日時を送ってください。
-                本人へ確認後、日程をご連絡します。
-            </p>
-
-        </div>
-
-
-        <div class="career-talk-modal__summary">
-
-            <span id="career-talk-modal-duration">
-                30分
-            </span>
-
-            <span>
-                /
-            </span>
-
-            <strong id="career-talk-modal-price">
-                3,000円
-            </strong>
-
-            <span>
-                オンライン
-            </span>
-
-        </div>
-
-
-        <form
-            class="career-talk-form"
-            id="career-talk-form"
-        >
-
-            <input
-                type="hidden"
-                id="career-talk-host-user-id"
-            >
-
-            <input
-                type="hidden"
-                id="career-talk-decision-id"
-            >
-
-
-            <div class="career-talk-form__field">
-
-                <label for="career-talk-requester-name">
-                    お名前
-                </label>
-
-                <input
-                    type="text"
-                    id="career-talk-requester-name"
-                    maxlength="100"
-                    autocomplete="name"
-                    required
-                >
-
-            </div>
-
-
-            <div class="career-talk-form__field">
-
-                <label for="career-talk-requester-email">
-                    メールアドレス
-                </label>
-
-                <input
-                    type="email"
-                    id="career-talk-requester-email"
-                    maxlength="255"
-                    autocomplete="email"
-                    required
-                >
-
-            </div>
-
-
-            <div class="career-talk-form__field">
-
-                <label for="career-talk-question">
-                    聞いてみたいこと
-                </label>
-
-                <textarea
-                    id="career-talk-question"
-                    rows="5"
-                    maxlength="2000"
-                    placeholder="例：転職を決める直前に、最後まで迷っていたことを詳しく聞きたいです。"
-                    required
-                ></textarea>
-
-            </div>
-
-
-            <div class="career-talk-form__field">
-
-                <label for="career-talk-preferred-schedule">
-                    希望日時
-                    <span>
-                        任意
-                    </span>
-                </label>
-
-                <input
-                    type="text"
-                    id="career-talk-preferred-schedule"
-                    maxlength="500"
-                    placeholder="例：平日20時以降、土日は午前中"
-                >
-
-            </div>
-
-
-            <p class="career-talk-form__notice">
-                申込時点では決済は発生しません。
-                本人の受付確認後に日程と決済方法をご案内します。
-            </p>
-
 
             <button
-                type="submit"
-                class="career-talk-form__submit"
-                id="career-talk-submit"
+                type="button"
+                class="career-talk-modal__close"
+                id="career-talk-modal-close"
+                aria-label="閉じる"
+            >×</button>
+
+            <div class="career-talk-modal__header">
+
+                <p class="career-section-label">
+                    CAREER TALK
+                </p>
+
+                <h2
+                    class="career-talk-modal__title"
+                    id="career-talk-modal-title"
+                >
+                    この人に相談する
+                </h2>
+
+                <p class="career-talk-modal__description">
+                    聞いてみたいことと希望日時を送ってください。
+                    本人へ確認後、日程をご連絡します。
+                </p>
+
+            </div>
+
+
+            <div class="career-talk-modal__summary">
+
+                <span id="career-talk-modal-duration"></span>
+
+                <span>/</span>
+
+                <strong id="career-talk-modal-price"></strong>
+
+                <span>オンライン</span>
+
+            </div>
+
+
+            <form
+                class="career-talk-form"
+                id="career-talk-form"
             >
-                Career Talkを申し込む
-            </button>
 
-        </form>
+                <input
+                    type="hidden"
+                    id="career-talk-host-user-id"
+                >
+
+                <input
+                    type="hidden"
+                    id="career-talk-decision-id"
+                >
+
+
+                <div class="career-talk-form__field">
+
+                    <label for="career-talk-requester-name">
+                        お名前
+                    </label>
+
+                    <input
+                        type="text"
+                        id="career-talk-requester-name"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="career-talk-form__field">
+
+                    <label for="career-talk-requester-email">
+                        メールアドレス
+                    </label>
+
+                    <input
+                        type="email"
+                        id="career-talk-requester-email"
+                        maxlength="255"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="career-talk-form__field">
+
+                    <label for="career-talk-question">
+                        聞いてみたいこと
+                    </label>
+
+                    <textarea
+                        id="career-talk-question"
+                        rows="5"
+                        maxlength="2000"
+                        placeholder="例：転職を決める直前に、最後まで迷っていたことを詳しく聞きたいです。"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <div class="career-talk-form__field">
+
+                    <label for="career-talk-preferred-schedule">
+                        希望日時
+                        <span>任意</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="career-talk-preferred-schedule"
+                        maxlength="500"
+                        placeholder="例：平日20時以降、土日は午前中"
+                    >
+
+                </div>
+
+
+                <p class="career-talk-form__notice">
+                    申込時点では決済は発生しません。
+                    本人の受付確認後に日程と決済方法をご案内します。
+                </p>
+
+                <button
+                    type="submit"
+                    class="career-talk-form__submit"
+                    id="career-talk-submit"
+                >
+                    Career Talkを申し込む
+                </button>
+
+            </form>
+
+        </div>
 
     </div>
 
-    </div>
 
-
-    <!-- =====================================================
-         Footer
-    ====================================================== -->
+    <!-- フッター -->
 
     <footer>
 
@@ -1301,10 +793,7 @@
 
             <div class="footer-items">
 
-                <p>
-                    &copy; 2026 Imnormal
-                </p>
-
+                <p>&copy; 2026 Imnormal</p>
 
                 <a
                     href="https://www.instagram.com/imnormal_official/"
@@ -1312,15 +801,12 @@
                     rel="noopener noreferrer"
                     aria-label="Instagram"
                 >
-
                     <img
                         src="images/instagram-icon.png"
                         alt="Instagram"
                         class="instagram-icon"
                     >
-
                 </a>
-
 
                 <a
                     href="https://www.linkedin.com/company/105660424/admin/page-posts/published/"
@@ -1328,13 +814,11 @@
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
                 >
-
                     <img
                         src="images/linkedin_icon.png"
                         alt="LinkedIn"
                         class="linkedin-icon"
                     >
-
                 </a>
 
             </div>
@@ -1344,17 +828,13 @@
     </footer>
 
 
-    <!-- =====================================================
-         Scripts
-    ====================================================== -->
+    <!-- JavaScript -->
 
     <script src="js/hamburgermenu.js"></script>
-
-    <script src="js/career_detail.js"></script>
-
+    <script src="js/career_return.js?v=20261216-3"></script>
+    <script src="js/career_story.js?v=20261216-3"></script>
+    <script src="js/career_detail.js?v=20261216-3"></script>
     <script src="js/session.js"></script>
 
-
 </body>
-
 </html>
