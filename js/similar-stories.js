@@ -59,6 +59,19 @@
 
 
     async function initializeSimilarStories() {
+        // 紹介の案内を開いたことだけを記録。相談や応募の件数には含めない。
+        const guide = document.getElementById('home-referral-guide');
+        if (guide) {
+            const opened = () => {
+                if (!guide.open) return;
+                guide.removeEventListener('toggle', opened);
+                try {
+                    window.gtag?.('event', 'career_referral_info_open', { page_type: 'career_home' });
+                } catch {}
+            };
+            guide.addEventListener('toggle', opened);
+        }
+
         // 見出し・冒頭のボタン・関連記事はAPIの成否に関係なく利用できる。
         for (const link of document.querySelectorAll('[data-story-entry]')) {
             link.addEventListener('click', () => {

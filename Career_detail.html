@@ -93,7 +93,7 @@
         id="career-detail-structured-data"
         type="application/json"
     >{}</script>
-    <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-6">
+    <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-7">
 </head>
 
 <body data-imnormal-journal>
@@ -541,13 +541,11 @@
                     </p>
 
                     <h2 class="career-talk-card__title">
-                        この経験について相談
+                        この人に聞いてみる
                     </h2>
 
                     <p class="career-talk-card__description">
-                        このCareer Storyを書いた本人に、
-                        当時の迷いや選択について
-                        オンラインで質問できます。
+                        転職を決める前でも、当時の迷いや今の働き方をオンラインで聞けます。相談だけで終えても大丈夫です。
                     </p>
 
                     <p
@@ -555,6 +553,11 @@
                         id="career-talk-message"
                         hidden
                     ></p>
+
+                    <details class="referral-guide" id="career-talk-referral">
+                        <summary>社員紹介を希望するときは？</summary>
+                        <p>相談の中で、紹介が可能か本人にお尋ねください。双方が希望し、勤務先の制度や募集条件に合う場合に検討できます。紹介や採用は保証されません。</p>
+                    </details>
 
                 </div>
 
@@ -578,11 +581,11 @@
                         class="career-talk-card__cta"
                         id="career-talk-cta"
                     >
-                        この人に相談する
+                        相談フォームを開く
                     </button>
 
-                    <p class="career-talk-card__note">
-                        オンラインで実施予定
+                    <p class="career-talk-card__note" id="career-talk-terms">
+                        申込みだけで応募にはなりません。
                     </p>
 
                 </div>
@@ -658,12 +661,11 @@
                     class="career-talk-modal__title"
                     id="career-talk-modal-title"
                 >
-                    この人に相談する
+                    オンライン相談の申込み
                 </h2>
 
                 <p class="career-talk-modal__description">
-                    聞いてみたいことと希望日時を送ってください。
-                    本人へ確認後、日程をご連絡します。
+                    相談相手が受付の可否を確認した後、メールでご連絡します。希望日時は未定でも構いません。
                 </p>
 
             </div>
@@ -766,17 +768,18 @@
                 </div>
 
 
-                <p class="career-talk-form__notice">
-                    申込時点では決済は発生しません。
-                    本人の受付確認後に日程と決済方法をご案内します。
+                <p class="career-talk-form__notice" id="career-talk-disclosure">
+                    お名前、メールアドレス、質問、希望日時は、相談相手とImnormal運営に共有されます。社員紹介や求人への応募は行われません。
+                    <span id="career-talk-payment" hidden>この時点では決済されません。</span>
                 </p>
 
                 <button
                     type="submit"
                     class="career-talk-form__submit"
                     id="career-talk-submit"
+                    aria-describedby="career-talk-disclosure"
                 >
-                    Career Talkを申し込む
+                    相談を申し込む
                 </button>
 
             </form>
@@ -826,7 +829,7 @@
     <script src="js/hamburgermenu.js?v=20261227-1"></script>
     <script src="js/career_return.js?v=20261227-4"></script>
     <script src="js/career_story.js?v=20261216-3"></script>
-    <script src="js/career_detail.js?v=20261227-4"></script>
+    <script src="js/career_detail.js?v=20261227-7"></script>
     <script src="js/session.js"></script>
 
 </body>

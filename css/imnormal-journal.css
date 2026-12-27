@@ -832,6 +832,99 @@ body[data-imnormal-journal] {
   background: var(--deep);
 }
 
+
+/* 相談の説明と、希望する人のための社員紹介の案内 */
+.career-entry__person > #career-entry-talk-link {
+  grid-column: 1 / -1;
+  width: fit-content;
+  color: var(--deep);
+}
+[data-imnormal-journal] .referral-guide {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  color: var(--ink);
+}
+[data-imnormal-journal] .referral-guide > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  font: 600 .94rem/1.65 var(--sans);
+  cursor: pointer;
+  list-style: none;
+}
+.referral-guide > summary::-webkit-details-marker { display: none; }
+.referral-guide > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--deep);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translate(-4px,-2px) rotate(45deg);
+}
+.referral-guide[open] > summary::after { transform: translate(-4px,2px) rotate(225deg); }
+.referral-guide > summary:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+#home-referral-flow .home-process-title, #career-talk-section .career-talk-card__title {
+  color: var(--ink);
+  font: 650 clamp(1.16rem, 2vw, 1.46rem)/1.55 var(--serif);
+}
+#home-referral-flow .home-process-lead, [data-imnormal-journal] .referral-guide > p,
+#career-talk-section .career-talk-card__main p:not(.career-section-label) {
+  color: var(--muted);
+  font-size: .94rem;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+#home-referral-flow .referral-guide > p { margin: 0; }
+#home-referral-flow .referral-guide .home-note { margin-top: 20px; font-size: .86rem; }
+#career-talk-section .career-talk-card { gap: 22px 38px; padding-block: 26px; }
+#career-talk-section .career-talk-card__note { color: var(--muted); font-size: .82rem; }
+#career-talk-section .career-talk-card__action { max-width: none; }
+#career-talk-section .career-talk-card__meta,
+#career-talk-section .career-talk-card__meta strong { color: var(--ink); }
+#career-talk-section .career-talk-card__meta { font-size: 1rem; }
+#career-talk-section .career-talk-card__meta strong { font-size: 1.28rem; }
+#career-talk-cta, #career-talk-submit, #career-talk-success-close {
+  background: var(--ink);
+  color: white;
+  font: 600 .97rem/1.55 var(--sans);
+  min-height: 48px;
+  border: none;
+  border-radius: 3px;
+  box-shadow: none;
+}
+#career-talk-cta:hover, #career-talk-submit:not(:disabled):hover, #career-talk-success-close:hover {
+  background: var(--deep);
+}
+#career-talk-modal .career-talk-modal__dialog {
+  border-radius: 6px;
+  max-height: calc(100dvh - 36px);
+  overscroll-behavior: contain;
+}
+#career-talk-modal .career-talk-modal__close { min-height: 44px; min-width: 44px; right: 8px; top: 8px; }
+#career-talk-modal :is(.career-talk-modal__description, .career-talk-success__description, .career-talk-form__notice) {
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.8;
+}
+#career-talk-modal .career-talk-modal__summary {
+  background: var(--warm);
+  border-color: var(--line);
+  border-radius: 3px;
+  color: var(--deep);
+  flex-wrap: wrap;
+  font-size: .92rem;
+}
+#career-talk-modal :is(input,textarea) { border-radius: 4px; font-size: 16px; }
+#career-talk-modal label { font-size: .93rem; }
+#career-talk-modal-title { color: var(--ink); font: 650 1.32rem/1.5 var(--serif); }
+@media (max-width: 900px) {
+  #career-talk-section .career-talk-card { gap: 12px; }
+  #career-talk-section .career-talk-card__note { text-align: center; }
+}
+
 @container (max-width: 469px) {
   .start-point { font-size: clamp(.875rem, 3.83cqi, 1.07rem); letter-spacing: 0; bottom: calc(47% + 14px); max-width: 72%; }
   .terminus { min-height: clamp(88px, 24cqi, 106px); padding: 10px 0 10px 20px; gap: 4px; }

@@ -75,7 +75,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-6">
+  <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-7">
 </head>
 
 <body data-imnormal-journal class="home-page">
@@ -418,11 +418,11 @@
           <p class="home-eyebrow">TALK WITH US</p>
 
           <h2 id="home-consultation-title">
-            運営メンバーの転職経験
+            転職した本人に聞く
           </h2>
 
           <p class="home-section-description">
-            相談を受け付けているときは、各プロフィールから申し込めます。
+            まだ転職を決めていなくても、仕事や働き方について相談できます。
           </p>
 
         </div>
@@ -466,14 +466,12 @@
               日立製作所 → 国内大手コンサル企業
             </p>
 
-            <p class="home-consultation-card__label">
-              話せるテーマ
+            <p class="home-consultation-card__label" id="home-benefit-seeker-title">
+              こんなことを聞いてみる
             </p>
 
             <p class="home-consultation-card__topic">
-              父を亡くした経験がトリガーとなり、収入を求めてコンサルへ転職。
-              転職後に実感した「給与だけでは決まらない仕事の満足度」も含め、
-              自身の経験を共有します。
+              年収を上げたい一方で、今の職場の居心地も大切です。転職してから、給与以外で仕事の満足度を左右したのは何でしたか？
             </p>
 
           </div>
@@ -527,15 +525,12 @@
               国内大手自動車OEM → 国内大手コンサル企業
             </p>
 
-            <p class="home-consultation-card__label">
-              話せるテーマ
+            <p class="home-consultation-card__label" id="home-benefit-employee-title">
+              こんなことを聞いてみる
             </p>
 
             <p class="home-consultation-card__topic">
-              国内大手自動車OEMでのエンジニア経験を経て、
-              幅広い業界の課題解決に関わるコンサルへ。
-              技術からビジネスへ仕事の幅を広げたいと考えた、
-              自身の転職経験を共有します。
+              技術職から企画に関わりたいと考えています。社内異動とコンサルへの転職を比べるとき、どんな違いに注目しましたか？
             </p>
 
           </div>
@@ -565,7 +560,7 @@
       ></div>
 
       <p class="home-note">
-        相談する前に、プロフィールで時間・料金・受付条件をご確認ください。
+        受付中のプロフィールから、時間と料金を確認してオンライン相談を申し込めます。
       </p>
 
     </section>
@@ -581,13 +576,16 @@
     >
 
       <h2 id="home-process-title" class="home-process-title">
-        相談から、社員紹介までの流れ
+        相談したら、応募は必須？
       </h2>
 
       <p class="home-process-lead">
-        相談だけでも利用できます。
+        いいえ。話を聞いてから、今の会社に残ることも、社内異動を選ぶこともできます。
       </p>
 
+      <details class="referral-guide" id="home-referral-guide">
+        <summary>社員紹介を希望する場合の流れ</summary>
+        <p>相談の申込みだけで、勤務先に応募情報が送られることはありません。</p>
       <ol
         class="home-process"
         role="list"
@@ -656,11 +654,11 @@
                 01
               </span>
 
-              コンサル社員と話す
+              希望を伝える
             </h3>
 
             <p>
-              仕事内容や働き方、入社後の実感を聞きます。
+              興味のある仕事を伝え、社員紹介が可能かどうか本人に聞きます。
             </p>
 
           </div>
@@ -746,11 +744,11 @@
                 02
               </span>
 
-              双方が希望すれば、紹介を検討
+              条件を確かめる
             </h3>
 
             <p>
-              お互いの希望と、企業の制度・応募条件を確認します。
+              双方が希望する場合に、勤務先の紹介制度や募集条件を確認します。
             </p>
 
           </div>
@@ -835,11 +833,11 @@
                 03
               </span>
 
-              企業ごとの応募・選考へ
+              応募するか決める
             </h3>
 
             <p>
-              紹介を受けて応募する場合は、企業の案内に沿って進みます。
+              応募する場合は、紹介先の企業の案内に沿って手続きを進めます。
             </p>
 
           </div>
@@ -849,25 +847,8 @@
       </ol>
 
 
-      <details class="home-process-support">
-
-        <summary>
-          紹介後の窓口やサポートについて
-        </summary>
-
-        <p>
-          紹介後の連絡窓口やサポート内容は、
-          企業ごとの制度によって異なります。
-          応募前に、誰に相談できるか・どのような案内を受けられるかを確認しましょう。
-        </p>
-
+        <p id="home-referral-note" class="home-note">相談を受ける人全員が社員紹介に対応しているわけではありません。紹介や採用は保証されません。</p>
       </details>
-
-      <p class="home-note">
-        紹介は双方の希望と各社の制度に沿って検討するもので、
-        紹介や採用を保証するものではありません。
-      </p>
-
     </section>
 
 
@@ -923,69 +904,7 @@
 
 
     <!-- ===================================================
-         08. サービスのメリット
-         =================================================== -->
-    <section
-      class="home-section"
-      aria-label="サービスのメリット"
-    >
-
-      <div class="home-benefits">
-
-        <article
-          class="home-benefit"
-          aria-labelledby="home-benefit-seeker-title"
-        >
-
-          <p class="home-benefit__label">
-            コンサルへの転職を考えている方
-          </p>
-
-          <h2 id="home-benefit-seeker-title">
-            体験談の先を、本人に聞く。
-          </h2>
-
-          <p class="home-benefit__description">
-            たとえば「入社して最初の半年は、何を任されましたか？」。
-            自分が迷っていることを添えると、仕事の中身まで聞きやすくなります。
-          </p>
-
-        </article>
-
-
-        <article
-          class="home-benefit home-benefit--employee"
-          aria-labelledby="home-benefit-employee-title"
-        >
-
-          <p class="home-benefit__label">
-            コンサル業界で働く方
-          </p>
-
-          <h2 id="home-benefit-employee-title">
-            知り合いの外にも、次の仲間と出会える。
-          </h2>
-
-          <p class="home-benefit__description">
-            相手が公開している経歴や、
-            仕事選びで大切にしていることを知ってから話せます。
-            会話を通じて理解を深め、
-            お互いが希望すれば紹介を検討できます。
-          </p>
-
-        </article>
-
-      </div>
-
-      <p id="home-referral-note" class="home-referral-note">
-        社員紹介を希望せず、仕事や働き方についての相談だけで終えることもできます。
-      </p>
-
-    </section>
-
-
-    <!-- ===================================================
-         09. My Careerへの入口
+         08. My Careerへの入口
          =================================================== -->
     <section
       class="home-my-gps-section"
@@ -1107,7 +1026,7 @@
   <script src="js/hamburgermenu.js?v=20261227-1"></script>
   <script src="js/home.js"></script>
   <script src="js/career_journey.js?v=20261227-3"></script>
-  <script src="js/similar-stories.js?v=20261227-6"></script>
+  <script src="js/similar-stories.js?v=20261227-7"></script>
   <script src="js/founder-photos.js"></script>
   <script src="js/metrics.js"></script>
   <script src="js/session.js"></script>

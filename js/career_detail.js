@@ -2200,10 +2200,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       const route = window.CareerReturn;
       const wall = el('value-wall');
       const status = el('return-status');
-      const talkLink = el('entry-talk-link');
-      if (!author.hidden && !talkLink.hidden) {
-        one('.career-reading-author__body').append(talkLink);
-      }
       prepareReading(wall);
       if (!resume && !q.has('answer')) return;
 
@@ -2864,147 +2860,99 @@ document.addEventListener('DOMContentLoaded', async () => {
         /^\d+$/.test(v) &&
         Number.isSafeInteger(+v);
   
-      const price = number(money);
-  
-      const duration =
-        number(minutes) &&
-        +minutes > 0;
-  
+      // 設定画面と同じ範囲。無料（0円）と料金未設定を区別する。
+      const price = number(money) && +money <= 100000;
+      const duration = number(minutes) && [30, 45, 60].includes(+minutes);
       const link = el('entry-talk-link');
-  
-      const modal = t('modal');
-  
-      const button = t('cta');
-  
-      const dialog = modal.querySelector(
-        '.career-talk-modal__dialog'
-      );
-  
-      const initial = dialog.innerHTML;
-  
       const section = t('section');
-  
-      section.classList.toggle(
-        'is-secondary',
-        !member
-      );
-  
+      const button = t('cta');
+      const modal = t('modal');
+      const dialog = modal.querySelector('.career-talk-modal__dialog');
+      const guide = t('referral');
+
       section.hidden = false;
-  
-      link.hidden = false;
-  
-      link.textContent = price && duration
-        ? '相談の時間・料金'
-        : '相談内容を見る';
-  
-      put(
-        'talk-price',
-  
-        price
-          ? Number(money).toLocaleString('ja-JP') + '円'
-          : '料金未設定'
-      );
-  
-      put(
-        'talk-duration',
-  
-        duration
-          ? Number(minutes) + '分'
-          : '時間未設定'
-      );
-  
-      put(
-        'talk-message',
-        host.host_message
-      );
-  
-      t('message').hidden =
-        !text(host.host_message);
-  
+      link.hidden = !(price && duration);
+      link.textContent = '相談の時間・料金を見る';
+      put('talk-price', price ? Number(money).toLocaleString('ja-JP') + '円' : '料金未設定');
+      put('talk-duration', duration ? Number(minutes) + '分' : '時間未設定');
+      put('talk-message', host.host_message);
+      t('message').hidden = !text(host.host_message);
+
+      if (!price || !duration) {
+        button.hidden = true;
+        if (guide) guide.hidden = true;
+        const note = t('terms') || section.querySelector('.career-talk-card__note');
+        if (note) note.textContent = '時間・料金を確認中のため、現在は申し込めません。';
+        return;
+      }
+
+      if (guide) {
+        guide.ontoggle = () => {
+          if (!guide.open) return;
+          guide.ontoggle = null;
+          track('career_referral_info_open');
+        };
+      }
+
       Object.assign(button.dataset, {
         hostUserId: id,
-  
         decisionId: story?.id || '',
-  
-        priceYen: price
-          ? money
-          : '',
-  
-        durationMinutes: duration
-          ? minutes
-          : ''
+        priceYen: money,
+        durationMinutes: minutes
       });
-  
-  
-      // ----------------------------------------------------------
-      // モーダルを閉じる
-      // ----------------------------------------------------------
-  
+
       function close() {
         modal.hidden = true;
-  
-        document.body.classList.remove(
-          'career-talk-modal-open'
-        );
-  
+        document.body.classList.remove('career-talk-modal-open');
         button.focus();
       }
-  
-  
-      // ----------------------------------------------------------
-      // モーダルを開く
-      // ----------------------------------------------------------
-  
+
+      // 閉じて開き直しても、入力と送信結果をこの画面の中だけで保持する。
+      let sending = false;
+      let submitted = false;
+      t('host-user-id').value = id;
+      t('decision-id').value = story?.id || '';
+      for (const k of ['price', 'duration']) {
+        t('modal-' + k).textContent = t(k).textContent;
+      }
+      if (t('payment')) t('payment').hidden = +money === 0;
+      t('modal-close').onclick = close;
+      t('form').onsubmit = submit;
+
       button.onclick = () => {
-        dialog.innerHTML = initial;
-  
-        t('host-user-id').value = id;
-  
-        t('decision-id').value =
-          story?.id || '';
-  
-        for (const k of ['price', 'duration']) {
-          t('modal-' + k).textContent =
-            t(k).textContent;
-        }
-  
-        t('modal-close').onclick = close;
-  
-        t('form').onsubmit = submit;
-  
         modal.hidden = false;
-  
-        document.body.classList.add(
-          'career-talk-modal-open'
-        );
-  
+        document.body.classList.add('career-talk-modal-open');
+        if (submitted) {
+          t('success-close').focus();
+          return;
+        }
+        if (sending) {
+          t('modal-close').focus();
+          return;
+        }
         t('requester-name').focus();
-  
         track('career_talk_cta_click', {
-          ...(
-            price
-              ? { price_yen: +money }
-              : {}
-          ),
-  
-          ...(
-            duration
-              ? { duration_minutes: +minutes }
-              : {}
-          )
+          price_yen: +money,
+          duration_minutes: +minutes
         });
       };
-  
+
       t('modal-backdrop').onclick = close;
   
       document.addEventListener(
         'keydown',
         e => {
-          if (
-            !modal.hidden &&
-            e.key === 'Escape'
-          ) {
+          if (modal.hidden) return;
+          if (e.key === 'Escape') {
             close();
+          } else if (e.key === 'Tab') {
+            const first = submitted ? t('success-close') : t('modal-close');
+            const last = submitted ? first : (sending ? t('preferred-schedule') : t('submit'));
+            const edge = e.shiftKey ? first : last;
+            if (document.activeElement === edge || !dialog.contains(document.activeElement)) {
+              e.preventDefault();
+              (e.shiftKey ? last : first).focus();
+            }
           }
         }
       );
@@ -3014,16 +2962,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       // 申込処理
       // ----------------------------------------------------------
   
-      let sending = false;
-  
       async function submit(e) {
         e.preventDefault();
   
-        if (sending) return;
+        if (sending || submitted) return;
   
         const form = e.currentTarget;
   
         const send = t('submit');
+        const idleLabel = send.textContent;
   
         const value = key =>
           t(key).value.trim();
@@ -3096,6 +3043,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             );
           }
   
+          submitted = true;
+          button.textContent = '申込結果を見る';
           track('career_talk_request', {
             request_id:
               result?.request_id || ''
@@ -3116,13 +3065,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 class="career-talk-success__title"
                 id="career-talk-modal-title"
               >
-                申込を受け付けました
+                相談の申込みを受け付けました
               </h2>
   
               <p class="career-talk-success__description">
-                本人へ受付可否を確認したあと、
-                ご登録いただいたメールアドレスへ
-                日程をご連絡します。
+                日程はまだ確定していません。相談相手が受付の可否を確認した後、
+                入力したメールアドレスにご連絡します。
               </p>
   
               <button
@@ -3147,8 +3095,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   
           send.disabled = false;
   
-          send.textContent =
-            'Career Talkを申し込む';
+          send.textContent = idleLabel;
   
         } finally {
           sending = false;
