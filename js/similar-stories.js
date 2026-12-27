@@ -835,9 +835,11 @@
         const { id, name, decision, careerStages, similarityReasons = [] } = story;
         const card = document.createElement('a');
         card.className = 'home-career-card' + (guest ? ' home-career-card--preview' : '');
-        card.href = createCareerDetailUrl(id, decision.id);
+        const hasStory = /^[1-9]\d*$/.test(decision.id);
+        const action = hasStory ? '体験談を読む' : 'プロフィールを見る';
+        card.href = createCareerDetailUrl(id, hasStory ? decision.id : null);
         const theme = decision.title || decision.dilemma || decision.trigger;
-        card.setAttribute('aria-label', name + 'さんの体験談を読む' +
+        card.setAttribute('aria-label', name + 'さんの' + action +
             (theme ? '、' + createExcerpt(theme, 42) : ''));
 
         const type = decision.type && !['なし', 'その他'].includes(decision.type)
@@ -882,8 +884,7 @@
 
         const footer = document.createElement('div');
         footer.className = 'home-career-card__footer';
-        footer.textContent = theme || decision.priority || decision.result
-            ? '体験談を読む' : 'プロフィールを見る';
+        footer.textContent = action;
         const arrow = document.createElement('span');
         arrow.setAttribute('aria-hidden', 'true');
         arrow.textContent = '→';
@@ -1408,7 +1409,7 @@
         if (typeof gtag !== 'function' || !/^[1-9]\d*$/.test(storyId)) return;
         const decision = /^[1-9]\d*$/.test(decisionId) ? String(decisionId) : '';
         try {
-            gtag('event', 'career_story_click', {
+            gtag('event', decision ? 'career_story_click' : 'career_profile_click', {
                 career_id: String(storyId),
                 decision_id: decision,
                 section_name: sectionName,

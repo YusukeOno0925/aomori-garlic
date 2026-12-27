@@ -982,7 +982,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
   
         track(
-          'career_story_click',
+          r.story ? 'career_story_click' : 'career_profile_click',
           {
             career_id:r.id,
   
@@ -1465,7 +1465,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chip && {
           label:'テーマ',
           test:r => chip === '転職'
-            ? r.stages.length >= 3 || r.firms.length >= 2
+            ? Boolean(r.story) && ['change', 'internal'].includes(r.route)
             : r.kind.includes(norm(chip)),
           clear:() => { chip = ''; }
         },

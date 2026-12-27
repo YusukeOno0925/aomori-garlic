@@ -55,8 +55,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
   
     function error(text, reason) {
-      message.textContent = text;
+      // 409 には項目を特定できない応答もある。明示された場合だけ案内を分ける。
+      const emailTaken = reason === 'http_409' &&
+        text.startsWith('このメールアドレスは登録済みです。');
+      const nameTaken = reason === 'http_409' &&
+        text === 'このユーザー名は既に使用されています。';
+      message.textContent = emailTaken ? 'このメールアドレスは登録済みです。' : text;
+      if (nameTaken) {
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = '別のニックネームを入力する';
+        edit.addEventListener('click', () => {
+          const input = form.elements.namedItem('username');
+          input.focus();
+          input.select();
+        });
+        message.append(edit);
+      } else if (emailTaken || ['network', 'unexpected_response', 'navigation'].includes(reason)) {
+        const login = document.createElement('a');
+        login.href = route?.authURL('login', completed ? 'registered' : '') || 'Login.html';
+        login.textContent = context ? 'ログインして続きを読む' : 'ログインする';
+        message.append(login);
+      }
       message.style.display = 'block';
+      message.tabIndex = -1;
+      message.focus({ preventScroll: true });
   
       message.scrollIntoView({
         block: 'center'

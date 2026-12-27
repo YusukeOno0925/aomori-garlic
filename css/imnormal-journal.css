@@ -785,6 +785,27 @@ body[data-imnormal-journal] {
 #career-reading-questions label:has(:focus-visible) { outline: 2px solid var(--deep); }
 #career-reading-questions label:hover { background: #f0f3eb; }
 [data-imnormal-journal] #story-auth :is(a, span, strong) { color: var(--deep); }
+[data-imnormal-journal] #register-form-message {
+  font-size: .94rem;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 84px;
+}
+[data-imnormal-journal] #register-form-message :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  background: none;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: var(--deep);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  cursor: pointer;
+}
 [data-imnormal-journal] :is(.register-card, .login-card, .register-hero, .login-hero) {
   border-radius: 4px;
   box-shadow: none;
