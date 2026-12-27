@@ -32,17 +32,18 @@ body[data-imnormal-journal] {
   gap: clamp(12px, 1.6vw, 24px);
 }
 .header-content .logo-link { flex-direction: row; }
-.header-content .logo-image { width: 33px; height: auto; margin: 0; }
+.header-content .logo-image { width: 68px; height: 68px; margin: 0 0 0 -9px; }
 .header-content .logo {
   display: inline;
-  margin: 0 0 0 9px;
-  font: 900 1.82rem/1 Arial, sans-serif;
-  letter-spacing: -.055em;
+  margin: 0 0 0 7px;
+  font: 700 1.31rem/1.4 var(--sans);
+  letter-spacing: .02em;
+  white-space: nowrap;
 }
 .journal-nav {
   display: flex;
-  gap: clamp(22px, 2.4vw, 36px);
-  margin-left: clamp(16px, 3.2vw, 52px);
+  gap: clamp(16px, 2vw, 30px);
+  margin-left: clamp(12px, 1.5vw, 34px);
 }
 .journal-nav a, .header-content .login-button {
   font: 550 .94rem/1.6 var(--sans);
@@ -53,6 +54,8 @@ body[data-imnormal-journal] {
   background: none;
   padding: 0;
 }
+.journal-nav a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.journal-nav img { width: 18px; height: 18px; object-fit: contain; }
 .header-content .login-button-container { gap: 24px; }
 [data-imnormal-journal]:has(#logout-button[style*="inline-flex"]) :is(
   .header-register-btn, .reading-note, .career-overview-cta
@@ -95,16 +98,9 @@ body[data-imnormal-journal] {
   box-shadow: 0 12px 30px #182e3220;
 }
 [data-imnormal-journal] > footer { width: 100%; margin-left: 0; }
-[data-imnormal-journal] .footer-items { flex-wrap: wrap; gap: 0 clamp(12px, 3.5vw, 28px); }
-[data-imnormal-journal] .footer-items a {
-  min-height: 44px;
-  font: 500 .82rem/1.5 var(--sans);
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: #7b9393;
-}
-[data-imnormal-journal] .footer-items a:hover { text-decoration-color: white; }
+[data-imnormal-journal] .footer-items { flex-wrap: wrap; gap: 0 5px; }
+[data-imnormal-journal] .footer-items p { margin-right: 12px; }
+[data-imnormal-journal] .footer-items a { min-height: 44px; min-width: 44px; }
 [data-imnormal-journal] main.career-gps-home {
   --gps-navy: var(--ink);
   --gps-blue: var(--deep);
@@ -297,7 +293,7 @@ body[data-imnormal-journal] {
 
 /* 続けて読める記事。下部の検索・相談の機能はそのままにする。 */
 .career-gps-home #similar-stories { padding-block: 42px; }
-#similar-stories .home-section-heading-row { margin: 0 0 14px; align-items: center; flex-direction: row; flex-wrap: wrap; }
+#similar-stories .home-section-heading-row { margin: 0; align-items: center; flex-direction: row; flex-wrap: wrap; }
 #similar-stories .home-section-heading-row h2 {
   margin: 0;
   font: 650 clamp(1.38rem, 2vw, 1.75rem)/1.5 var(--serif);
@@ -325,8 +321,276 @@ body[data-imnormal-journal] {
 .home-featured-stories .journal-pick .home-story-entry__title { font-size: clamp(1.32rem, 2vw, 1.7rem); }
 .journal-pick::after { grid-row: 1 / 4; }
 .journal-excerpt { grid-column: 1; color: var(--muted); font-size: .98rem; }
-#similar-stories-description:not(:empty) { margin-block: 18px; }
-.home-section .home-career-card { box-shadow: none; border-radius: 5px; }
+#similar-stories-description:not(:empty) { margin: 4px 0 22px; font-size: .94rem; text-wrap: pretty; }
+/* 人物と転機。丸いイニシャルは既存の表示を使用する。 */
+#similar-stories .home-career-card {
+  --inset: clamp(15px, 1.4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: none;
+  color: var(--ink);
+  letter-spacing: .012em;
+}
+#similar-stories .home-career-card:is(:hover, :focus-visible) {
+  border-color: #83978d;
+}
+#similar-stories .home-career-card__top {
+  gap: 12px;
+  padding: 18px var(--inset);
+}
+#similar-stories .home-career-avatar, .career-overview-page .co-meta b {
+  background: #f6f7f0;
+  border-color: #d8ddcd;
+  color: var(--deep);
+}
+#similar-stories .home-career-person h3 { font: 650 1.04rem/1.45 var(--sans); }
+#similar-stories .home-career-person__meta {
+  margin: 3px 0 0;
+  font-size: .79rem;
+  line-height: 1.6;
+}
+.journey-type {
+  margin-left: auto;
+  flex: none;
+  max-width: 35%;
+  overflow-wrap: anywhere;
+  font-size: .79rem;
+  font-weight: 600;
+  color: var(--deep);
+  border-bottom: 2px solid #d6b77d;
+}
+#similar-stories .journey-reasons {
+  margin: 0 var(--inset) 14px;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.journey-notes {
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  gap: 10px 12px;
+  margin: 0 var(--inset);
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--line);
+  font-size: .915rem;
+  line-height: 1.8;
+}
+.journey-notes dt { color: var(--deep); font-size: .84rem; font-weight: 650; padding-top: .08rem; }
+.journey-notes dd { margin: 0; overflow-wrap: anywhere; line-break: strict; }
+#similar-stories .home-career-card__footer {
+  min-height: 48px;
+  margin-top: auto;
+  background: var(--warm);
+  border-top: 1px solid var(--line);
+  padding: 10px var(--inset);
+  justify-content: flex-end;
+  gap: 12px;
+  color: var(--deep);
+  font-size: .9rem;
+  font-weight: 650;
+}
+#similar-stories .home-career-card__footer span { font-size: 1.1rem; line-height: 1; }
+#similar-stories .home-career-card:hover .home-career-card__footer { background: #f0f3eb; }
+#similar-stories .journal-picks-title {
+  font: 650 clamp(1.3rem, 2vw, 1.65rem)/1.55 var(--serif);
+  margin: 44px 0 14px;
+}
+#similar-stories .carousel-indicators button { height: 38px; width: 32px; }
+#similar-stories .carousel-indicators button::after {
+  inset: 15px auto auto 50%;
+  transform: translateX(-50%);
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #b8c6be;
+}
+#similar-stories .carousel-indicators button.active::after { background: var(--deep); }
+#similar-stories .career-story-preview-cta {
+  background: var(--warm);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin-top: 22px;
+  padding: clamp(16px, 2vw, 24px);
+}
+#similar-stories .career-story-preview-cta p { text-wrap: pretty; }
+#similar-stories .career-story-preview-cta a { border-radius: 3px; }
+
+/* 画面幅ではなく、カードの内幅と経歴の件数で年表の向きを決める。 */
+.career-journey {
+  container: journey / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  padding-block: 14px 18px;
+}
+.home-career-card .career-journey { margin-inline: var(--inset); }
+.co-body .career-journey { margin-top: auto; padding-bottom: 2px; }
+.cj-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 13px;
+}
+.cj-label {
+  color: #456159;
+  font: 650 .71rem/1.5 var(--sans);
+  letter-spacing: .105em;
+  text-transform: uppercase;
+}
+.cj-subset { font-size: .74rem; color: var(--muted); }
+.career-journey .cj-line {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.cj-point {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1.2rem 1.55rem auto;
+  align-content: start;
+  position: relative;
+  text-align: center;
+}
+.cj-date {
+  font: 650 .87rem/1.2rem var(--sans);
+  color: var(--deep);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cj-action { margin-left: 5px; font-size: .74rem; font-weight: 500; color: var(--muted); }
+.cj-dot {
+  place-self: center;
+  width: 8px;
+  height: 8px;
+  background: var(--deep);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px white;
+  z-index: 1;
+}
+.cj-point:not(:last-child)::before,
+.cj-point:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(1.975rem - 1px);
+  left: 50%;
+  width: 50%;
+  border-top: 2px solid #bacac4;
+}
+.cj-point:not(:first-child)::after { left: 0; }
+.cj-point.cj-gap::before,
+.cj-gap + .cj-point::after { border-top-style: dashed; }
+.cj-accent .cj-dot {
+  background: #b67b19;
+  box-shadow: 0 0 0 2px white, 0 0 0 3.5px #b67b19;
+}
+.cj-accent .cj-date { color: #885910; }
+.cj-place {
+  padding-inline: 3px;
+  line-break: strict;
+  text-wrap: balance;
+  font-size: .84rem;
+  line-height: 1.52;
+  letter-spacing: 0;
+}
+.cj-place .cj-ending { display: inline-block; max-width: 100%; }
+.cj-place:has(.cj-ending) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.cj-line:not(:has(> :nth-child(4))) .cj-point.cj-wide { flex-grow: 1.18; }
+@container journey (min-width: 283px) and (max-width: 320px) {
+  .cj-place { font-size: .8125rem; padding-inline: 2px; }
+}
+.cj-accent .cj-place { font-weight: 600; }
+.career-journey .cj-extra { font-size: .82rem; color: var(--muted); }
+.career-journey .cj-extra span { margin-left: 10px; color: var(--ink); }
+.career-journey .cj-extra span.cj-accent { font-weight: 700; }
+.career-journey .cj-extra:not(:first-of-type), .career-journey .cj-line + .cj-extra { margin-top: 10px; }
+
+/* 1件は1行。狭いカードや長い社名のときは縦に読み進める。 */
+  .cj-line:has(> :only-child) { flex-direction: column; }
+  .cj-line:has(> :only-child) .cj-point {
+    grid-template: auto / 16px 5.1rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    text-align: left;
+    flex: none;
+    padding-bottom: 12px;
+  }
+  .cj-line:has(> :only-child) .cj-dot { order: -1; align-self: start; margin-top: calc(.62rem - 4px); }
+  .cj-line:has(> :only-child) .cj-place { padding: 0; text-wrap: pretty; }
+@container journey (max-width: 435px) {
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) { flex-direction: column; }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-point::after { content: none; }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-point {
+    grid-template: auto / 16px 5.1rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    text-align: left;
+    flex: none;
+    padding-bottom: 12px;
+  }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-point:last-child { padding-bottom: 0; }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-point:not(:last-child)::before {
+    top: .62rem;
+    left: 7px;
+    width: 0;
+    height: 100%;
+    border-top: 0;
+    border-left: 2px solid #bacac4;
+  }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-point.cj-gap::before { border-left-style: dashed; }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-dot { order: -1; align-self: start; margin-top: calc(.62rem - 4px); }
+  .cj-line:is(.cj-long, :has(> :nth-child(4))) .cj-place { padding: 0; text-wrap: pretty; }
+}
+@container journey (max-width: 282px) {
+  .career-journey .cj-line { flex-direction: column; }
+  .career-journey .cj-line .cj-point::after { content: none; }
+  .career-journey .cj-line .cj-point {
+    grid-template: auto / 16px 5.1rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    text-align: left;
+    flex: none;
+    padding-bottom: 12px;
+  }
+  .career-journey .cj-line .cj-point:last-child { padding-bottom: 0; }
+  .career-journey .cj-line .cj-point:not(:last-child)::before {
+    top: .62rem;
+    left: 7px;
+    width: 0;
+    height: 100%;
+    border-top: 0;
+    border-left: 2px solid #bacac4;
+  }
+  .career-journey .cj-line .cj-point.cj-gap::before { border-left-style: dashed; }
+  .career-journey .cj-line .cj-dot { order: -1; align-self: start; margin-top: calc(.62rem - 4px); }
+  .career-journey .cj-line .cj-place { padding: 0; text-wrap: pretty; }
+}
+
+@media (max-width: 768px) {
+  #similar-stories .home-story-grid {
+    scrollbar-width: none;
+    margin-right: -5vw;
+    padding-right: 5vw;
+    padding-bottom: 0;
+  }
+  #similar-stories .home-story-grid::-webkit-scrollbar { display: none; }
+  #similar-stories .home-career-card { flex-basis: min(86vw, 500px); }
+  #similar-stories .home-career-card:only-child { flex-basis: 100%; }
+  #similar-stories .home-career-card__top { padding-block: 15px; }
+  #similar-stories .home-career-person__meta { font-size: .76rem; }
+  #similar-stories .journey-notes { gap: 9px; font-size: .9rem; }
+  #similar-stories .journal-picks-title { margin-top: 30px; }
+  #similar-stories .career-story-preview-cta { margin-top: 12px; }
+  #similar-stories .carousel-indicators { margin-top: 2px; }
+  #similar-stories .home-career-card:focus-visible { outline-offset: -3px; }
+}
 
 /* 一覧 */
 [data-imnormal-journal] main.career-overview-page {
@@ -344,6 +608,7 @@ body[data-imnormal-journal] {
 .career-overview-page :is(.co-box, .career-story-link) { border-radius: 4px; box-shadow: none; }
 .career-overview-page .co-top h1 { font: 650 clamp(1.46rem, 2.5vw, 2.12rem)/1.5 var(--serif); }
 .career-overview-page .co-head h3 { font-family: var(--serif); line-height: 1.6; }
+.career-overview-page .co-notes dd:only-of-type { -webkit-line-clamp: 4; }
 .career-overview-page .career-story-link:hover { border-color: #7c948d; }
 .career-overview-page .co-box {
   padding-inline: 0;
@@ -366,11 +631,16 @@ body[data-imnormal-journal] {
 .career-overview-page .career-dilemma-button::after { margin-left: 6px; border-color: currentColor; }
 @media (min-width: 1041px) {
   #career-list > :only-child { grid-column: 1 / -1; }
-  #career-list > :only-child .co-body:has(.co-line) {
+  #career-list > :only-child .co-body:has(.career-journey) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 32px;
     align-items: center;
+  }
+  #career-list > :only-child .career-journey {
+    border: 0;
+    padding-block: 4px;
+    margin-block: auto;
   }
   #career-list > :only-child .co-cta { padding-inline: 24px; }
 }
@@ -515,16 +785,18 @@ body[data-imnormal-journal] {
   .terminus b { font-size: .88rem; }
   .terminus.chosen b { font-size: 1.04rem; }
 }
-@media (max-width: 990px) {
+@media (max-width: 1110px) {
   .journal-nav { display: none; }
+}
+@media (max-width: 990px) {
   body[data-imnormal-journal] { --page: 90%; }
   [data-imnormal-journal] main.career-gps-home { --gps-gutter: 5%; }
 }
 @media (max-width: 760px) {
   body[data-imnormal-journal] { --header-height: 64px; }
   [data-imnormal-journal] .header-content { gap: 10px; }
-  .header-content .logo-image { width: 25px; }
-  .header-content .logo { font-size: 1.38rem; margin-left: 6px; }
+  .header-content .logo-image { width: 54px; height: 54px; margin-left: -7px; }
+  .header-content .logo { font-size: 1.05rem; margin-left: 3px; }
   .header-content .login-button-container { gap: 14px; }
   .header-content .login-button { font-size: .825rem; min-width: auto; }
   .header-content .header-register-btn { padding: 7px 12px; min-width: auto; min-height: 36px; font-size: .8rem; }
@@ -564,8 +836,8 @@ body[data-imnormal-journal] {
   .header-content .login-button-container { gap: 10px; }
 }
 @media (max-width: 375px) {
-  .header-content .logo { font-size: 1.2rem; margin-left: 4px; }
-  .header-content .logo-image { width: 21px; }
+  .header-content .logo { font-size: .94rem; margin-left: 0; }
+  .header-content .logo-image { width: 48px; height: 48px; }
   .header-content .login-button-container { gap: 8px; }
   .header-content .header-register-btn { padding-inline: 8px; }
   [data-imnormal-journal] .header-content { gap: 5px; }
@@ -574,4 +846,10 @@ body[data-imnormal-journal] {
   .entrylinks .find-story { font-size: .87rem; }
   .authorline { font-size: .815rem; gap: 5px 7px; }
   .authorline span + span { padding-left: 7px; }
+}
+
+@media (max-width: 350px) {
+  .header-content .logo { font-size: .83rem; }
+  .header-content .login-button-container { gap: 7px; }
+  .header-content .header-register-btn { padding-inline: 6px; }
 }

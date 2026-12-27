@@ -75,7 +75,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-2">
+  <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-3">
 </head>
 
 <body data-imnormal-journal class="home-page">
@@ -87,14 +87,14 @@
     <div class="header-content">
 
       <a href="/" class="logo-link" aria-label="Imnormal（インノーマル） ホーム">
-        <img src="images/imnormal-mark.svg" width="34" height="29" class="logo-image" alt="">
-        <span class="logo" lang="en">Imnormal</span>
+        <img src="images/company-logo.jpg" width="64" height="64" class="logo-image" alt="">
+        <span class="logo">インノーマル</span>
       </a>
 
       <nav class="journal-nav" aria-label="ショートカット">
-        <a href="/Career_overview.html">体験談を探す</a>
-        <a href="#home-consultation-members">経験者に相談</a>
-        <a href="/Mypage.html">マイページ</a>
+        <a href="/Career_overview.html"><img src="images/career-icon.png" width="18" height="18" alt="">体験談を探す</a>
+        <a href="#home-consultation-members"><img src="images/icon-community.png" width="18" height="18" alt="">経験者に相談</a>
+        <a href="/Mypage.html"><img src="images/mypage-icon.png" width="18" height="18" alt="">マイページ</a>
       </nav>
 
       <div class="login-button-container">
@@ -140,7 +140,7 @@
   <aside class="main-menu gps-side-menu" id="main-menu">
     <nav aria-label="メインメニュー">
       <ul>
-        <li><a href="#home-consultation-members">経験者に相談</a></li>
+        <li><a href="#home-consultation-members"><img src="images/icon-community.png" width="18" height="18" alt="">経験者に相談</a></li>
 
         <li>
           <a href="/" class="active" aria-current="page">
@@ -238,7 +238,7 @@
 
         <div>
 
-          <h2 id="home-people-title">ほかの体験談</h2>
+          <h2 id="home-people-title">経歴から探す</h2>
 
         </div>
 
@@ -253,6 +253,71 @@
       </div>
 
 
+      <p id="similar-stories-description" class="home-section-description" aria-live="polite"></p>
+
+      <!-- ログイン済みのカード -->
+      <div
+        id="similar-stories-list"
+        class="home-story-grid"
+      ></div>
+
+      <div
+        id="similar-stories-indicators"
+        class="carousel-indicators"
+        style="display:none;"
+        aria-label="表示するカードを選択"
+      ></div>
+
+
+      <!-- 未ログイン時のプレビュー -->
+      <div
+        id="career-story-preview-area"
+        class="career-story-preview-area"
+        style="display:none;"
+      >
+
+        <div
+          id="career-story-preview-list"
+          class="home-story-grid"
+        ></div>
+
+        <div
+          id="career-story-preview-indicators"
+          class="carousel-indicators"
+          style="display:none;"
+          aria-label="表示するカードを選択"
+        ></div>
+
+        <div class="career-story-preview-cta">
+
+          <div>
+
+            <strong>
+              自分と似た経歴の人を探す
+            </strong>
+
+            <p>
+              無料登録のあとに経歴を入力すると、共通点のある人の体験談を探せます。
+            </p>
+
+          </div>
+
+          <a
+            href="/Register.html"
+            class="home-primary-button cta-button"
+          >
+            無料登録する
+          </a>
+
+        </div>
+
+      </div>
+
+      <noscript>
+        <p>プロフィールの表示にはJavaScriptが必要です。</p>
+      </noscript>
+
+      <h2 class="journal-picks-title">転職と異動の迷いを読む</h2>
       <!-- SEO用の個別体験談リンク -->
       <div class="home-featured-stories">
 
@@ -305,7 +370,7 @@
       >
 
         <p id="home-search-topics-title">
-          悩みから経験談を探す
+          ほかの悩みから探す
         </p>
 
         <ul>
@@ -331,72 +396,6 @@
         </ul>
 
       </nav>
-
-
-      <p id="similar-stories-description" class="home-section-description" aria-live="polite"></p>
-
-      <!-- ログイン済みのカード -->
-      <div
-        id="similar-stories-list"
-        class="home-story-grid"
-      ></div>
-
-      <div
-        id="similar-stories-indicators"
-        class="carousel-indicators"
-        style="display:none;"
-        aria-label="表示するカードを選択"
-      ></div>
-
-
-      <!-- 未ログイン時のプレビュー -->
-      <div
-        id="career-story-preview-area"
-        class="career-story-preview-area"
-        style="display:none;"
-      >
-
-        <div
-          id="career-story-preview-list"
-          class="home-story-grid"
-        ></div>
-
-        <div
-          id="career-story-preview-indicators"
-          class="carousel-indicators"
-          style="display:none;"
-          aria-label="表示するカードを選択"
-        ></div>
-
-        <div class="career-story-preview-cta">
-
-          <div>
-
-            <strong>
-              相手を知る。自分のことも、知ってもらう。
-            </strong>
-
-            <p>
-              登録して経歴や大切にしていることを共有すると、
-              互いを理解するきっかけになります。
-            </p>
-
-          </div>
-
-          <a
-            href="/Register.html"
-            class="home-primary-button cta-button"
-          >
-            無料登録する
-          </a>
-
-        </div>
-
-      </div>
-
-      <noscript>
-        <p>プロフィールの表示にはJavaScriptが必要です。</p>
-      </noscript>
 
     </section>
 
@@ -1104,7 +1103,7 @@
           rel="noopener noreferrer"
           aria-label="Instagram"
         >
-          Instagram
+          <img src="images/instagram-icon.png" width="22" height="22" loading="lazy" decoding="async" class="instagram-icon" alt="">
         </a>
 
         <a
@@ -1113,7 +1112,7 @@
           rel="noopener noreferrer"
           aria-label="LinkedIn"
         >
-          LinkedIn
+          <img src="images/linkedin_icon.png" width="22" height="22" loading="lazy" decoding="async" class="linkedin-icon" alt="">
         </a>
 
       </div>
@@ -1126,7 +1125,8 @@
   <!-- 既存JavaScript -->
   <script src="js/hamburgermenu.js?v=20261227-1"></script>
   <script src="js/home.js"></script>
-  <script src="js/similar-stories.js"></script>
+  <script src="js/career_journey.js?v=20261227-3"></script>
+  <script src="js/similar-stories.js?v=20261227-3"></script>
   <script src="js/founder-photos.js"></script>
   <script src="js/metrics.js"></script>
   <script src="js/session.js"></script>

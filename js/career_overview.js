@@ -626,9 +626,16 @@ document.addEventListener('DOMContentLoaded', () => {
           )
         : '年齢非公開';
   
-      const raw = arr(r.careerStages)
+      // 公開されている経歴だけを検索・見出し・年表に使う。
+      const visible = window.CareerJourney?.visible || (item =>
+        !item.is_private && !item.hide_institution && !item.hide_company &&
+        !item.company_is_private && (!('is_public' in item) || /^(1|true)$/i.test(item.is_public)) &&
+        !/非公開|非開示/.test(clean(item.stage || item.label || item.name)));
+      const raw = arr(r.careerStages ?? r.career_stages)
+        .filter(visible)
+        .map(s => ({ ...s, stage:clean(s.stage) || clean(s.label) || clean(s.name) }))
         .filter(s =>
-          clean(s.stage) &&
+          s.stage &&
           (
             !change ||
             !s.type ||
@@ -658,7 +665,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .map(s => ({
               name:s.stage
             }))
-        : arr(r.companies);
+        : arr(r.companies).filter(visible);
   
       const type = clean(d.decision_type);
   
@@ -743,7 +750,6 @@ document.addEventListener('DOMContentLoaded', () => {
         d.trigger_text,
         d.dilemma_text,
         d.priority_text,
-        d.result_text,
   
         ...firms.flatMap(c => [
           c.name,
@@ -791,111 +797,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ========================================== */
   
     function journey(r) {
-      const ol = el('ol', 'co-line');
-  
-      const terms = change
-        ? []
-        : words();
-  
-      const points = r.stages.map(s => {
-        const raw = clean(s.stage)
-          .replace(/\s*(入社|入学)$/, '');
-  
-        return {
-          year:s.year,
-          raw,
-          label:shortName(s.stage),
-  
-          match:terms.some(w =>
-            norm(raw).includes(w)
-          )
-        };
+      const terms = change ? [] : words();
+      return window.CareerJourney?.render(r.stages, {
+        limit:4,
+        matches:name => terms.some(term => norm(name).includes(term)),
+        milestone:r.edit && +r.did === 4 ? '入社3年目　医療機器開発' : ''
       });
-  
-  
-      /* 公開体験談に記載されている社内異動 */
-  
-      if (
-        r.edit &&
-        +r.did === 4
-      ) {
-        points.push({
-          year:'入社3年目',
-          label:'医療機器開発'
-        });
-      }
-  
-  
-      /* 検索一致を優先して最大4地点 */
-  
-      const matches = points.filter(
-        p => p.match
-      );
-  
-      const keep = new Set();
-  
-      for (const p of [
-        ...matches,
-        points[0],
-        points.at(-1),
-        ...points.slice().reverse()
-      ]) {
-        if (
-          p &&
-          keep.size < 4
-        ) {
-          keep.add(p);
-        }
-      }
-  
-      ol.setAttribute(
-        'aria-label',
-        keep.size < points.length
-          ? '経歴の一部'
-          : '経歴'
-      );
-  
-  
-      /* タイムライン描画 */
-  
-      for (
-        const p of points.filter(
-          x => keep.has(x)
-        )
-      ) {
-        const hit = matches.length
-          ? p.match
-          : p === points.at(-1);
-  
-        const li = el(
-          'li',
-          hit ? 'co-hit' : ''
-        );
-  
-        const label = el(
-          'span',
-          '',
-          p.label
-        );
-  
-        label.title = p.raw || p.label;
-  
-        li.append(
-          el(
-            'span',
-            'co-year',
-            p.year || '不明'
-          ),
-          label
-        );
-  
-        ol.append(li);
-      }
-  
-      return ol;
     }
-  
-  
+
+
     /* ==========================================
        15. カード生成
     ========================================== */
@@ -1036,9 +946,8 @@ document.addEventListener('DOMContentLoaded', () => {
   
       body.append(copy);
   
-      if (r.stages.length) {
-        body.append(journey(r));
-      }
+      const line = journey(r);
+      if (line) body.append(line);
   
   
       /* ========================================
