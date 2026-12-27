@@ -907,11 +907,18 @@
 
         const footer = document.createElement('div');
         footer.className = 'home-career-card__footer';
-        footer.textContent = action;
+        // 更新前のHTMLでは、濃色の背景に白文字を指定した要素が必要。
+        const label = document.body?.hasAttribute?.('data-imnormal-journal')
+            ? footer : document.createElement('span');
+        if (label !== footer) {
+            label.className = 'home-career-card__link';
+            footer.append(label);
+        }
+        label.textContent = action;
         const arrow = document.createElement('span');
         arrow.setAttribute('aria-hidden', 'true');
         arrow.textContent = '→';
-        footer.append(arrow);
+        label.append(arrow);
         card.append(footer);
         card.addEventListener('click', () => {
             trackCareerStoryClick(id, guest ? 'guest_preview' : 'similar', decision.id);

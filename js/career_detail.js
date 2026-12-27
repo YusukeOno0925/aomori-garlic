@@ -2915,6 +2915,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       for (const k of ['price', 'duration']) {
         t('modal-' + k).textContent = t(k).textContent;
       }
+      if (!t('disclosure')) {
+        // 更新前のHTMLでも、入力内容の共有先を送信前に必ず表示する。
+        const notice = dialog.querySelector('.career-talk-form__notice');
+        if (!notice) {
+          link.hidden = true;
+          section.hidden = true;
+          return;
+        }
+        notice.id = 'career-talk-disclosure';
+        notice.textContent = 'お名前、メールアドレス、質問、希望日時は、相談相手とImnormal運営に共有されます。社員紹介や求人への応募は行われません。'
+          + (+money > 0 ? 'この時点では決済されません。' : '');
+        t('submit').setAttribute('aria-describedby', notice.id);
+      }
       if (t('payment')) t('payment').hidden = +money === 0;
       t('modal-close').onclick = close;
       t('form').onsubmit = submit;
