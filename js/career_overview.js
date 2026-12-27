@@ -95,7 +95,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const empty = id('career-empty-state');
   
     const retry = id('career-overview-retry');
-    const alternatives = id('career-search-alternatives');
+    // 更新前のHTMLがキャッシュに残っていても一覧を表示する。
+    let alternatives = id('career-search-alternatives');
+    if (!alternatives) {
+      alternatives = el('div');
+      alternatives.id = 'career-search-alternatives';
+      empty.append(alternatives);
+    }
   
     const [message, help] = empty.querySelectorAll('p');
   
