@@ -512,6 +512,16 @@
                     );
 
 
+            // 冒頭で紹介済みの同じ体験談は後ろへ。別の転機と会員向けの推薦順は維持。
+            const lead = document.querySelector('[data-story-entry="hero_primary"]');
+            if (lead && careers.length > 1) {
+                const params = new URL(lead.href, location.href).searchParams;
+                const index = careers.findIndex(story =>
+                    String(story.id) === params.get('id') &&
+                    String(story.decision.id) === params.get('decision_id'));
+                if (index >= 0) careers.push(...careers.splice(index, 1));
+            }
+
             if (!careers.length) {
 
                 previewList.innerHTML =

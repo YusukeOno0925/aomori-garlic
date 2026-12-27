@@ -58,7 +58,7 @@ body[data-imnormal-journal] {
 .journal-nav img { width: 18px; height: 18px; object-fit: contain; }
 .header-content .login-button-container { gap: 24px; }
 [data-imnormal-journal]:has(#logout-button[style*="inline-flex"]) :is(
-  .header-register-btn, .reading-note, .career-overview-cta
+  .header-register-btn, .reading-note, .career-overview-cta, .home-my-gps-section .cta-button
 ) { display: none; }
 .header-content .header-register-btn {
   order: 1;
@@ -785,6 +785,15 @@ body[data-imnormal-journal] {
 #career-reading-questions label:has(:focus-visible) { outline: 2px solid var(--deep); }
 #career-reading-questions label:hover { background: #f0f3eb; }
 [data-imnormal-journal] #story-auth :is(a, span, strong) { color: var(--deep); }
+.registration-scope { display: none; }
+.story-auth-page .registration-scope {
+  display: block;
+  margin: 0 0 16px;
+  color: var(--deep);
+  font-size: .89rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
 [data-imnormal-journal] #register-form-message {
   font-size: .94rem;
   overflow-wrap: anywhere;

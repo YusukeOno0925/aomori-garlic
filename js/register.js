@@ -60,7 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
         text.startsWith('このメールアドレスは登録済みです。');
       const nameTaken = reason === 'http_409' &&
         text === 'このユーザー名は既に使用されています。';
-      message.textContent = emailTaken ? 'このメールアドレスは登録済みです。' : text;
+      message.textContent = emailTaken
+        ? 'このメールアドレスは登録済みです。'
+        : nameTaken ? 'このニックネームは既に使われています。' : text;
       if (nameTaken) {
         const edit = document.createElement('button');
         edit.type = 'button';
@@ -318,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
         [...email].length > 255
       ) {
         error(
-          'ユーザー名とメールアドレスは各1〜255文字で入力してください。',
+          'ニックネームとメールアドレスは各1〜255文字で入力してください。',
           'input'
         );
   
