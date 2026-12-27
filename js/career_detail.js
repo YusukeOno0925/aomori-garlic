@@ -110,6 +110,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? q.get('resume')
         : '';
   
+    // 再開位置のみを引き継ぐ。閲覧可否は会員APIの応答で判定する。
+    const requestedAnswer = wanted ? window.CareerReturn?.requestedAnswer || '' : '';
+    const resumePath = resume === 'login' && q.getAll('via').length === 1 &&
+      q.get('via') === 'registered' ? 'register_then_login' : resume;
     const memberFields = [
       'final_reason',
       'result_text',
@@ -543,12 +547,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         ).catch(console.warn);
   
-        track(
-          story
-            ? 'career_story_view'
-            : 'career_profile_view'
-        );
-  
+        track(story ? 'career_story_view' : 'career_profile_view', {
+          reading_mode: resume ? 'resume' : 'entry'
+        });
+
         if (story && !member && !resume) {
           track(
             el('value-wall').hidden
@@ -586,7 +588,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           : 'unknown';
   
       track('signup_cta_click', {
-        cta_location: 'career_detail_' + area
+        cta_location: 'career_detail_' + area,
+        answer_key: el('value-wall').dataset.answer || ''
       });
     });
   
@@ -1939,11 +1942,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   
       // ----------------------------------------------------------
-      // 登録前後で同じ質問を先頭に表示する。
+      // 登録から戻ったときも選択肢の順番は固定し、会員の本文では指定した回答を先頭にする。
       // ----------------------------------------------------------
   
-      const preferred =
-        pair && has('final_reason')
+      const preferred = member && topics.some(([key]) => key === requestedAnswer)
+        ? requestedAnswer
+        : pair && has('final_reason')
           ? 'final_reason'
           : has('same_choice_answer')
             ? 'same_choice_answer'
@@ -1957,7 +1961,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ...topics.splice(index, 1)
       );
   
-      const [key, question] = topics[0];
+      const [key, question] = topics.find(([field]) => field === requestedAnswer) || topics[0];
   
   
       // ----------------------------------------------------------
@@ -2017,6 +2021,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         wall.hidden = false;
   
       wall.dataset.label = question;
+      wall.dataset.answer = key;
   
       put(
         'reading-gate-title',
@@ -2056,10 +2061,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         observer?.disconnect();
   
         track('career_value_wall_view', {
-          section: key
+          section: key,
+          answer_key: key,
+          answer_count: topics.length
         });
       };
   
+      // 初期の選択を残し、そのまま登録する場合も操作を増やさない。
+      const group = el('reading-questions');
+      if (topics.length > 1 && group && window.CareerReturn?.question) {
+        put('reading-gate-title', 'どの答えから読みますか？');
+        put('reading-gate-description', '登録すると、ほかの回答も続けて読めます。');
+        for (const [field, label] of topics) {
+          const option = document.createElement('label');
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'reading-question';
+          input.value = field;
+          input.checked = field === key;
+          input.addEventListener('change', () => {
+            if (!input.checked) return;
+            mark();
+            wall.dataset.answer = field;
+            wall.dataset.label = label;
+            prepareReading(wall);
+            track('career_answer_select', { answer_key: field });
+          });
+          option.append(input, label);
+          group.append(option);
+        }
+        group.hidden = false;
+      }
+
       wall.querySelectorAll('a').forEach(
         a =>
           a.addEventListener(
@@ -2069,7 +2102,26 @@ document.addEventListener('DOMContentLoaded', async () => {
           )
       );
   
+      // 案内の冒頭だけが見えた場合と、登録ボタンに到達した場合を分ける。
+      const cta = el('reading-gate-cta');
+      let ctaSeen = false;
+      let ctaObserver;
+      const markCTA = () => {
+        if (ctaSeen) return;
+        ctaSeen = true;
+        ctaObserver?.disconnect();
+        mark();
+        track('career_answer_cta_view', {
+          answer_key: wall.dataset.answer,
+          answer_count: topics.length
+        });
+      };
+      cta.addEventListener('click', markCTA, { once: true });
       if (window.IntersectionObserver) {
+        ctaObserver = new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting && e.intersectionRatio >= 0.5)) markCTA();
+        }, { threshold: 0.5 });
+        ctaObserver.observe(cta);
         observer = new IntersectionObserver(
           entries => {
             if (
@@ -2097,37 +2149,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 23. REGISTER / LOGIN RETURN
     // ============================================================
   
-    function connectReading() {
-      if (!story) return;
-  
+    function prepareReading(wall) {
       const route = window.CareerReturn;
-  
-      const wall = el('value-wall');
-  
-      const status = el('return-status');
-  
-      const talkLink = el('entry-talk-link');
-  
-  
-      // ----------------------------------------------------------
-      // Career Talkリンク
-      // ----------------------------------------------------------
-  
-      if (!author.hidden && !talkLink.hidden) {
-        one('.career-reading-author__body')
-          .append(talkLink);
-      }
-  
-  
-      // ----------------------------------------------------------
-      // 登録画面へ体験談情報を引き継ぐ
-      // ----------------------------------------------------------
-  
-      if (
-        !member &&
-        route &&
-        (!wall.hidden || resume)
-      ) {
+      if (!member && route && (!wall.hidden || resume)) {
         const by = publicText(data.name);
   
         route.prepare({
@@ -2146,7 +2170,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             ? ''
             : cut(by, 22),
   
-          label: wall.dataset.label || ''
+          label: resume && q.has('answer') ? '' : wall.dataset.label || '',
+          answer: resume && q.has('answer') ? requestedAnswer : wall.dataset.answer
         });
   
         for (const a of [
@@ -2167,23 +2192,26 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
       }
-  
-  
-      // ----------------------------------------------------------
-      // 通常アクセス
-      // ----------------------------------------------------------
-  
-      if (!resume) return;
-  
-  
-      // ----------------------------------------------------------
-      // URLからresumeを除去
-      // ----------------------------------------------------------
-  
+    }
+
+    // 認証後と登録画面からの戻りを区別する。
+    function connectReading() {
+      if (!story) return;
+      const route = window.CareerReturn;
+      const wall = el('value-wall');
+      const status = el('return-status');
+      const talkLink = el('entry-talk-link');
+      if (!author.hidden && !talkLink.hidden) {
+        one('.career-reading-author__body').append(talkLink);
+      }
+      prepareReading(wall);
+      if (!resume && !q.has('answer')) return;
+
       const url = new URL(location.href);
-  
+      url.searchParams.delete('answer');
+      if (resume) url.searchParams.delete('via');
       url.searchParams.delete('resume');
-  
+
       history.replaceState(
         history.state,
         '',
@@ -2195,12 +2223,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       // 回答への復帰
       // ----------------------------------------------------------
   
-      let target = null;
-  
-      if (member) {
-        target = el('answers').firstElementChild;
+      if (!resume) {
+        if (!wall.hidden && requestedAnswer && wall.dataset.answer === requestedAnswer) {
+          requestAnimationFrame(() => {
+            wall.scrollIntoView({ block: 'start', behavior: 'instant' });
+            wall.querySelector('input:checked')?.focus({ preventScroll: true });
+          });
+        }
+        return;
       }
-  
+
+      let target = null;
+      if (member) {
+        const answers = el('answers');
+        target = q.has('answer')
+          ? Array.from(answers.children).find(section => section.dataset.part === requestedAnswer)
+          : answers.firstElementChild;
+      }
+
       if (!target) {
         el('turning-section').hidden = false;
   
@@ -2231,8 +2271,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           );
   
         } else {
-          status.textContent =
-            'この体験談には、現在表示できる続きがありません。';
+          status.textContent = el('answers').children.length
+            ? '選んだ回答は現在表示できません。ほかの回答は下から読めます。'
+            : 'この体験談には、現在表示できる続きがありません。';
+          track('career_answer_unavailable', {
+            answer_key: requestedAnswer, resume_path: resumePath
+          });
         }
   
         target = status;
@@ -2295,6 +2339,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   
                   track('career_story_resume', {
                     resume_source: resume,
+                    resume_path: resumePath,
+                    answer_key: target.dataset.part,
                     section: target.id
                   });
                 }

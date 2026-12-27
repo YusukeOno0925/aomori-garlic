@@ -39,7 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
           ...(context
             ? {
                 career_id: context.id,
-                decision_id: context.decision_id
+                decision_id: context.decision_id,
+                ...(context.answer ? { answer_key: context.answer } : {})
               }
             : {}),
   
@@ -242,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch {}
   
         location.replace(
-          route?.authURL('login') ||
+          route?.authURL('login', 'registered') ||
           '/Login.html'
         );
       }

@@ -59,6 +59,15 @@
 
 
     async function initializeSimilarStories() {
+        // 見出し・冒頭のボタン・関連記事はAPIの成否に関係なく利用できる。
+        for (const link of document.querySelectorAll('[data-story-entry]')) {
+            link.addEventListener('click', () => {
+                const params = new URL(link.href, location.href).searchParams;
+                trackCareerStoryClick(params.get('id'), link.dataset.storyEntry,
+                    params.get('decision_id'));
+            });
+        }
+
 
         const section =
             document.getElementById(
@@ -881,7 +890,7 @@
         footer.append(arrow);
         card.append(footer);
         card.addEventListener('click', () => {
-            trackCareerStoryClick(id, guest ? 'guest_preview' : 'similar');
+            trackCareerStoryClick(id, guest ? 'guest_preview' : 'similar', decision.id);
         });
         return card;
     }
@@ -1395,41 +1404,17 @@
        ANALYTICS
        ========================================================= */
 
-    function trackCareerStoryClick(
-        storyId,
-        sectionName
-    ) {
-
-        if (
-            typeof gtag
-            !==
-            'function'
-        ) {
-
-            return;
-
-        }
-
-
-        gtag(
-            'event',
-            'career_story_click',
-            {
-
-                career_id:
-                    String(
-                        storyId
-                    ),
-
-                section_name:
-                    sectionName,
-
-                page_type:
-                    'career_home'
-
-            }
-        );
-
+    function trackCareerStoryClick(storyId, sectionName, decisionId) {
+        if (typeof gtag !== 'function' || !/^[1-9]\d*$/.test(storyId)) return;
+        const decision = /^[1-9]\d*$/.test(decisionId) ? String(decisionId) : '';
+        try {
+            gtag('event', 'career_story_click', {
+                career_id: String(storyId),
+                decision_id: decision,
+                section_name: sectionName,
+                page_type: 'career_home'
+            });
+        } catch {} // 計測の成否に関係なく体験談に進める。
     }
 
 

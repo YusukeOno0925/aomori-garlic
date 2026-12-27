@@ -748,6 +748,42 @@ body[data-imnormal-journal] {
   font-family: var(--serif);
   line-height: 1.55;
 }
+[data-imnormal-journal] #career-value-wall {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--route);
+  border-radius: 0 0 4px 4px;
+}
+#career-value-wall .career-reading-gate__description { color: var(--muted); }
+#career-reading-questions {
+  margin: 16px 0 20px;
+  border-block: 1px solid var(--line);
+}
+#career-reading-questions label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 50px;
+  padding: 11px 5px;
+  line-height: 1.65;
+  font-size: .96rem;
+  cursor: pointer;
+  color: var(--deep);
+  text-wrap: pretty;
+}
+#career-reading-questions label + label { border-top: 1px solid var(--line); }
+#career-reading-questions input {
+  flex: none;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--deep);
+  appearance: auto;
+}
+#career-reading-questions label:has(:checked) { color: var(--ink); font-weight: 650; }
+#career-reading-questions label:has(:focus-visible) { outline: 2px solid var(--deep); }
+#career-reading-questions label:hover { background: #f0f3eb; }
 [data-imnormal-journal] #story-auth :is(a, span, strong) { color: var(--deep); }
 [data-imnormal-journal] :is(.register-card, .login-card, .register-hero, .login-hero) {
   border-radius: 4px;
