@@ -93,33 +93,26 @@
         id="career-detail-structured-data"
         type="application/json"
     >{}</script>
+    <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-1">
 </head>
 
-<body>
+<body data-imnormal-journal>
 
     <!-- ヘッダー -->
 
     <header>
         <div class="header-content">
 
-            <a href="Home.html" class="logo-link">
-                <img
-                    src="images/company-logo.jpg"
-                    alt="インノーマルのロゴ"
-                    class="logo-image"
-                >
-
-                <span
-                    class="logo"
-                    aria-label="インノーマル"
-                >
-                    インノーマル
-                </span>
+            <a href="Home.html" class="logo-link" aria-label="Imnormal（インノーマル） ホーム">
+                <img src="images/imnormal-mark.svg" width="34" height="29" class="logo-image" alt="">
+                <span class="logo" lang="en">Imnormal</span>
             </a>
 
-            <p class="lead-text">
-                〜キャリアの未来を共に創る〜
-            </p>
+            <nav class="journal-nav" aria-label="ショートカット">
+                <a href="/Career_overview.html">体験談を探す</a>
+                <a href="/#home-consultation-members">経験者に相談</a>
+                <a href="/Mypage.html">マイページ</a>
+            </nav>
 
             <div class="login-button-container">
 
@@ -127,7 +120,7 @@
                     href="/Register.html"
                     class="header-register-btn"
                 >
-                    新規登録
+                    無料登録
                 </a>
 
                 <a
@@ -150,7 +143,7 @@
 
             </div>
 
-            <div class="hamburger-menu">☰</div>
+            <button type="button" class="hamburger-menu" aria-label="メニューを開閉" aria-controls="main-menu">☰</button>
 
         </div>
     </header>
@@ -162,6 +155,7 @@
 
         <nav>
             <ul>
+                <li><a href="/#home-consultation-members">経験者に相談</a></li>
                 <li>
                     <a href="Home.html">
                         <img
@@ -830,7 +824,7 @@
 
     <!-- JavaScript -->
 
-    <script src="js/hamburgermenu.js"></script>
+    <script src="js/hamburgermenu.js?v=20261227-1"></script>
     <script src="js/career_return.js?v=20261216-3"></script>
     <script src="js/career_story.js?v=20261216-3"></script>
     <script src="js/career_detail.js?v=20261216-3"></script>

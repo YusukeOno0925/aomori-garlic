@@ -75,9 +75,10 @@
     }
   }
   </script>
+  <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-1">
 </head>
 
-<body class="home-page">
+<body data-imnormal-journal class="home-page">
 
   <!-- =====================================================
        01. ヘッダー
@@ -85,20 +86,20 @@
   <header class="gps-header">
     <div class="header-content">
 
-      <a href="/" class="logo-link">
-        <img
-          src="images/company-logo.jpg"
-          alt="インノーマルのロゴ"
-          class="logo-image"
-        >
-        <span class="logo">インノーマル</span>
+      <a href="/" class="logo-link" aria-label="Imnormal（インノーマル） ホーム">
+        <img src="images/imnormal-mark.svg" width="34" height="29" class="logo-image" alt="">
+        <span class="logo" lang="en">Imnormal</span>
       </a>
 
-      <p class="lead-text">〜キャリアの未来を共に創る〜</p>
+      <nav class="journal-nav" aria-label="ショートカット">
+        <a href="/Career_overview.html">体験談を探す</a>
+        <a href="#home-consultation-members">経験者に相談</a>
+        <a href="/Mypage.html">マイページ</a>
+      </nav>
 
       <div class="login-button-container">
         <a href="/Register.html" class="header-register-btn">
-          新規登録
+          無料登録
         </a>
 
         <a
@@ -139,6 +140,7 @@
   <aside class="main-menu gps-side-menu" id="main-menu">
     <nav aria-label="メインメニュー">
       <ul>
+        <li><a href="#home-consultation-members">経験者に相談</a></li>
 
         <li>
           <a href="/" class="active" aria-current="page">
@@ -185,99 +187,221 @@
     <!-- ===================================================
          03. メインメッセージ
          =================================================== -->
-    <section
-      class="home-hero"
-      aria-labelledby="home-hero-title"
-    >
-      <div class="home-hero__layout">
-
-        <div class="home-hero__main">
-
-          <p class="home-eyebrow">
-            CAREER GPS / CONSULTING
+    <section class="leadstory" aria-labelledby="home-hero-title">
+      <div class="spread">
+        <div class="covertext">
+          <p class="authorline">
+            <span>自動車メーカー・技術職</span>
+            <span>BcCC さんの体験談</span>
           </p>
-
           <h1 id="home-hero-title">
-            <span>自分は、コンサルに</span>
-            <span class="home-hero__accent">向いているのか。</span>
+            <a href="/Career_detail.html?id=25&amp;decision_id=5&amp;from=home_story">異動を相談しながら、<br>転職活動も進めた。</a>
           </h1>
-
-          <p class="home-hero__lead">
-            メーカーから転職した2人は、どう決めた？
-            <span class="home-hero__note">
-              体験談の冒頭は登録なしで読めます。
-            </span>
-          </p>
-
-          <!-- 体験談への直接リンク -->
-          <nav
-            class="home-story-entry"
-            aria-label="転職の体験談を読む"
-          >
-
-            <a
-              class="home-story-entry__link"
-              href="/Career_detail.html?id=25&amp;decision_id=5&amp;from=home_story"
-            >
-              <span class="home-story-entry__topic">
-                仕事の幅を広げたいメーカー技術職
-              </span>
-
-              <span class="home-story-entry__title">
-                社内異動か、コンサル転職か？
-              </span>
-            </a>
-
-            <a
-              class="home-story-entry__link"
-              href="/Career_detail.html?id=17&amp;decision_id=3&amp;from=home_story"
-            >
-              <span class="home-story-entry__topic">
-                日立製作所からコンサルへ
-              </span>
-
-              <span class="home-story-entry__title">
-                年収を優先して、満足できた？
-              </span>
-            </a>
-
-          </nav>
-
-          <div class="home-story-entry-secondary">
-
-            <a href="#home-consultation-members">
-              転職した本人に相談する
-            </a>
-
-            <a href="/Register.html" class="cta-button">
-              無料登録する
-            </a>
-
-          </div>
-
+          <p class="summary">何をつくるか、決める側に回りたい。<br>でも、社内公募で抜けると<span>上司の評価に響くと聞いた。</span></p>
         </div>
 
-        <figure class="home-hero__visual">
+        <div class="terrain">
+          <span class="relief" aria-hidden="true"></span>
+          <figure class="decision" aria-label="当時の仕事と二つの選択肢">
+            <div class="track">
+              <div class="start-point">自動車メーカー<br>技術職</div>
+              <svg viewBox="0 0 220 200" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">
+                <path class="side-track" d="M100 106 C139 106 132 150 190 150 H220" vector-effect="non-scaling-stroke"/>
+                <path class="main-track" d="M0 106 H99 C143 106 134 50 190 50 H220" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </div>
+            <div class="terminus chosen"><span>選んだ道</span><b>コンサルへ転職</b></div>
+            <div class="terminus possible"><span>検討した道</span><b>社内の企画部門へ異動</b></div>
+          </figure>
+        </div>
 
-          <img
-            src="images/home-consultation-hero.jpg"
-            alt=""
-            width="1200"
-            height="675"
-            fetchpriority="high"
-            decoding="async"
-          >
-
-          <figcaption>写真はイメージです</figcaption>
-
-        </figure>
-
+        <div class="entrylinks">
+          <a class="read-story home-decision-start__primary" href="/Career_detail.html?id=25&amp;decision_id=5&amp;from=home_story">体験談を読む</a>
+          <a class="find-story" href="/Career_overview.html?theme=change">似た悩みを探す</a>
+        </div>
       </div>
     </section>
 
 
     <!-- ===================================================
-         04. 相談できる運営メンバー
+         04. 転職・社内異動の体験談
+         今回、表示位置を上部へ移動
+         =================================================== -->
+    <section
+      id="similar-stories"
+      class="home-section home-similar-section"
+      aria-labelledby="home-people-title"
+    >
+
+      <div class="home-section-heading-row">
+
+        <div>
+
+          <h2 id="home-people-title">ほかの体験談</h2>
+
+        </div>
+
+        <a
+          href="Career_overview.html"
+          class="home-section-link"
+        >
+          すべて見る
+          <span aria-hidden="true">→</span>
+        </a>
+
+      </div>
+
+
+      <!-- SEO用の個別体験談リンク -->
+      <div class="home-featured-stories">
+
+        <a
+          class="home-story-entry__link journal-pick"
+          href="/Career_detail.html?id=17&amp;decision_id=3&amp;from=home_story"
+        >
+          <span class="home-story-entry__topic">日立製作所・IT職　aomori_garlic さん</span>
+          <span class="home-story-entry__title">居心地のいい職場を、年収のために離れる？</span>
+          <span class="journal-excerpt">年収は上げたい。けれど、次の職場でも今のような仲間と働けるだろうか。</span>
+        </a>
+
+        <a
+          class="home-story-entry__link"
+          href="/Career_detail.html?id=6&amp;decision_id=2"
+        >
+
+          <span class="home-story-entry__topic">
+            トヨタで海外駐在を目指して
+          </span>
+
+          <span class="home-story-entry__title">
+            転職を考えたきっかけは？
+          </span>
+
+        </a>
+
+        <a
+          class="home-story-entry__link"
+          href="/Career_detail.html?id=19&amp;decision_id=4"
+        >
+
+          <span class="home-story-entry__topic">
+            日立製作所で入社3年目に社内異動
+          </span>
+
+          <span class="home-story-entry__title">
+            医療機器の開発リーダーへの異動で重視したことは？
+          </span>
+
+        </a>
+
+      </div>
+
+
+      <!-- 悩み別の検索リンク -->
+      <nav
+        id="home-search-topics"
+        aria-labelledby="home-search-topics-title"
+      >
+
+        <p id="home-search-topics-title">
+          悩みから経験談を探す
+        </p>
+
+        <ul>
+
+          <li>
+            <a href="Career_overview.html?theme=change&amp;dilemma=income">
+              年収・待遇で転職を迷う
+            </a>
+          </li>
+
+          <li>
+            <a href="Career_overview.html?theme=change&amp;dilemma=relationship">
+              人間関係で転職を迷う
+            </a>
+          </li>
+
+          <li>
+            <a href="Career_overview.html?theme=change&amp;dilemma=growth">
+              成長のために転職を迷う
+            </a>
+          </li>
+
+        </ul>
+
+      </nav>
+
+
+      <p id="similar-stories-description" class="home-section-description" aria-live="polite"></p>
+
+      <!-- ログイン済みのカード -->
+      <div
+        id="similar-stories-list"
+        class="home-story-grid"
+      ></div>
+
+      <div
+        id="similar-stories-indicators"
+        class="carousel-indicators"
+        style="display:none;"
+        aria-label="表示するカードを選択"
+      ></div>
+
+
+      <!-- 未ログイン時のプレビュー -->
+      <div
+        id="career-story-preview-area"
+        class="career-story-preview-area"
+        style="display:none;"
+      >
+
+        <div
+          id="career-story-preview-list"
+          class="home-story-grid"
+        ></div>
+
+        <div
+          id="career-story-preview-indicators"
+          class="carousel-indicators"
+          style="display:none;"
+          aria-label="表示するカードを選択"
+        ></div>
+
+        <div class="career-story-preview-cta">
+
+          <div>
+
+            <strong>
+              相手を知る。自分のことも、知ってもらう。
+            </strong>
+
+            <p>
+              登録して経歴や大切にしていることを共有すると、
+              互いを理解するきっかけになります。
+            </p>
+
+          </div>
+
+          <a
+            href="/Register.html"
+            class="home-primary-button cta-button"
+          >
+            無料登録する
+          </a>
+
+        </div>
+
+      </div>
+
+      <noscript>
+        <p>プロフィールの表示にはJavaScriptが必要です。</p>
+      </noscript>
+
+    </section>
+
+
+    <!-- ===================================================
+         05. 相談できる運営メンバー
          =================================================== -->
     <section
       id="home-consultation-members"
@@ -441,184 +565,6 @@
       <p class="home-note">
         相談時間・料金・受付条件は、各プロフィールでご確認ください。
       </p>
-
-    </section>
-
-
-    <!-- ===================================================
-         05. 転職・社内異動の体験談
-         今回、表示位置を上部へ移動
-         =================================================== -->
-    <section
-      id="similar-stories"
-      class="home-section home-similar-section"
-      aria-labelledby="home-people-title"
-    >
-
-      <div class="home-section-heading-row">
-
-        <div>
-
-          <p class="home-eyebrow">CAREER STORIES</p>
-
-          <h2 id="home-people-title">
-            転職・社内異動の体験談を読む
-          </h2>
-
-          <p
-            id="similar-stories-description"
-            class="home-section-description"
-          >
-            転職を考えたきっかけや、
-            社内異動で重視したことを読み比べられます。
-          </p>
-
-        </div>
-
-        <a
-          href="Career_overview.html"
-          class="home-section-link"
-        >
-          もっと探す
-          <span aria-hidden="true">→</span>
-        </a>
-
-      </div>
-
-
-      <!-- SEO用の個別体験談リンク -->
-      <div class="home-featured-stories">
-
-        <a
-          class="home-story-entry__link"
-          href="/Career_detail.html?id=6&amp;decision_id=2"
-        >
-
-          <span class="home-story-entry__topic">
-            トヨタで海外駐在を目指して
-          </span>
-
-          <span class="home-story-entry__title">
-            転職を考えたきっかけは？
-          </span>
-
-        </a>
-
-        <a
-          class="home-story-entry__link"
-          href="/Career_detail.html?id=19&amp;decision_id=4"
-        >
-
-          <span class="home-story-entry__topic">
-            日立製作所で入社3年目に社内異動
-          </span>
-
-          <span class="home-story-entry__title">
-            医療機器の開発リーダーへの異動で重視したことは？
-          </span>
-
-        </a>
-
-      </div>
-
-
-      <!-- 悩み別の検索リンク -->
-      <nav
-        id="home-search-topics"
-        aria-labelledby="home-search-topics-title"
-      >
-
-        <p id="home-search-topics-title">
-          悩みから経験談を探す
-        </p>
-
-        <ul>
-
-          <li>
-            <a href="Career_overview.html?theme=change&amp;dilemma=income">
-              年収・待遇で転職を迷う
-            </a>
-          </li>
-
-          <li>
-            <a href="Career_overview.html?theme=change&amp;dilemma=relationship">
-              人間関係で転職を迷う
-            </a>
-          </li>
-
-          <li>
-            <a href="Career_overview.html?theme=change&amp;dilemma=growth">
-              成長のために転職を迷う
-            </a>
-          </li>
-
-        </ul>
-
-      </nav>
-
-
-      <!-- ログイン済みのカード -->
-      <div
-        id="similar-stories-list"
-        class="home-story-grid"
-      ></div>
-
-      <div
-        id="similar-stories-indicators"
-        class="carousel-indicators"
-        style="display:none;"
-        aria-label="表示するカードを選択"
-      ></div>
-
-
-      <!-- 未ログイン時のプレビュー -->
-      <div
-        id="career-story-preview-area"
-        class="career-story-preview-area"
-        style="display:none;"
-      >
-
-        <div
-          id="career-story-preview-list"
-          class="home-story-grid"
-        ></div>
-
-        <div
-          id="career-story-preview-indicators"
-          class="carousel-indicators"
-          style="display:none;"
-          aria-label="表示するカードを選択"
-        ></div>
-
-        <div class="career-story-preview-cta">
-
-          <div>
-
-            <strong>
-              相手を知る。自分のことも、知ってもらう。
-            </strong>
-
-            <p>
-              登録して経歴や大切にしていることを共有すると、
-              互いを理解するきっかけになります。
-            </p>
-
-          </div>
-
-          <a
-            href="/Register.html"
-            class="home-primary-button cta-button"
-          >
-            無料登録する
-          </a>
-
-        </div>
-
-      </div>
-
-      <noscript>
-        <p>プロフィールの表示にはJavaScriptが必要です。</p>
-      </noscript>
 
     </section>
 
@@ -1185,7 +1131,7 @@
 
 
   <!-- 既存JavaScript -->
-  <script src="js/hamburgermenu.js"></script>
+  <script src="js/hamburgermenu.js?v=20261227-1"></script>
   <script src="js/home.js"></script>
   <script src="js/similar-stories.js"></script>
   <script src="js/founder-photos.js"></script>
