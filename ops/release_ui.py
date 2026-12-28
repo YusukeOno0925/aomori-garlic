@@ -145,14 +145,27 @@ def web_root():
             (root/'scripts/career_detail.py').is_file(), 'Imnormal の配信元を確認できません。')
     return root
 
+def permissions(path):
+    """更新・復元でアクセス範囲が変わらないことを比較する。"""
+    st = path.lstat()
+    acl_name = 'system.posix_acl_access'
+    acl = (os.getxattr(path, acl_name, follow_symlinks=False)
+           if acl_name in os.listxattr(path, follow_symlinks=False) else None)
+    return st.st_uid, st.st_gid, stat.S_IMODE(st.st_mode), acl
+
 def read_file(path):
     try:
         st = path.lstat()
     except FileNotFoundError:
         return None
-    require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_size <= LIMIT and
-            st.st_uid == os.geteuid() and not st.st_mode & 0o7133,
-            '所有者・権限・リンクを確認してください。 ' + path.name + ' モード ' + format(stat.S_IMODE(st.st_mode),'04o'))
+    mode = stat.S_IMODE(st.st_mode)
+    label = ' ' + path.name + ' モード ' + format(mode,'04o')
+    require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, '所有者とリンクを保護するため、単独の通常ファイルだけを更新できます。' + label)
+    require(st.st_uid == os.geteuid(), '所有者が実行ユーザーと異なります。sudo で再実行しないでください。' + label)
+    require(st.st_size <= LIMIT, 'サイズ上限を超えています。' + label)
+    # 既存の 0664 のみ追加で受け付ける。新規配置の権限やディレクトリの条件は変更しない。
+    require(mode == 0o664 or (mode & 0o7133) == 0, '対象外のファイル権限です。' + label)
+    require(st.st_gid in {os.getegid(), *os.getgroups()}, '元の所有グループを維持できません。' + label)
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, 'rb') as f:
         require(os.path.samestat(st,os.fstat(fd)), '照合中にファイルが変わりました。')
@@ -170,13 +183,26 @@ def inspect(root):
     for parent in [root,root/'css',root/'js',root/'images']:
         directory_ok(parent)
     unexpected = []
+    blocked = []
     for name in ORDER:
-        actual = file_hash(root/name)
+        try:
+            actual = file_hash(root/name)
+            if name in NEW and actual:
+                require(stat.S_IMODE((root/name).lstat().st_mode) == 0o644,
+                        '新規配置ファイルの権限が異なります。 ' + name)
+        except Stop as exc:
+            blocked.append(str(exc))
+            continue
+        except OSError as exc:
+            blocked.append('照合できません。 ' + name + ' ' + type(exc).__name__)
+            continue
         if actual not in MANIFEST[name]:
             unexpected.append(name)
         else:
             states[name] = MANIFEST[name].index(actual)
-    require(not unexpected, '基準版と異なるファイルあり。上書きしません。 ' + ', '.join(unexpected))
+    if unexpected:
+        blocked.append('基準版と異なるファイルあり。上書きしません。 ' + ', '.join(unexpected))
+    require(not blocked, ' / '.join(blocked))
     return states
 
 def request(url, local=False):
@@ -221,8 +247,11 @@ def smoke(version, local):
 
 def private_dir(path):
     path.mkdir(mode=0o700,exist_ok=True)
+    private_dir_check(path)
+
+def private_dir_check(path):
     directory_ok(path)
-    require(not path.lstat().st_mode & 0o077, '退避先の公開範囲を確認してください。')
+    require(not path.lstat().st_mode & 0o077, '退避先または一時ディレクトリの公開範囲を確認してください。')
 
 def sync_dir(folder):
     fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -246,8 +275,7 @@ def make_backup(root,backup):
                 os.chown(path, -1, group, follow_symlinks=False)
             with path.open('rb') as fd:
                 os.fsync(fd.fileno())
-        orig, saved = (root/name).lstat(), path.lstat()
-        require(file_hash(path)==MANIFEST[name][0] and orig.st_gid==saved.st_gid and orig.st_mode==saved.st_mode,
+        require(file_hash(path)==MANIFEST[name][0] and permissions(root/name)==permissions(path),
                 '退避の照合に失敗。 '+name)
 
     for folder in { (backup/p).parent for p in ORDER if p not in NEW }:
@@ -257,10 +285,12 @@ def make_backup(root,backup):
     sync_dir(backup.parent.parent)
 
 def restore_sources(backup):
+    private_dir_check(backup.parent)
+    private_dir_check(backup)
     for name in ORDER:
         if name not in NEW:
             if (backup/name).parent != backup:
-                directory_ok((backup/name).parent)
+                private_dir_check((backup/name).parent)
             require(file_hash(backup/name)==MANIFEST[name][0], '元の版を確認できません。 '+name)
 
 def write_one(root,name,data,source,dest,meta):
@@ -272,10 +302,11 @@ def write_one(root,name,data,source,dest,meta):
         sync_dir(path.parent)
         return
     require(sha(data)==MANIFEST[name][dest], '配置する内容の照合に失敗。 '+name)
-    # 同じディレクトリで作成してから置き換える。元の所有者・権限を維持。
-    fd,temp = tempfile.mkstemp(dir=str(path.parent), prefix='.ui-update-')
-    temp=Path(temp)
-    try:
+    # 0664 の一時ファイルにも、入替えまでは実行ユーザーだけがアクセスできる。
+    with tempfile.TemporaryDirectory(dir=str(path.parent),prefix='.ui-update-') as stage:
+        private_dir_check(Path(stage))
+        fd,tmp = tempfile.mkstemp(dir=stage)
+        temp=Path(tmp)
         with os.fdopen(fd,'wb') as f:
             f.write(data)
             f.flush()
@@ -289,17 +320,17 @@ def write_one(root,name,data,source,dest,meta):
             else:
                 os.fchmod(f.fileno(),0o644)
             os.fsync(f.fileno())
+        if meta is not None:
+            require(permissions(temp)==permissions(meta)==permissions(path),
+                    '元の所有者・権限を維持できません。 '+name)
+        else:
+            require(stat.S_IMODE(temp.lstat().st_mode)==0o644, '新規ファイルの権限を確認できません。 '+name)
         require(file_hash(temp)==MANIFEST[name][dest] and file_hash(path)==MANIFEST[name][source],
                 '配置直前の照合に失敗。 '+name)
         if MANIFEST[name][source]:
             os.replace(temp,path)
         else:
             os.link(temp,path)
-    finally:
-        try:
-            temp.unlink()
-        except FileNotFoundError:
-            pass
     sync_dir(path.parent)
 
 def rollback(root,backup):
@@ -339,7 +370,7 @@ def deploy(root,backup,states):
     report('画面14件の取得、照合、更新前の退避が完了。',flush=True)
     try:
         for name in ORDER:
-            write_one(root,name,package[name],0,1,None if name in NEW else root/name)
+            write_one(root,name,package[name],0,1,None if name in NEW else backup/name)
         require(web_root()==root and set(inspect(root).values())=={1},'更新後のファイル照合に失敗。')
         smoke(1,True)
         smoke(1,False)
@@ -383,8 +414,8 @@ def run(action):
                 '退避先が配信元と重なっています。')
         backup=safe/REVISION
         if action=='rollback':
-            directory_ok(safe)
-            directory_ok(backup)
+            private_dir_check(safe)
+            private_dir_check(backup)
             recover(root,backup)
         else:
             private_dir(safe)
