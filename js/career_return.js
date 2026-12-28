@@ -6,7 +6,7 @@
     const single = key => args.getAll(key).length === 1 ? args.get(key) : '';
     const positive = value => /^[1-9]\d{0,19}$/.test(value);
     const cleanTheme = value => /^[a-z0-9_-]{1,64}$/i.test(value || '') ? value : '';
-    const key = 'imnormal:reading:v1';
+
     // 遷移先はサイト内の固定ページだけ。クエリの値をURLとして使わない。
     const entries = new Map([
         ['home_header', 'browse'],
@@ -33,6 +33,9 @@
     ]);
     const cleanAnswer = value => questions.has(value) ? value : '';
     const requestedAnswer = cleanAnswer(single('answer'));
+    const pair = single('id') === '25' && single('decision_id') === '5' &&
+        single('compare') === 'consult';
+    const key = pair ? 'imnormal:reading:consult:v1' : 'imnormal:reading:v1';
     let active = null;
 
     function prepare({ id, decision_id, theme, name, title, label, answer }) {
@@ -82,6 +85,7 @@
         const { id, decision_id, theme } = info;
         const query = new URLSearchParams({ id, decision_id });
         if (theme) query.set('theme', theme);
+        if (pair) query.set('compare', 'consult');
         if (info.answer) query.set('answer', info.answer);
         if (auth) query.set('from', 'career');
         if (resume === 'register' || resume === 'login') query.set('resume', resume);
@@ -94,7 +98,7 @@
     }
 
     window.CareerReturn = Object.freeze({
-        prepare, context, requestedAnswer, source, intent,
+        prepare, context, requestedAnswer, source, intent, pair,
         question: key => questions.get(key) || '',
         authURL: (kind, via) => link(kind, '', via),
         destination: kind => link('', kind),
@@ -112,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const signup = !!document.getElementById('register-form');
     const action = signup ? '無料登録' : 'ログイン';
-    const title = action + 'して続きを読む';
+    const title = action + (route.pair ? 'して2人の答えを読む' : 'して続きを読む');
     const card = panel.parentElement;
     panel.querySelector('a').href = route.backURL();
     const other = card.querySelector('.register-login-link a, .login-register-link a');
@@ -146,6 +150,17 @@ document.addEventListener('DOMContentLoaded', () => {
         ? action + '後は「' + question + '」の答えから読めます。'
         : action + '後に、同じ体験談に戻ります。';
 
+    if (route.pair) {
+        panel.querySelector('a').textContent = '2人の読み比べに戻る';
+        panel.querySelector('span').textContent = 'コンサル転職を選んだ2人の体験談';
+        heading.hidden = false;
+        heading.textContent = story.label || ({
+            unexpected_result: '転職後に想定外だったことは？',
+            result_text: '転職して、実際どうなった？',
+            same_choice_answer: '今なら、同じ選択をする？'
+        })[story.answer] || '転職したあと、どうなった？';
+        panel.querySelector('p').textContent = action + '後に、選んだ質問への2人の回答を読み比べられます。';
+    }
     card.querySelector('button[type="submit"]').textContent = title;
     document.body.classList.add('story-auth-page');
     panel.hidden = false;

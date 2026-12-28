@@ -129,6 +129,202 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. LOGIN STATUS
     // ============================================================
   
+    // 2人の比較はこの組み合わせに限定。URLから別の取得先は組み立てない。
+    async function compareConsulting() {
+      const route = window.CareerReturn;
+      const root = one('main.career-detail-page');
+      const questions = [
+        ['unexpected_result', '転職後に想定外だったことは？'],
+        ['result_text', '転職して、実際どうなった？'],
+        ['same_choice_answer', '今なら、同じ選択をする？']
+      ];
+      const people = [
+        { uid: 25, did: 5, name: 'BcCC', before: '自動車メーカー', heading: '何をつくるか決める側に移りたい' },
+        { uid: 17, did: 3, name: 'aomori_garlic', before: '日立製作所', heading: '収入を上げたい' }
+      ];
+      function element(tag, cls, value) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (value) n.textContent = value;
+        return n;
+      }
+      function link(label, href, cls) {
+        const a = element('a', cls, label);
+        a.href = href;
+        return a;
+      }
+      const back = link('体験談一覧に戻る', '/Career_overview.html?theme=change', 'pair-back');
+      const href = p => '/Career_detail.html?id=' + p.uid + '&decision_id=' + p.did;
+      const view = member ? 'member' : 'guest';
+      // 回答の存在はゲスト向けフラグだけで確認。会員用の本文は認証済みの応答に限定。
+      function readPerson(p, body) {
+        if (!visible(body) || body.view_scope !== view ||
+            String(body.user_id) !== String(p.uid) || body.name !== p.name ||
+            yes(body.hide_company) || yes(body.is_sample) || yes(body.is_dummy)) return null;
+        const matches = list(body.career_decisions).filter(d => String(d.id) === String(p.did));
+        const d = matches[0];
+        if (matches.length !== 1 || !visible(d) || yes(d.hide_company) ||
+            yes(d.company_is_private) || yes(d.is_sample) || yes(d.is_dummy) ||
+            d.decision_type !== '転職' || !publicText(d.title).includes('コンサル') ||
+            !publicText(d.company_name).includes(p.before)) return null;
+        const dilemma = publicText(d.dilemma_text);
+        const priority = publicText(d.priority_text);
+        if (!dilemma || !priority) return null;
+        const first = s => cut(s.match(/^.*?[。！？]/u)?.[0] || s, 108);
+        const values = new Map();
+        const listed = listKeys => Array.isArray(d.available_sections) && listKeys.every(k=>d.available_sections.includes(k));
+        for (const [key] of questions) {
+          if (member) {
+            if (text(d[key])) {
+              const answer = [text(d[key])];
+              if (key === 'same_choice_answer' && text(d.same_choice_reason)) answer.push(text(d.same_choice_reason));
+              values.set(key, answer);
+            }
+          } else if (listed([key])) values.set(key, null);
+        }
+        return { ...p, dilemma: first(dilemma), priority: first(priority), values };
+      }
+      function unavailable() {
+        head('読み比べ｜Imnormal', '');
+        const block = element('section','pair-off');
+        block.append(element('h1','','今は2人の体験談を並べて表示できません'),
+          element('p','','それぞれの体験談で、現在公開されている内容を確認できます。'),
+          link('1人目の体験談',href(people[0])),link('2人目の体験談',href(people[1])), back);
+        root.replaceChildren(block);
+        track('career_compare_unavailable');
+      }
+      const first = readPerson(people[0],data);
+      if (!first || !route?.pair) return unavailable();
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 7500);
+      let other;
+      try {
+        const response = await fetch('/career-detail/17' + (member ? '/member' : ''), {
+          headers, cache:'no-store', credentials:member ? 'include' : 'omit', signal:stop.signal
+        });
+        if (response.ok) other = readPerson(people[1],await response.json());
+      } catch { /* 片方だけで比較を表示しない */ }
+      finally { clearTimeout(timer); }
+      if (!other) return unavailable();
+      const cards = [first,other];
+      const choices = questions.filter(([k])=>cards.every(person=>person.values.has(k)));
+      const title = 'コンサル転職を選んだ2人の迷いとその後';
+      head(title + '｜Imnormal', '自動車メーカーと日立製作所で働いていた2人が何に迷い、何を優先したのか。');
+      const main = element('article','pair-reader');
+      const tag = element('p','pair-kicker','Imnormal 運営メンバーの体験談');
+      const heading = element('h1','','同じコンサル転職。何を優先した？');
+      const intro = element('p','pair-lead','今の会社で別の仕事に移るか、働きやすい職場を離れるか。2人が迷った理由を比べてみてください。');
+      main.append(tag,heading,intro);
+      const bios = element('div','pair-cols');
+      for (const p of cards) {
+        const col = element('section','pair-bio');
+        col.append(element('p','pair-owner',p.before + '　' + p.name + ' さん'),
+          element('h2','',p.heading),
+          element('h3','','迷っていたこと'), element('p','',p.dilemma),
+          element('h3','','大切にしたこと'),element('p','',p.priority),
+          link('この人の体験談を読む',href(p),'pair-deep'));
+        bios.append(col);
+      }
+      main.append(bios);
+      root.classList.add('pair-page');
+      root.replaceChildren(back,main);
+      window.addEventListener('pageshow',e=>{ if (e.persisted) location.reload(); });
+      // 比較は単独の体験談の表示や閲覧数に加算しない。
+      track('career_compare_view', { common_questions:choices.length });
+      const box = element('section','pair-box');
+      main.append(box);
+      const boxTitle = element('h2','',member?'転職したあとの、2人の答え':'転職を選んだ、その後は？');
+      box.append(boxTitle);
+      if (!choices.length) {
+        box.append(element('p','','今は2人に共通する回答がありません。それぞれの体験談をご覧ください。'));
+        track('career_compare_no_answer');
+        return;
+      }
+      const wasMissing = q.has('answer') && !choices.some(([key])=>key===requestedAnswer);
+      const selected = choices.find(([key])=>key===requestedAnswer) || choices[0];
+      if (wasMissing) {
+        box.append(element('p','pair-notice','指定の質問は現在比較できません。ほかの質問を表示しています。'));
+        track('career_compare_question_missing');
+      }
+      const buttons = element('div','pair-buttons');
+      buttons.setAttribute('role','group');
+      buttons.setAttribute('aria-label','読み比べる質問');
+      const output=element('div','');
+      output.id='pair-answers';
+      box.append(buttons,output);
+      let cta,login;
+      if (!member) {
+        const actions=element('div','pair-actions');
+        cta=link('無料登録して2人の答えを読む','Register.html','pair-signup');
+        cta.id='pair-register';
+        login=link('登録済みの方はログイン','Login.html','pair-login');
+        login.id='pair-login';
+        actions.append(cta,login);
+        box.append(element('p','pair-terms','選んだ質問の回答は無料会員限定です。職歴の入力や投稿は不要です。'),actions);
+      }
+      const base = new URL(location.href);
+      for (const key of ['resume','via','answer']) base.searchParams.delete(key);
+      const setQuestion = ([key,label],manual=false) => {
+        for (const b of buttons.children) b.setAttribute('aria-pressed',String(b.dataset.pairKey===key));
+        if (manual || q.has('answer')) base.searchParams.set('answer',key);
+        history.replaceState(history.state,'',base.pathname+base.search+base.hash);
+        if (manual) track('career_compare_select',{answer_key:key});
+        if (member) {
+          const list = element('div','pair-cols');
+          for (const p of cards) {
+            const section=element('section','pair-response');
+            section.append(element('h3','',p.name+' さん'));
+            for (const v of p.values.get(key)) section.append(element('p','',v));
+            section.append(link('体験談を最初から読む',href(p),'pair-deep'));
+            list.append(section);
+          }
+          output.replaceChildren(element('h3','pair-question',label),list);
+          output.dataset.answer=key;
+        } else {
+          route.prepare({id,decision_id:wanted,theme,title,label,answer:key,name:''});
+          cta.href=route.authURL('register');
+          login.href=route.authURL('login');
+          const register=one('header .header-register-btn');
+          if (register) register.href=cta.href;
+          const inLink=one('#login-button');
+          if (inLink) inLink.href=login.href;
+        }
+      };
+      for (const pair of choices) {
+        const b=element('button','',pair[1]);
+        b.type='button';
+        b.dataset.pairKey=pair[0];
+        b.addEventListener('click',()=>{ if(b.getAttribute('aria-pressed')!=='true') setQuestion(pair,true); });
+        buttons.append(b);
+      }
+      setQuestion(selected);
+      if (!member) {
+        document.addEventListener('click',e=>{
+          const a=e.target.closest('a[href*="Register.html"]');
+          if (a) track('signup_cta_click',{cta_location:a===cta?'comparison':'comparison_header',answer_key:route.context().answer});
+        });
+        if (resume) box.prepend(element('p','pair-notice','ログイン状態を確認できません。登録済みの場合はログインしてください。'));
+      }
+      if (resume || (!wasMissing && requestedAnswer)) {
+        box.tabIndex=-1;
+        requestAnimationFrame(()=>{box.scrollIntoView({block:'start',behavior:'instant'});box.focus({preventScroll:true});});
+      }
+      if (window.IntersectionObserver) {
+        const observe=(node,event,params)=>{
+          const o=new IntersectionObserver(entries=>{
+            if (entries.some(e=>e.isIntersecting)) {o.disconnect();track(event,params());}
+          },{threshold:0.01});
+          o.observe(node);
+        };
+        if (!member) observe(cta,'career_compare_cta_view',()=>({answer_key:route.context().answer}));
+        else observe(output,'career_compare_answers_view',()=>({answer_key:output.dataset.answer}));
+        if (member && resume && !wasMissing) {
+          observe(output,'career_story_resume',()=>({resume_path:resumePath,resume_source:resume,
+            answer_key:output.dataset.answer,section:'pair-answers'}));
+        }
+      }
+    }
+
     async function loggedIn() {
       try {
         const r = await fetch(
@@ -183,6 +379,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       try {
         window.gtag?.('event', event, {
           page_type: 'career_detail',
+          ...(window.CareerReturn?.pair ? { reading_mode: 'comparison' } : {}),
           career_id: id,
           decision_id: story?.id || '',
           theme,
@@ -490,6 +687,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       // 描画
       // ----------------------------------------------------------
   
+      if (window.CareerReturn?.pair) {
+        await compareConsulting();
+        return;
+      }
+
       profile();
   
       journey();
@@ -517,6 +719,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       layouts();
   
       connectReading();
+      if (story && ((id === '25' && String(story.id) === '5') || (id === '17' && String(story.id) === '3'))) {
+        const compare = document.createElement('a');
+        compare.className = 'pair-invite';
+        compare.href = '/Career_detail.html?id=25&decision_id=5&compare=consult';
+        compare.textContent = 'コンサルへ転職した2人の迷いと、その後を比べる';
+        compare.addEventListener('click', () => track('career_compare_open', { entry_point: 'detail' }));
+        el('turning-list').after(compare);
+      }
+      if (id === '225' && data.name === 'tokyo_stride') {
+        const badge = document.createElement('p');
+        badge.className = 'pair-sample';
+        badge.textContent = 'サンプル事例（架空の人物）';
+        el('decision-hero').before(badge);
+      }
   
   
       // ----------------------------------------------------------
@@ -2236,7 +2452,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       // ----------------------------------------------------------
   
       if (!resume) {
-        if (!wall.hidden && requestedAnswer && wall.dataset.answer === requestedAnswer) {
+        if (member && requestedAnswer) {
+          const picked = Array.from(el('answers').children).find(section => section.dataset.part === requestedAnswer);
+          if (picked) requestAnimationFrame(() => {
+            picked.style.scrollMarginTop = 'calc(var(--header-height, 78px) + 14px)';
+            picked.scrollIntoView({block:'start',behavior:'instant'});
+            picked.tabIndex = -1;
+            picked.focus({preventScroll:true});
+          });
+        } else if (!wall.hidden && requestedAnswer && wall.dataset.answer === requestedAnswer) {
           requestAnimationFrame(() => {
             wall.scrollIntoView({ block: 'start', behavior: 'instant' });
             wall.querySelector('input:checked')?.focus({ preventScroll: true });

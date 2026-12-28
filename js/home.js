@@ -17,6 +17,9 @@
         initializeHomeConsultationCards();
 
         initializeHeroDecisionStart();
+        document.querySelector('[data-pair-entry="home"]')?.addEventListener('click', () => {
+            window.gtag?.('event','career_compare_open',{entry_point:'home'});
+        });
 
         initializeDilemmaAnalytics();
 

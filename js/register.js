@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ...(context
             ? {
                 career_id: context.id,
+                ...(route.pair ? { reading_mode: 'comparison' } : {}),
                 decision_id: context.decision_id,
                 ...(context.answer ? { answer_key: context.answer } : {})
               }

@@ -302,6 +302,13 @@ document.addEventListener('DOMContentLoaded', () => {
       filters
     );
   
+    if (change) {
+      const comparison = el('a', 'pair-invite', '同じコンサル転職、違う決め手。2人を読み比べる');
+      comparison.href = '/Career_detail.html?id=25&decision_id=5&compare=consult&theme=change';
+      comparison.addEventListener('click', () =>
+        window.gtag?.('event','career_compare_open',{entry_point:'overview'}));
+      box.append(comparison);
+    }
     root.prepend(box);
   
     root.querySelector(
@@ -864,7 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = el(
         'strong',
         '',
-        r.name
+        String(r.id) === '225' && r.name === 'tokyo_stride' ? r.name + '（サンプル）' : r.name
       );
   
       const info = el(
