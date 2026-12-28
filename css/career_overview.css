@@ -364,6 +364,21 @@ main.career-overview-page {
   font-size:12px;
 }
 
+.career-overview-page .co-featured a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  white-space: nowrap;
+}
+
+.co-meta .co-source {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .co-meta b {
   flex:none;
   display:grid;

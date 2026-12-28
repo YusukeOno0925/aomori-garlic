@@ -282,12 +282,26 @@ document.addEventListener('DOMContentLoaded', () => {
       id('career-search-panel').hidden = true;
     }
   
-    title.textContent = 'キャリアの体験談';
+    title.textContent = change ? '転職するか迷ったら' : '転職・社内異動の体験談';
   
     top.append(title, count);
 
     const note = id('career-overview-lead');
     note.classList.add('reading-note');
+
+    // 通常一覧では、同じ人に複数の決断があっても目的の記事へ直接案内する。
+    const featured = note.querySelector('.co-featured');
+    for (const a of note.querySelectorAll('.co-featured a')) {
+      const q = new URL(a.href).searchParams;
+      a.addEventListener('click', e => {
+        if (plain(e)) save(a);
+        track('career_story_click', {
+          career_id:Number(q.get('id')), decision_id:Number(q.get('decision_id')),
+          list_page:page, dilemma_group:group, decision_path:'change',
+          link_position:'overview_lead'
+        });
+      });
+    }
   
     bar.append(
       change ? select : keyword,
@@ -371,15 +385,27 @@ document.addEventListener('DOMContentLoaded', () => {
         ]
       ],
   
-      '3:c4573fa7': [
+      '5:a8dd4449': [
+        '自動車メーカーからコンサルへ',
+        [
+          '迷い',
+          '顧客の声を聞く仕事へ。社内の企画部門に移るか、転職するか。'
+        ],
+        [
+          '行動',
+          '上司に異動を相談しながら、転職活動も進めた。'
+        ]
+      ],
+
+      '3:240a23c8': [
         '日立製作所からコンサルへ',
         [
           '迷い',
           '居心地の良い職場を離れてまで、\n収入を優先していいのか。'
         ],
         [
-          '決め手',
-          '家族のために収入を上げたい。\nITの経験を活かせることも重視した。'
+          '判断軸',
+          '収入を上げたい。これまでのIT経験も活かしたい。'
         ]
       ],
   
@@ -413,7 +439,17 @@ document.addEventListener('DOMContentLoaded', () => {
        09. 投稿内容の変更確認
     ========================================== */
   
-    function edited(r, d, raw) {
+    // 作成時の記録と照合した投稿だけを区別する。別の決断や別人には引き継がない。
+    const examples = new Map([
+      ['225:262', 'tokyo_stride'], ['227:263', 'mika_canvas'],
+      ['228:264', 'blueprint_days'], ['230:266', 'mellow_canvas'],
+      ['231:267', 'urban_scope'], ['232:268', 'soft_window'],
+      ['233:269', 'green_route'], ['234:270', 'clear_note'],
+      ['235:271', 'north_signal'], ['236:272', 'bright_lens'],
+      ['237:273', 'deep_stride'], ['238:274', 'calm_field']
+    ]);
+
+    function editionKey(r, d, raw) {
       const source = [
         r.id,
         d.id,
@@ -444,10 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ) >>> 0;
       }
   
-      return edits[
-        d.id + ':' +
-        hash.toString(16).padStart(8, '0')
-      ];
+      return d.id + ':' + hash.toString(16).padStart(8, '0');
     }
   
   
@@ -705,9 +738,20 @@ document.addEventListener('DOMContentLoaded', () => {
           ? 1
           : 2;
   
-      const edit = rank
-        ? null
-        : edited(r, d, raw);
+      const key = rank ? '' : editionKey(r, d, raw);
+      const edit = edits[key];
+      const pair = r.id + ':' + d.id;
+      const example = !rank && examples.get(pair) === name;
+      const member =
+        (pair === '17:3' && name === 'aomori_garlic' && key === '3:240a23c8') ||
+        (pair === '25:5' && name === 'BcCC' && key === '5:a8dd4449');
+
+      // 「恵まれた人間関係を手放すか」も含める。主分類・並び順の元データは変更しない。
+      if (change && /職場の居心地|一緒に働く人/.test(
+        [d.title, d.dilemma_text, d.priority_text, d.trigger_text].map(clean).join(' ')
+      )) {
+        tags.add('relationship');
+      }
   
       const badge = route === 'stay'
         ? '残った'
@@ -776,6 +820,8 @@ document.addEventListener('DOMContentLoaded', () => {
         primary,
         tags,
         rank,
+        member,
+        example,
         edit,
         story,
         badge,
@@ -898,6 +944,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
   
         meta.append(name, info);
+        if (r.member || r.example) {
+          const byline = el('span', 'co-source', r.member ? '運営メンバーの実体験' : '参考例（サンプル）');
+          byline.id = 'co-source-' + index;
+          meta.append(byline);
+          a.setAttribute('aria-describedby', byline.id);
+        }
   
         copy.append(head, meta);
   
@@ -957,7 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => {
         marker.hidden = true;
         cta.append(marker);
       }
-      cta.append(r.story ? '体験談を読む' : 'プロフィールを見る');
+      cta.append(r.example ? '参考例を読む' : r.story ? '体験談を読む' : 'プロフィールを見る');
 
       const arrow = el('span', '', '→');
       arrow.setAttribute('aria-hidden', 'true');
@@ -1036,39 +1088,52 @@ document.addEventListener('DOMContentLoaded', () => {
        20. SEO用タイトル・description
     ========================================== */
   
+    // 検索結果と画面で同じ問いを扱う。個人の情報や会員向け回答は含めない。
     const topics = {
-      income:[
-        '年収・待遇で転職するか迷うときに｜経験者の迷いと判断軸',
-        '収入を上げたい一方で、今の職場の人間関係や次の役割も大切にしたい。経験者が何に迷い、何を重視したかを読み比べられます。'
+      '': [
+        '転職するか迷ったら',
+        '転職するか迷ったら｜残る・異動する・転職する人の判断基準',
+        '今の職場に残したいものと、次の仕事で変えたいことを一つずつ挙げてみてください。転職した人、社内異動を選んだ人、今の会社に残った人の選択を比べられます。',
+        '転職せずに、今の会社で変えられることはありますか？'
       ],
-  
-      relationship:[
-        '人間関係で転職するか迷うときに｜経験者の迷いと判断軸',
-        '仕事内容にはやりがいがあっても、上司やチームとの関係で環境を変えたいことがあります。経験者が迷った選択肢と、重視した職場のあり方を比べられます。'
+      income: [
+        '年収のために転職するか',
+        '年収を上げるために転職するか｜給料と人間関係で迷ったとき',
+        '収入を上げたい。でも一緒に働く人には恵まれている。今の会社で昇給を待つ場合と転職する場合で、何を得て何を手放すか。実際の迷いと判断軸を読めます。',
+        '今の会社で希望の年収に届くのは、いつですか？'
       ],
-  
-      growth:[
-        '成長のために転職するか迷うときに｜残留・異動と比べた判断軸',
-        '会社を変えて経験を広げるか、今の会社で専門性や役割を深めるか。経験者が得たいと思った経験と、選択で重視したことを読み比べられます。'
+      relationship: [
+        '人間関係と転職の迷い',
+        '人間関係がいい職場を辞めるか迷うとき｜転職と残留の判断軸',
+        '人間関係はいいのに、今の職場を辞めたい。収入や仕事内容を変えるために、信頼できる上司や同僚と離れるか。職場の人間関係が選択にどう影響したかを読めます。',
+        '今の上司や同僚と離れても、変えたいことは何ですか？'
       ],
-  
-      workstyle:[
-        '働き方で転職するか迷うときに｜経験者の迷いと判断軸',
-        '仕事内容への満足と、時間・場所・生活との両立。転職や社内異動を考えた経験者の、迷いと判断軸を探せます。'
+      growth: [
+        '社内異動か、転職か',
+        '成長するなら社内異動か転職か｜やりたい仕事に近づくための選択',
+        '社内公募や上司への異動相談と、社外への転職。次にどんな仕事を任されたいか、今の会社で実現できるか。成長の機会を求めた人の迷いと行動を比べられます。',
+        '次に任されたい仕事は、社内のどの部署ならできますか？'
       ],
-  
-      role:[
-        '仕事内容で転職するか迷うときに｜経験者の迷いと判断軸',
-        '今の専門性を深めるか、役割を変えるか。転職と社内異動などを比べた経験者が、仕事内容について何を重視したかを探せます。'
+      workstyle: [
+        '働き方を変えるには',
+        '働き方で転職するか迷うときに｜時間と場所の選び方',
+        '仕事内容への満足と、時間・場所・生活との両立。転職や異動を考えた人が、働き方の何を重視したかを探せます。',
+        '勤務時間と働く場所、どちらを変えると生活が楽になりますか？'
       ],
-  
-      stability:[
-        '会社の安定と将来性で迷うときに｜経験者のキャリア選択',
-        '今の会社に残るか、新しい環境へ進むか。将来への不安を感じた経験者が、どんな経験やスキルを重視したかを探せます。'
+      role: [
+        '仕事内容を変えたいとき',
+        '仕事内容を変えたいとき｜転職と社内異動の迷い',
+        '専門性を深めるか、新しい役割を担うか。転職と社内異動などを比べた人が仕事内容の何を重視したかを探せます。',
+        '今の仕事のうち、次の職場でも続けたいのはどの部分ですか？'
+      ],
+      stability: [
+        '会社の将来が不安なとき',
+        '会社の安定と将来性で迷うときに｜転職と残留の判断軸',
+        '今の会社に残るか、新しい環境へ進むか。将来に不安を感じた人がどんな経験やスキルを重視したかを探せます。',
+        '今の部署がなくなっても、ほかの職場で活かせる経験は何ですか？'
       ]
     };
-  
-  
+
     /* ==========================================
        21. URL・SEO情報の同期
     ========================================== */
@@ -1109,13 +1174,15 @@ document.addEventListener('DOMContentLoaded', () => {
         ]({}, '', u);
       }
   
-      const topic = topics[group];
-  
-      const t = change
-        ? topic?.[0] ||
-          '転職するか迷う・不安なときに｜経験者の選択と判断軸を比べる'
-        : base.replace(/ - Career GPS$/, '');
-  
+      const topic = topics[group] || topics[''];
+      if (featured) featured.hidden = !!theme || !!local() || n > 1 || !total;
+      if (change) {
+        title.textContent = topic[0];
+        note.textContent = topic[3] + ' 迷いと判断軸は登録なしで読めます。';
+      }
+
+      const t = change ? topic[1] : base.replace(/ - Career GPS$/, '');
+
       document.title =
         t +
         (
@@ -1131,14 +1198,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ? '体験談一覧の' + n + 'ページ目。'
             : ''
         ) +
-        (
-          change
-            ? topic?.[1] ||
-              '転職するか、今の会社に残るか、社内異動するか。経験者が何に迷い、何を重視したのかを読み比べられます。'
-            : desc
-        );
-  
-  
+        (change ? topic[2] : desc);
+
       /* canonical設定 */
   
       const c =
@@ -1547,6 +1608,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
   
   
+      // 該当する実体験をページ分割前に優先。ほかの投稿同士の順序は保つ。
+      if (change) {
+        hits.sort((a, b) => Number(b.member) - Number(a.member));
+      }
+
       /* ページ番号補正 */
   
       page = Math.max(

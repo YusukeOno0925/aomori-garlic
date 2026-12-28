@@ -766,6 +766,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       // ----------------------------------------------------------
       // 公開情報のみSEOに反映
       // ----------------------------------------------------------
+
+      // 学歴取得後に display() が再実行されるため、最初の書き換え前に一度だけ照合する。
+      // 旧テンプレートや公開状態・記事が変わった場合は従来どおり公開APIから生成する。
+      const canonical = index
+        ? 'https://www.imnormal.jp/Career_detail.html?id=' + id + '&decision_id=' + d.id
+        : '';
+      const title = label + '｜Career GPS';
+      const summary = el('detail-meta-description').content;
+      const serverDescription =
+        index && wanted && company &&
+        el('detail-canonical').getAttribute('href') === canonical &&
+        el('detail-og-url').content === canonical &&
+        document.title === title && el('detail-og-title').content === title &&
+        el('detail-og-description').content === summary &&
+        publicText(summary);
   
       function display(schools = '') {
         if (!index) {
@@ -801,17 +816,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           180
         );
   
-        const canonical =
-          'https://www.imnormal.jp/Career_detail.html?id=' +
-          id +
-          '&decision_id=' +
-          d.id;
-  
-        head(
-          label + '｜Career GPS',
-          description,
-          canonical
-        );
+        head(title, serverDescription || description, canonical);
       }
   
   
