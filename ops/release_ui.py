@@ -14,6 +14,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REVISION = 'e5ec9c4f110525839b68d872c5800d2dfa64457c'
@@ -184,10 +185,23 @@ def request(url, local=False):
            '--header','Cache-Control: no-cache','-w','\n%{http_code} %{content_type}']
     if local:
         cmd.extend(['--resolve', HOST+':443:127.0.0.1'])
-    p = subprocess.run(cmd+[url],capture_output=True,timeout=18)
-    content,sep,result = p.stdout.rpartition(b'\n')
+    # GitHub の固定ファイルの取得中だけ、一時障害を再試行。前の応答は混ぜない。
+    delays = (0, 1, 2, 4) if not local and url.startswith(RAW) else (0,)
+    for delay in delays:
+        if delay:
+            time.sleep(delay)
+        p = subprocess.run(cmd+[url],capture_output=True,timeout=18)
+        content,sep,result = p.stdout.rpartition(b'\n')
+        code = result[:3] if sep and result[:3].isdigit() else b'000'
+        if p.returncode == 0 and code == b'200':
+            break
+        if p.returncode not in (6,7,18,28,52,55,56) and not (
+            p.returncode == 0 and code in (b'408',b'429',b'500',b'502',b'503',b'504')
+        ):
+            break
     require(p.returncode == 0 and sep and len(content)<=LIMIT and result.startswith(b'200 '),
-            'HTTPSで取得できません。 ' + url.split('/')[2] + ' / ' + url.rsplit('/',1)[-1])
+            'HTTPSで取得できません。 ' + url.split('/')[2] + ' / ' + url.rsplit('/',1)[-1]
+            + ' HTTP ' + code.decode('ascii') + ' curl ' + str(p.returncode))
     return content, result[4:].split(b';')[0].lower()
 
 def candidate(name):
