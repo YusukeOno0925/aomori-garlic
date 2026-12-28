@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.gtag?.('event', event, {
           signup_source: context
             ? 'career_detail'
-            : 'other',
+            : route?.source || 'other',
   
           ...(context
             ? {

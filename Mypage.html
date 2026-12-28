@@ -11,17 +11,17 @@
     >
 
     <title>
-        My Page | 今の自分と次の選択を整理する - インノーマル
+        マイページ | 今の自分と次の選択を整理する - インノーマル
     </title>
 
     <meta
         name="description"
-        content="現在地、今の迷い、これまでの意思決定、キャリアの歩み、これから向かいたい方向を整理するMy Page。"
+        content="現在地、今の迷い、これまでの意思決定、キャリアの歩み、これから向かいたい方向を整理するマイページ。"
     >
 
     <meta
         property="og:title"
-        content="My Page - インノーマル"
+        content="マイページ - インノーマル"
     >
 
     <meta
@@ -51,7 +51,11 @@
 
     <link
         rel="stylesheet"
-        href="css/mypage.css?v=20261228-2"
+        href="css/imnormal-journal.css?v=20261228-2"
+    >
+    <link
+        rel="stylesheet"
+        href="css/mypage.css?v=20261228-4"
     >
 
     <link
@@ -62,81 +66,58 @@
 </head>
 
 
-<body>
+<body data-imnormal-journal class="member-page">
 
 
     <!-- =====================================================
          HEADER
          ===================================================== -->
 
-    <header>
+    <header class="gps-header">
+    <div class="header-content">
 
-        <div class="header-content">
+      <a href="Home.html" class="logo-link" aria-label="Imnormal（インノーマル） ホーム">
+        <img src="images/company-logo.jpg" width="64" height="64" class="logo-image" alt="">
+        <span class="logo">インノーマル</span>
+      </a>
 
-            <a
-                href="Home.html"
-                class="logo-link"
-            >
+      <nav class="journal-nav" aria-label="ショートカット">
+        <a href="/Career_overview.html"><img src="images/career-icon.png" width="18" height="18" alt="">体験談を探す</a>
+        <a href="Home.html#home-consultation-members"><img src="images/icon-community.png" width="18" height="18" alt="">経験者に相談</a>
+        <a href="/Mypage.html" aria-current="page"><img src="images/mypage-icon.png" width="18" height="18" alt="">マイページ</a>
+      </nav>
 
-                <img
-                    src="images/company-logo.jpg"
-                    alt="インノーマルのロゴ"
-                    class="logo-image"
-                >
+      <div class="login-button-container">
+        <a
+          href="Login.html"
+          id="login-button"
+          class="login-button"
+          style="display:none;"
+        >
+          ログイン
+        </a>
 
-                <span
-                    class="logo"
-                    aria-label="インノーマル"
-                >
-                    インノーマル
-                </span>
+        <a
+          href="#"
+          id="logout-button"
+          class="login-button"
+          style="display:none;"
+        >
+          ログアウト
+        </a>
+      </div>
 
-            </a>
+      <button
+        type="button"
+        class="hamburger-menu"
+        aria-label="メニューを開閉"
+        aria-controls="main-menu"
+      >
+        ☰
+      </button>
 
-
-            <p class="lead-text">
-                〜キャリアの未来を共に創る〜
-            </p>
-
-
-            <div class="login-button-container">
-
-                <a
-                    href="/Register.html"
-                    class="header-register-btn"
-                >
-                    新規登録
-                </a>
-
-                <a
-                    href="Login.html"
-                    id="login-button"
-                    class="login-button"
-                    style="display:none;"
-                >
-                    ログイン
-                </a>
-
-                <a
-                    href="#"
-                    id="logout-button"
-                    class="login-button"
-                    style="display:none;"
-                >
-                    ログアウト
-                </a>
-
-            </div>
-
-
-            <div class="hamburger-menu">
-                ☰
-            </div>
-
-        </div>
-
-    </header>
-
+    </div>
+  </header>
 
 
     <!-- =====================================================
@@ -196,7 +177,7 @@
                             alt="マイページアイコン"
                         >
 
-                        My Page
+                        マイページ
 
                     </a>
 
@@ -241,7 +222,6 @@
     </aside>
 
 
-
     <!-- =====================================================
          MY CAREER GPS
          ===================================================== -->
@@ -257,87 +237,27 @@
 
 
             <div class="mypage-hero__main">
-
-
-                <p class="section-kicker">
-                    MY CAREER GPS
-                </p>
-
-
-                <h1>
-
-                    いまの自分と、<br>
-
-                    次の分岐を整理する。
-
-                </h1>
-
-
-                <p class="mypage-hero__lead">
-
-                    これまでの経歴だけではなく、
-
-                    <br>
-
-                    今どこにいて、
-                    何に迷い、
-                    次に何を大切にしたいのか。
-
-                    <br>
-
-                    あなた自身のCareer GPSを
-                    ここで整理します。
-
-                </p>
-
-
+                <p class="section-kicker">MY CAREER GPS</p>
+                <h1>マイページ</h1>
+                <p class="mypage-hero__lead">これまでの仕事や転職のきっかけを振り返り、次の仕事で大切にしたいことを整理できます。</p>
                 <div class="mypage-hero__actions">
-
-                    <button
-                        type="button"
-                        id="edit-button-top"
-                        class="mypage-primary-button"
-                    >
-                        Career GPSを編集する
-
-                        <span aria-hidden="true">
-                            →
-                        </span>
-                    </button>
-
-
-                    <button
-                        type="submit"
-                        id="save-button-top"
-                        class="mypage-primary-button"
-                        style="display:none;"
-                    >
-                        変更を保存する
-                    </button>
-
+                    <button type="button" id="edit-button-top" class="mypage-primary-button"
+                            aria-controls="profile-editor" aria-expanded="false" disabled>プロフィールを編集</button>
+                    <a id="browse-stories" href="Career_overview.html">体験談を探す <span aria-hidden="true">→</span></a>
                 </div>
-
+                <p id="browse-before-editing" hidden>
+                    <a href="Career_overview.html">入力せずに体験談を見る <span aria-hidden="true">→</span></a>
+                </p>
             </div>
 
+            <nav id="member-discovery" class="mypage-hero__side" aria-labelledby="discovery-title" hidden>
+                <h2 id="discovery-title">今の迷いに近い体験談</h2>
+                <a href="Career_overview.html?theme=change&amp;dilemma=growth">今の職場で成長できるか</a>
+                <a href="Career_overview.html?theme=change&amp;dilemma=income">年収や待遇をどう考えるか</a>
+                <a href="Career_overview.html?theme=change&amp;dilemma=relationship">人間関係で転職するべきか</a>
+            </nav>
 
-
-            <!-- =============================================
-                 CURRENT POSITION
-                 ============================================= -->
-
-            <div class="mypage-hero__side">
-
-
-                <p class="mypage-hero__side-kicker">
-                    CURRENT POSITION
-                </p>
-
-
-                <h2>
-                    いまの現在地
-                </h2>
-
-
+            <div id="member-position" class="mypage-hero__side" hidden>
                 <div class="mypage-current-position">
 
 
@@ -392,7 +312,7 @@
                         <div>
 
                             <span>
-                                Role
+                                役割数
                             </span>
 
                             <strong id="career-role-count">
@@ -405,7 +325,7 @@
                         <div>
 
                             <span>
-                                Decision
+                                振り返り
                             </span>
 
                             <strong id="career-decision-count">
@@ -420,7 +340,6 @@
                 </div>
 
 
-
                 <!-- =========================================
                      Completion
                      ========================================= -->
@@ -431,7 +350,7 @@
                     <div class="mypage-gps-progress__header">
 
                         <span>
-                            Career GPS
+                            プロフィール入力率
                         </span>
 
                         <strong id="profile-completion">
@@ -457,6 +376,761 @@
 
         </section>
 
+        <!-- =================================================
+             EDITOR
+             ================================================= -->
+
+        <section
+            id="profile-editor" tabindex="-1" aria-labelledby="edit-title"
+            class="mypage-editor"
+            hidden
+        >
+
+
+            <div class="mypage-editor__header">
+
+
+                <div>
+
+                    <p class="section-kicker">
+                        EDIT PROFILE
+                    </p>
+
+                    <h2 id="edit-title">
+                        プロフィールを編集
+                    </h2>
+
+                    <p>
+                        学校名・会社名は、それぞれ非公開にできます。
+                    </p>
+
+                </div>
+
+
+                <div class="editor-controls">
+                    <button type="button" id="close-editor-button" class="mypage-editor-close">保存せず閉じる</button>
+                    <button type="button" id="save-button-top" class="mypage-primary-button"
+                            style="display:none;">変更を保存する</button>
+                </div>
+
+
+            </div>
+
+
+            <!-- =============================================
+                 TAB MENU
+                 ============================================= -->
+
+            <div class="tab-menu">
+
+
+                <button
+                    type="button"
+                    class="tab-link active"
+                    data-tab="tab-basic"
+                >
+                    プロフィール・経歴
+                </button>
+
+
+                <button
+                    type="button"
+                    class="tab-link"
+                    data-tab="tab-current-future"
+                >
+                    今とこれから
+                </button>
+
+
+            </div>
+
+
+            <form
+                id="mypage-form"
+                method="post"
+            >
+
+
+                <!-- =========================================
+                     TAB 1
+                     PROFILE / CAREER HISTORY
+                     ========================================= -->
+
+                <div
+                    id="tab-basic"
+                    class="tab-content active"
+                >
+                    <nav class="editor-jumps" aria-label="入力項目へ移動">
+                        <button type="button" data-jump="education-heading">学歴へ <span aria-hidden="true">↓</span></button>
+                        <button type="button" data-jump="history-heading">職歴へ <span aria-hidden="true">↓</span></button>
+                    </nav>
+
+
+                    <!-- =====================================
+                         PROFILE
+                         ===================================== -->
+
+                    <div class="editor-section-heading">
+
+                        <p class="section-kicker">
+                            PROFILE
+                        </p>
+
+                        <h3>
+                            基本情報
+                        </h3>
+
+                    </div>
+
+
+                    <div class="editor-grid">
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                required
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="username">
+                                ユーザー名
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                required
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="email">
+                                メールアドレス
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="text"
+                                id="family_name"
+                                name="family_name"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="family_name">
+                                姓
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="text"
+                                id="given_name"
+                                name="given_name"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="given_name">
+                                名
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="date"
+                                id="birthdate"
+                                name="birthdate"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="birthdate">
+                                生年月日
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <select
+                                id="gender"
+                                name="gender"
+                                disabled
+                            >
+
+                                <option
+                                    value=""
+                                    disabled
+                                    selected
+                                >
+                                    選択してください
+                                </option>
+
+                                <option value="男性">
+                                    男性
+                                </option>
+
+                                <option value="女性">
+                                    女性
+                                </option>
+
+                                <option value="その他">
+                                    その他
+                                </option>
+
+                            </select>
+
+                            <label for="gender">
+                                性別
+                            </label>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="checkbox-group">
+
+                        <label>
+
+                            <input
+                                type="checkbox"
+                                id="newsletter_subscription"
+                                name="newsletter_subscription"
+                                disabled
+                            >
+
+                            Career Storyの通知メールを受信する
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         EDUCATION
+                         ===================================== -->
+
+                    <div class="editor-section-divider"></div>
+
+
+                    <div class="editor-section-heading">
+
+                        <p class="section-kicker">
+                            EDUCATION
+                        </p>
+
+                        <h3 id="education-heading" tabindex="-1">学歴</h3>
+
+                    </div>
+
+
+                    <div class="editor-grid">
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="text"
+                                id="institution"
+                                name="institution"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="institution">
+                                学校名
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="text"
+                                id="degree"
+                                name="degree"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="degree">
+                                学部
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="text"
+                                id="major"
+                                name="major"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="major">
+                                学科
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="date"
+                                id="education_start"
+                                name="education_start"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="education_start">
+                                入学日
+                            </label>
+
+                        </div>
+
+
+                        <div class="floating-label">
+
+                            <input
+                                type="date"
+                                id="education_end"
+                                name="education_end"
+                                readonly
+                                placeholder=" "
+                            >
+
+                            <label for="education_end">
+                                卒業日
+                            </label>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="checkbox-group">
+
+                        <label>
+
+                            <input
+                                type="checkbox"
+                                id="hide_institution"
+                                name="hide_institution"
+                                disabled
+                            >
+
+                            学歴を非公開にする
+
+                        </label>
+
+                    </div>
+
+
+                    <input
+                        type="hidden"
+                        id="education_id"
+                        name="education_id"
+                    >
+
+
+                    <!-- =====================================
+                         CAREER HISTORY
+                         ===================================== -->
+
+                    <div class="editor-section-divider"></div>
+
+
+                    <div class="editor-section-heading">
+
+                        <p class="section-kicker">
+                            CAREER HISTORY
+                        </p>
+
+                        <h3 id="history-heading" tabindex="-1">職歴・役割</h3>
+
+                        <p>
+                            会社単位で在籍期間を登録し、
+                            そこで経験した役割を整理します。
+                        </p>
+
+                    </div>
+
+
+                    <div id="job-experiences-container">
+                        <!-- JavaScriptで生成 -->
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="add-job-experience"
+                        class="add-company-button"
+                        style="display:none;"
+                    >
+                        ＋ 会社を追加する
+                    </button>
+
+
+                </div>
+
+
+                <!-- =========================================
+                     TAB 2
+                     CURRENT / FUTURE
+                     ========================================= -->
+
+                <div
+                    id="tab-current-future"
+                    class="tab-content"
+                >
+
+
+                    <!-- =====================================
+                         CURRENT VIEW
+                         ===================================== -->
+
+                    <div class="editor-section-heading">
+
+                        <p class="section-kicker">
+                            CURRENT POSITION
+                        </p>
+
+                        <h3>
+                            今のキャリア
+                        </h3>
+
+                        <p>
+                            今のキャリアをどう感じ、
+                            何に迷っているのかを整理します。
+                        </p>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <textarea
+                            id="career_satisfaction_feedback"
+                            name="career_satisfaction_feedback"
+                            readonly
+                            placeholder=" "
+                        ></textarea>
+
+                        <label for="career_satisfaction_feedback">
+                            今のキャリアをどう感じていますか？
+                        </label>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <textarea
+                            id="concerns"
+                            name="concerns"
+                            readonly
+                            placeholder=" "
+                        ></textarea>
+
+                        <label for="concerns">
+                            今、悩んでいること・迷っていること
+                        </label>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         DECISION COMPASS
+                         ===================================== -->
+
+                    <div class="editor-section-divider"></div>
+
+
+                    <div class="editor-section-heading">
+
+                        <p class="section-kicker">
+                            DECISION COMPASS
+                        </p>
+
+                        <h3>
+                            次の選択で大切にしたいこと
+                        </h3>
+
+                        <p>
+                            次のキャリアを選ぶときの
+                            判断軸を整理します。
+                        </p>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <select
+                            id="career_type"
+                            name="career_type"
+                            disabled
+                        >
+
+                            <option
+                                value=""
+                                disabled
+                                selected
+                            >
+                                選択してください
+                            </option>
+
+                            <option value="お金軸(給与を上げたい)">
+                                給与を上げたい
+                            </option>
+
+                            <option value="お金軸(副業・兼業で収入UPしたい)">
+                                副業・兼業で収入を増やしたい
+                            </option>
+
+                            <option value="お金軸(安定収入が欲しい)">
+                                安定した収入を重視したい
+                            </option>
+
+                            <option value="環境軸(フレックス中心で働きたい)">
+                                柔軟な働き方を重視したい
+                            </option>
+
+                            <option value="環境軸(ワークライフバランスを重視したい)">
+                                ワークライフバランスを重視したい
+                            </option>
+
+                            <option value="環境軸(海外就職・転勤を目指したい)">
+                                海外で働きたい
+                            </option>
+
+                            <option value="環境軸(人間関係が良い環境を重視したい)">
+                                人間関係の良い環境を重視したい
+                            </option>
+
+                            <option value="やりがい軸(専門技術を極めたい)">
+                                専門性を高めたい
+                            </option>
+
+                            <option value="やりがい軸(マネジメント職につきたい)">
+                                マネジメントへ進みたい
+                            </option>
+
+                            <option value="やりがい軸(起業や自分の事業を興したい)">
+                                起業・独立したい
+                            </option>
+
+                            <option value="やりがい軸(社会的意義のある仕事をしたい)">
+                                社会的意義のある仕事をしたい
+                            </option>
+
+                            <option value="その他">
+                                その他
+                            </option>
+
+                        </select>
+
+                        <label for="career_type">
+                            次の選択で大切にしたい方向
+                        </label>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <input
+                            type="text"
+                            id="desired_role"
+                            name="desired_role"
+                            readonly
+                            placeholder=" "
+                        >
+
+                        <label for="desired_role">
+                            今後目指したい役割・ポジション
+                        </label>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <textarea
+                            id="environment_to_avoid"
+                            name="environment_to_avoid"
+                            readonly
+                            placeholder=" "
+                        ></textarea>
+
+                        <label for="environment_to_avoid">
+                            次の選択で避けたい環境・条件
+                        </label>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         NEXT DIRECTION
+                         ===================================== -->
+
+                    <div class="editor-section-divider"></div>
+
+
+                    <div class="editor-section-heading">
+
+                        <p class="section-kicker">
+                            NEXT DIRECTION
+                        </p>
+
+                        <h3>
+                            これから向かいたい方向
+                        </h3>
+
+                        <p>
+                            次の目標と、
+                            そこへ向かうために必要なことを整理します。
+                        </p>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <textarea
+                            id="career_description"
+                            name="career_description"
+                            readonly
+                            placeholder=" "
+                        ></textarea>
+
+                        <label for="career_description">
+                            今後のキャリアで実現したいこと
+                        </label>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <textarea
+                            id="skills_to_develop"
+                            name="skills_to_develop"
+                            readonly
+                            placeholder=" "
+                        ></textarea>
+
+                        <label for="skills_to_develop">
+                            これから身につけたいスキル・経験
+                        </label>
+
+                    </div>
+
+
+                    <div class="floating-label">
+
+                        <textarea
+                            id="five_year_goal"
+                            name="five_year_goal"
+                            readonly
+                            placeholder=" "
+                        ></textarea>
+
+                        <label for="five_year_goal">
+                            5年後、どんな状態になっていたいですか？
+                        </label>
+
+                    </div>
+
+
+                    <input
+                        type="hidden"
+                        id="career_aspirations_id"
+                        name="career_aspirations_id"
+                    >
+
+
+                </div>
+
+
+                <!-- =========================================
+                     SAVE
+                     ========================================= -->
+
+                <div class="editor-save-area">
+
+                    <button
+                        type="submit"
+                        id="save-button-bottom"
+                        class="mypage-primary-button"
+                        style="display:none;"
+                    >
+                        変更を保存する
+                    </button>
+
+
+                    <!-- JS互換用 -->
+                    <button
+                        type="button"
+                        id="edit-button-bottom"
+                        style="display:none;"
+                    >
+                        編集
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </section>
+
+        <section class="member-start mypage-section" aria-labelledby="start-title" hidden>
+            <p class="section-kicker">CAREER NOTES</p>
+            <h2 id="start-title">自分の考えを整理する</h2>
+            <div class="member-start__links">
+                <button type="button" id="edit-future" aria-controls="profile-editor">
+                    <strong>今の迷いを書き出す</strong>
+                    <span>次の職場で大切にしたいこと、避けたいことを整理できます。</span>
+                </button>
+                <a href="Career_decision_edit.html">
+                    <strong>これまでの選択を振り返る</strong>
+                    <span>就職や異動、転職を決めたときの理由を残せます。</span>
+                </a>
+            </div>
+        </section>
 
 
         <!-- =================================================
@@ -468,6 +1142,7 @@
                 mypage-section
                 mypage-crossroad-section
             "
+            hidden
         >
 
 
@@ -481,22 +1156,13 @@
                     </p>
 
                     <h2>
-                        いま、どんな分岐に立っていますか？
+                        今の迷いと判断軸
                     </h2>
 
                 </div>
 
 
-                <p class="section-heading__description">
-
-                    次の選択を考えるときの、
-                    今の迷いと判断軸を整理します。
-
-                </p>
-
-
             </div>
-
 
 
             <div class="mypage-crossroad-layout">
@@ -528,7 +1194,7 @@
                         class="mypage-crossroad-main__link"
                         hidden
                     >
-                        同じ分岐にいた人の選択を見る
+                        同じ悩みを持っていた人の体験談を見る
 
                         <span aria-hidden="true">
                             →
@@ -537,7 +1203,6 @@
 
 
                 </article>
-
 
 
                 <!-- =========================================
@@ -606,7 +1271,6 @@
         </section>
 
 
-
         <!-- =================================================
              02 PAST DECISIONS
              ================================================= -->
@@ -616,6 +1280,7 @@
                 mypage-section
                 mypage-past-decisions-section
             "
+            hidden
         >
 
 
@@ -632,19 +1297,17 @@
                         </p>
 
                         <h2>
-                            これまで、どんな選択をしてきた？
+                            これまでの選択
                         </h2>
 
 
                         <p class="mypage-past-decisions-panel__description">
 
-                            過去の重要な意思決定を振り返ることで、
-                            自分が何を大切にしてきたのかが見えてきます。
+                            就職や異動、転職を決めた当時の理由を振り返れます。
 
                         </p>
 
                     </div>
-
 
 
                     <div class="mypage-past-decisions-panel__count">
@@ -671,7 +1334,6 @@
                 </div>
 
 
-
                 <!-- =========================================
                      Preview
                      ========================================= -->
@@ -688,7 +1350,6 @@
                 </div>
 
 
-
                 <!-- =========================================
                      Actions
                      ========================================= -->
@@ -700,7 +1361,7 @@
                         href="Career_decisions.html"
                         class="mypage-secondary-button"
                     >
-                        すべての意思決定を見る
+                        振り返りの一覧を見る
 
                         <span aria-hidden="true">
                             →
@@ -724,7 +1385,6 @@
         </section>
 
 
-
         <!-- =================================================
              03 CAREER JOURNEY
              ================================================= -->
@@ -734,6 +1394,7 @@
                 mypage-section
                 mypage-journey-section
             "
+            hidden
         >
 
 
@@ -743,26 +1404,17 @@
                 <div>
 
                     <p class="section-kicker">
-                        YOUR CAREER JOURNEY
+                        CAREER HISTORY
                     </p>
 
                     <h2>
-                        これまで歩んできた道
+                        これまでの職歴
                     </h2>
 
                 </div>
 
 
-                <p class="section-heading__description">
-
-                    会社や役割の変化を通して、
-                    これまでのCareer Journeyを振り返ります。
-
-                </p>
-
-
             </div>
-
 
 
             <div
@@ -780,7 +1432,6 @@
         </section>
 
 
-
         <!-- =================================================
              04 NEXT DIRECTION
              ================================================= -->
@@ -790,6 +1441,7 @@
                 mypage-section
                 mypage-next-direction-section
             "
+            hidden
         >
 
 
@@ -803,22 +1455,13 @@
                     </p>
 
                     <h2>
-                        これから、どこへ向かいたい？
+                        これからの目標
                     </h2>
 
                 </div>
 
 
-                <p class="section-heading__description">
-
-                    次に目指したい方向や役割、
-                    これから身につけたいことを整理します。
-
-                </p>
-
-
             </div>
-
 
 
             <div class="future-career-grid">
@@ -837,7 +1480,6 @@
                 </article>
 
 
-
                 <article class="future-career-card">
 
                     <p class="future-career-card__label">
@@ -849,7 +1491,6 @@
                     </p>
 
                 </article>
-
 
 
                 <article class="future-career-card">
@@ -865,7 +1506,6 @@
                 </article>
 
 
-
                 <article class="future-career-card">
 
                     <p class="future-career-card__label">
@@ -877,7 +1517,6 @@
                     </p>
 
                 </article>
-
 
 
                 <article class="future-career-card">
@@ -920,16 +1559,14 @@
                 </p>
 
                 <h2>
-                    あなたの経験を、次の誰かへ
+                    キャリア相談の受付
                 </h2>
 
             </div>
 
 
             <p class="section-heading__description">
-                Career Storyを読んだ人から、
-                あなたの経験について直接話を聞きたいという
-                申込を受け付けられます。
+                体験談を読んだ人からの相談を受け付けられます。
             </p>
 
         </div>
@@ -953,7 +1590,7 @@
                         </p>
 
                         <h3>
-                            Career Talk 受付設定
+                            受付設定
                         </h3>
 
                     </div>
@@ -980,11 +1617,11 @@
                         <div>
 
                             <strong>
-                                Career Talkを受け付ける
+                                相談を受け付ける
                             </strong>
 
                             <p>
-                                ONにするとCareer Detailに
+                                オンにすると体験談の詳細に
                                 「この人に話を聞いてみる」が表示されます。
                             </p>
 
@@ -1103,7 +1740,6 @@
             </article>
 
 
-
             <!-- =========================================
                 REQUESTS
             ========================================== -->
@@ -1119,7 +1755,7 @@
                         </p>
 
                         <h3>
-                            届いたCareer Talk
+                            届いた相談
                         </h3>
 
                     </div>
@@ -1148,7 +1784,7 @@
                     <div class="mypage-career-talk-request-empty">
 
                         <p>
-                            Career Talkの申込を読み込んでいます...
+                            相談の申込を読み込んでいます...
                         </p>
 
                     </div>
@@ -1163,786 +1799,7 @@
         </section>
 
 
-
-        <!-- =================================================
-             EDITOR
-             ================================================= -->
-
-        <section
-            id="profile-editor"
-            class="mypage-editor"
-            hidden
-        >
-
-
-            <div class="mypage-editor__header">
-
-
-                <div>
-
-                    <p class="section-kicker">
-                        EDIT YOUR CAREER GPS
-                    </p>
-
-                    <h2>
-                        Career GPSを編集
-                    </h2>
-
-                    <p>
-                        現在地と、今の迷い、
-                        これから向かいたい方向を更新します。
-                    </p>
-
-                </div>
-
-
-                <button
-                    type="button"
-                    id="close-editor-button"
-                    class="mypage-editor-close"
-                >
-                    編集を閉じる
-                </button>
-
-
-            </div>
-
-
-
-            <!-- =============================================
-                 TAB MENU
-                 ============================================= -->
-
-            <div class="tab-menu">
-
-
-                <button
-                    type="button"
-                    class="tab-link active"
-                    data-tab="tab-basic"
-                >
-                    プロフィール・経歴
-                </button>
-
-
-                <button
-                    type="button"
-                    class="tab-link"
-                    data-tab="tab-current-future"
-                >
-                    今とこれから
-                </button>
-
-
-            </div>
-
-
-
-            <form
-                id="mypage-form"
-                method="post"
-            >
-
-
-                <!-- =========================================
-                     TAB 1
-                     PROFILE / CAREER HISTORY
-                     ========================================= -->
-
-                <div
-                    id="tab-basic"
-                    class="tab-content active"
-                >
-
-
-                    <!-- =====================================
-                         PROFILE
-                         ===================================== -->
-
-                    <div class="editor-section-heading">
-
-                        <p class="section-kicker">
-                            PROFILE
-                        </p>
-
-                        <h3>
-                            基本情報
-                        </h3>
-
-                    </div>
-
-
-
-                    <div class="editor-grid">
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="text"
-                                id="username"
-                                name="username"
-                                required
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="username">
-                                ユーザー名
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                required
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="email">
-                                メールアドレス
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="text"
-                                id="family_name"
-                                name="family_name"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="family_name">
-                                姓
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="text"
-                                id="given_name"
-                                name="given_name"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="given_name">
-                                名
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="date"
-                                id="birthdate"
-                                name="birthdate"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="birthdate">
-                                生年月日
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <select
-                                id="gender"
-                                name="gender"
-                                disabled
-                            >
-
-                                <option
-                                    value=""
-                                    disabled
-                                    selected
-                                >
-                                    選択してください
-                                </option>
-
-                                <option value="男性">
-                                    男性
-                                </option>
-
-                                <option value="女性">
-                                    女性
-                                </option>
-
-                                <option value="その他">
-                                    その他
-                                </option>
-
-                            </select>
-
-                            <label for="gender">
-                                性別
-                            </label>
-
-                        </div>
-
-
-                    </div>
-
-
-
-                    <div class="checkbox-group">
-
-                        <label>
-
-                            <input
-                                type="checkbox"
-                                id="newsletter_subscription"
-                                name="newsletter_subscription"
-                                disabled
-                            >
-
-                            Career Storyの通知メールを受信する
-
-                        </label>
-
-                    </div>
-
-
-
-                    <!-- =====================================
-                         EDUCATION
-                         ===================================== -->
-
-                    <div class="editor-section-divider"></div>
-
-
-                    <div class="editor-section-heading">
-
-                        <p class="section-kicker">
-                            EDUCATION
-                        </p>
-
-                        <h3>
-                            学歴
-                        </h3>
-
-                    </div>
-
-
-
-                    <div class="editor-grid">
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="text"
-                                id="institution"
-                                name="institution"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="institution">
-                                学校名
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="text"
-                                id="degree"
-                                name="degree"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="degree">
-                                学部
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="text"
-                                id="major"
-                                name="major"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="major">
-                                学科
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="date"
-                                id="education_start"
-                                name="education_start"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="education_start">
-                                入学日
-                            </label>
-
-                        </div>
-
-
-
-                        <div class="floating-label">
-
-                            <input
-                                type="date"
-                                id="education_end"
-                                name="education_end"
-                                readonly
-                                placeholder=" "
-                            >
-
-                            <label for="education_end">
-                                卒業日
-                            </label>
-
-                        </div>
-
-
-                    </div>
-
-
-
-                    <div class="checkbox-group">
-
-                        <label>
-
-                            <input
-                                type="checkbox"
-                                id="hide_institution"
-                                name="hide_institution"
-                                disabled
-                            >
-
-                            学歴を非公開にする
-
-                        </label>
-
-                    </div>
-
-
-                    <input
-                        type="hidden"
-                        id="education_id"
-                        name="education_id"
-                    >
-
-
-
-                    <!-- =====================================
-                         CAREER HISTORY
-                         ===================================== -->
-
-                    <div class="editor-section-divider"></div>
-
-
-                    <div class="editor-section-heading">
-
-                        <p class="section-kicker">
-                            CAREER HISTORY
-                        </p>
-
-                        <h3>
-                            職歴・役割
-                        </h3>
-
-                        <p>
-                            会社単位で在籍期間を登録し、
-                            その中で経験したRoleを整理します。
-                        </p>
-
-                    </div>
-
-
-
-                    <div id="job-experiences-container">
-                        <!-- JavaScriptで生成 -->
-                    </div>
-
-
-
-                    <button
-                        type="button"
-                        id="add-job-experience"
-                        class="add-company-button"
-                        style="display:none;"
-                    >
-                        ＋ 会社を追加する
-                    </button>
-
-
-                </div>
-
-
-
-                <!-- =========================================
-                     TAB 2
-                     CURRENT / FUTURE
-                     ========================================= -->
-
-                <div
-                    id="tab-current-future"
-                    class="tab-content"
-                >
-
-
-                    <!-- =====================================
-                         CURRENT VIEW
-                         ===================================== -->
-
-                    <div class="editor-section-heading">
-
-                        <p class="section-kicker">
-                            CURRENT POSITION
-                        </p>
-
-                        <h3>
-                            今のキャリア
-                        </h3>
-
-                        <p>
-                            今のキャリアをどう感じ、
-                            何に迷っているのかを整理します。
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <textarea
-                            id="career_satisfaction_feedback"
-                            name="career_satisfaction_feedback"
-                            readonly
-                            placeholder=" "
-                        ></textarea>
-
-                        <label for="career_satisfaction_feedback">
-                            今のキャリアをどう感じていますか？
-                        </label>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <textarea
-                            id="concerns"
-                            name="concerns"
-                            readonly
-                            placeholder=" "
-                        ></textarea>
-
-                        <label for="concerns">
-                            今、悩んでいること・迷っていること
-                        </label>
-
-                    </div>
-
-
-
-                    <!-- =====================================
-                         DECISION COMPASS
-                         ===================================== -->
-
-                    <div class="editor-section-divider"></div>
-
-
-                    <div class="editor-section-heading">
-
-                        <p class="section-kicker">
-                            DECISION COMPASS
-                        </p>
-
-                        <h3>
-                            次の選択で大切にしたいこと
-                        </h3>
-
-                        <p>
-                            次のキャリアを選ぶときの
-                            判断軸を整理します。
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <select
-                            id="career_type"
-                            name="career_type"
-                            disabled
-                        >
-
-                            <option
-                                value=""
-                                disabled
-                                selected
-                            >
-                                選択してください
-                            </option>
-
-                            <option value="お金軸(給与を上げたい)">
-                                給与を上げたい
-                            </option>
-
-                            <option value="お金軸(副業・兼業で収入UPしたい)">
-                                副業・兼業で収入を増やしたい
-                            </option>
-
-                            <option value="お金軸(安定収入が欲しい)">
-                                安定した収入を重視したい
-                            </option>
-
-                            <option value="環境軸(フレックス中心で働きたい)">
-                                柔軟な働き方を重視したい
-                            </option>
-
-                            <option value="環境軸(ワークライフバランスを重視したい)">
-                                ワークライフバランスを重視したい
-                            </option>
-
-                            <option value="環境軸(海外就職・転勤を目指したい)">
-                                海外で働きたい
-                            </option>
-
-                            <option value="環境軸(人間関係が良い環境を重視したい)">
-                                人間関係の良い環境を重視したい
-                            </option>
-
-                            <option value="やりがい軸(専門技術を極めたい)">
-                                専門性を高めたい
-                            </option>
-
-                            <option value="やりがい軸(マネジメント職につきたい)">
-                                マネジメントへ進みたい
-                            </option>
-
-                            <option value="やりがい軸(起業や自分の事業を興したい)">
-                                起業・独立したい
-                            </option>
-
-                            <option value="やりがい軸(社会的意義のある仕事をしたい)">
-                                社会的意義のある仕事をしたい
-                            </option>
-
-                            <option value="その他">
-                                その他
-                            </option>
-
-                        </select>
-
-                        <label for="career_type">
-                            次の選択で大切にしたい方向
-                        </label>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <input
-                            type="text"
-                            id="desired_role"
-                            name="desired_role"
-                            readonly
-                            placeholder=" "
-                        >
-
-                        <label for="desired_role">
-                            今後目指したい役割・ポジション
-                        </label>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <textarea
-                            id="environment_to_avoid"
-                            name="environment_to_avoid"
-                            readonly
-                            placeholder=" "
-                        ></textarea>
-
-                        <label for="environment_to_avoid">
-                            次の選択で避けたい環境・条件
-                        </label>
-
-                    </div>
-
-
-
-                    <!-- =====================================
-                         NEXT DIRECTION
-                         ===================================== -->
-
-                    <div class="editor-section-divider"></div>
-
-
-                    <div class="editor-section-heading">
-
-                        <p class="section-kicker">
-                            NEXT DIRECTION
-                        </p>
-
-                        <h3>
-                            これから向かいたい方向
-                        </h3>
-
-                        <p>
-                            次の目標と、
-                            そこへ向かうために必要なことを整理します。
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <textarea
-                            id="career_description"
-                            name="career_description"
-                            readonly
-                            placeholder=" "
-                        ></textarea>
-
-                        <label for="career_description">
-                            今後のキャリアで実現したいこと
-                        </label>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <textarea
-                            id="skills_to_develop"
-                            name="skills_to_develop"
-                            readonly
-                            placeholder=" "
-                        ></textarea>
-
-                        <label for="skills_to_develop">
-                            これから身につけたいスキル・経験
-                        </label>
-
-                    </div>
-
-
-
-                    <div class="floating-label">
-
-                        <textarea
-                            id="five_year_goal"
-                            name="five_year_goal"
-                            readonly
-                            placeholder=" "
-                        ></textarea>
-
-                        <label for="five_year_goal">
-                            5年後、どんな状態になっていたいですか？
-                        </label>
-
-                    </div>
-
-
-
-                    <input
-                        type="hidden"
-                        id="career_aspirations_id"
-                        name="career_aspirations_id"
-                    >
-
-
-                </div>
-
-
-
-                <!-- =========================================
-                     SAVE
-                     ========================================= -->
-
-                <div class="editor-save-area">
-
-                    <button
-                        type="submit"
-                        id="save-button-bottom"
-                        class="mypage-primary-button"
-                        style="display:none;"
-                    >
-                        変更を保存する
-                    </button>
-
-
-                    <!-- JS互換用 -->
-                    <button
-                        type="button"
-                        id="edit-button-bottom"
-                        style="display:none;"
-                    >
-                        編集
-                    </button>
-
-                </div>
-
-
-            </form>
-
-        </section>
-
-
-    </main>
-
+        </main>
 
 
     <!-- =====================================================
@@ -1961,7 +1818,7 @@
 
                 <a
                     href="https://www.instagram.com/imnormal_official/"
-                    target="_blank"
+                    target="_blank" rel="noopener noreferrer"
                     aria-label="Instagram"
                 >
 
@@ -1974,8 +1831,8 @@
                 </a>
 
                 <a
-                    href="https://www.linkedin.com/company/105660424/admin/page-posts/published/"
-                    target="_blank"
+                    href="https://www.linkedin.com/company/105660424/"
+                    target="_blank" rel="noopener noreferrer"
                     aria-label="LinkedIn"
                 >
 
@@ -1994,16 +1851,15 @@
     </footer>
 
 
-
     <!-- =====================================================
          JAVASCRIPT
          ===================================================== -->
 
     <script src="js/hamburgermenu.js"></script>
 
-    <script src="js/session.js"></script>
+    <script src="js/session.js?v=20261228-3"></script>
 
-    <script src="js/mypage.js"></script>
+    <script src="js/mypage.js?v=20261228-4"></script>
 
 
 </body>

@@ -2050,8 +2050,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         key === 'same_choice_answer' &&
         has(key) &&
         has('same_choice_reason')
-          ? 'この人の答えと、その理由を読めます。'
-          : 'この問いへの回答を本人の言葉で読めます。'
+          ? '登録後、本人の答えと理由が読めます。'
+          : '登録後、本人の言葉で続きを読めます。'
       );
   
       put(
@@ -2086,8 +2086,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       // 初期の選択を残し、そのまま登録する場合も操作を増やさない。
       const group = el('reading-questions');
       if (topics.length > 1 && group && window.CareerReturn?.question) {
-        put('reading-gate-title', 'どの答えから読みますか？');
-        put('reading-gate-description', '登録すると、ほかの回答も続けて読めます。');
+        put('reading-gate-title', `本人が答えた${topics.length}つの質問`);
+        put('reading-gate-description', '登録後、選んだ質問の答えが開きます。');
         for (const [field, label] of topics) {
           const option = document.createElement('label');
           const input = document.createElement('input');

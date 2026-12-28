@@ -26,6 +26,19 @@ document.addEventListener(
                 'edit-button-top'
             );
 
+        // 「似た経歴の人を探す」から来た場合も、編集は本人が選んだときだけ開始する。
+        const similarIntro = new URLSearchParams(location.search).get('start') === 'similar';
+        const browseStories = document.getElementById('browse-stories');
+        if (browseStories) browseStories.hidden = similarIntro;
+        const skipProfile = document.getElementById('browse-before-editing');
+        if (similarIntro && editButtonTop && skipProfile) {
+            const hero = editButtonTop.closest('.mypage-hero__main');
+            hero.querySelector('h1').textContent = '似た経歴の人を探す';
+            hero.querySelector('.mypage-hero__lead').textContent =
+                '学歴や職歴を保存すると、ホームで学校や勤務先に共通点のある人を探せます。';
+            editButtonTop.textContent = '経歴を入力する';
+            skipProfile.hidden = false;
+        }
 
         const editButtonBottom =
             document.getElementById(
@@ -43,6 +56,13 @@ document.addEventListener(
             document.getElementById(
                 'save-button-bottom'
             );
+
+        const saveLabel = similarIntro ? '保存してホームで探す' : '変更を保存する';
+        if (similarIntro) {
+            for (const button of [saveButtonTop, saveButtonBottom]) {
+                if (button) button.textContent = saveLabel;
+            }
+        }
 
 
         const closeEditorButton =
@@ -1183,59 +1203,11 @@ document.addEventListener(
              * 現職がなければ
              * 最後の在籍先。
              */
-            const sorted =
-                [
-                    ...jobs
-                ]
-                    .sort(
-                        (
-                            a,
-                            b
-                        ) => {
-
-                            const dateDiff =
-                                dateSortValue(
-                                    a.work_start_period
-                                )
-                                -
-                                dateSortValue(
-                                    b.work_start_period
-                                );
-
-
-                            if (dateDiff !== 0) {
-                                return dateDiff;
-                            }
-
-
-                            return (
-                                Number(
-                                    a.id
-                                    ||
-                                    0
-                                )
-                                -
-                                Number(
-                                    b.id
-                                    ||
-                                    0
-                                )
-                            );
-
-                        }
-                    );
-
-
-            return (
-                sorted[
-                    sorted.length
-                    -
-                    1
-                ]
-                ||
-                null
-            );
-
+            return [...jobs].sort((a, b) =>
+                dateSortValue(b.work_end_period) - dateSortValue(a.work_end_period)
+                || dateSortValue(b.work_start_period) - dateSortValue(a.work_start_period)
+                || Number(b.id || 0) - Number(a.id || 0)
+            )[0];
         }
 
 
@@ -1461,6 +1433,10 @@ document.addEventListener(
            6. CURRENT POSITION
            ============================================================ */
 
+        function companyIsPrivate(job) {
+            return [true, 1, '1', 'true'].includes(job?.is_private);
+        }
+
         function renderCurrentPosition(
             data
         ) {
@@ -1529,6 +1505,31 @@ document.addEventListener(
                     currentJob
                 );
 
+
+            const position = document.getElementById('member-position');
+            if (position) {
+                position.hidden = !currentJob;
+                document.getElementById('member-discovery').hidden = Boolean(currentJob);
+                const [company, role] = position.querySelectorAll('.mypage-current-position__label');
+                company.textContent = isCurrentJob(currentJob) ? '現在の勤務先' : '直近の勤務先';
+                if (companyIsPrivate(currentJob)) company.textContent += '（会社名は非公開）';
+                role.textContent = isCurrentJob(currentJob) ? '現在の役割・職種' : '当時の役割・職種';
+                role.parentElement.hidden = getRoleDisplayName(currentRole, currentJob) === '未設定';
+                if (!currentJob && !similarIntro && !hasValue(data.institution)) {
+                    document.querySelector('.mypage-hero__lead').textContent =
+                        '経歴を登録すると、同じ学校や会社を経験した人の体験談をホームで探せます。';
+                    editButtonTop.textContent = '経歴を入力する';
+                } else if (!currentJob && !similarIntro) {
+                    document.querySelector('.mypage-hero__lead').textContent =
+                        '学歴を登録済みです。職歴を追加すると、これまでの会社や役割を時系列で振り返れます。';
+                    editButtonTop.textContent = '職歴を追加・編集';
+                }
+            }
+            const noHistory = !jobs.length && !data?.career_decisions?.length;
+            const start = document.querySelector('.member-start');
+            if (start) start.hidden = !noHistory;
+            document.querySelector('.mypage-journey-section').hidden = !jobs.length;
+            document.querySelector('.mypage-past-decisions-section').hidden = noHistory;
 
             setText(
                 currentCompanyNameElement,
@@ -1831,6 +1832,15 @@ document.addEventListener(
                         .environment_to_avoid
                 );
 
+
+            const section = document.querySelector('.mypage-crossroad-section');
+            section.hidden = !(concern || careerView || desiredDirection || environmentToAvoid);
+            currentCrossroadText.closest('.mypage-crossroad-main').hidden = !concern;
+            currentCareerViewText.parentElement.hidden = !careerView;
+            careerTypeSummaryElement.parentElement.hidden = !desiredDirection;
+            environmentToAvoidText.parentElement.hidden = !environmentToAvoid;
+            section.querySelector('.mypage-decision-compass').hidden =
+                !(careerView || desiredDirection || environmentToAvoid);
 
             setText(
                 currentCrossroadText,
@@ -2139,7 +2149,7 @@ document.addEventListener(
                             </p>
 
                             <h3>
-                                まだ意思決定が登録されていません
+                                最初の振り返りを残してみませんか
                             </h3>
 
                             <p>
@@ -2287,7 +2297,7 @@ document.addEventListener(
                                                 decision.id
                                             )}"
                                         >
-                                            この意思決定を見る
+                                            内容を確認・編集
 
                                             <span aria-hidden="true">
                                                 →
@@ -2349,14 +2359,13 @@ document.addEventListener(
                             </p>
 
                             <h3>
-                                まだキャリアが
-                                登録されていません
+                                職歴はまだありません
                             </h3>
 
                             <p>
                                 これまで経験した会社や
-                                Roleを登録すると、
-                                ここにCareer Journeyが
+                                役割を登録すると、
+                                ここに職歴が
                                 表示されます。
                             </p>
 
@@ -2748,6 +2757,7 @@ document.addEventListener(
 
                                                     <h3>
                                                         ${escapeHtml(companyName)}
+                                            ${companyIsPrivate(job) ? '<small class="company-privacy">会社名は非公開</small>' : ''}
                                                     </h3>
 
 
@@ -2904,6 +2914,16 @@ document.addEventListener(
                 );
 
 
+            const future = [
+                [futureCareerType, desiredDirection], [futureDesiredRole, desiredRole],
+                [futureCareerDescription, futureGoals], [futureCareerSkill, skills],
+                [futureFiveYearGoal, fiveYearGoal]
+            ];
+            // 「大切にしたい方向」だけの場合は上の判断軸と重複する。
+            document.querySelector('.mypage-next-direction-section').hidden =
+                !future.slice(1).some(([, value]) => value);
+            for (const [field, value] of future) field.parentElement.hidden = !value;
+
             setText(
                 futureCareerType,
                 desiredDirection,
@@ -3010,7 +3030,24 @@ document.addEventListener(
            13. EDITOR
            ============================================================ */
 
-        function openEditor() {
+        // ページを再読み込みせず、入力途中の値と戻り先のURLを維持する。
+        document.querySelectorAll('.editor-jumps [data-jump]').forEach(button => {
+            button.addEventListener('click', () => {
+                const heading = document.getElementById(button.dataset.jump);
+                if (!heading) return;
+                heading.focus({ preventScroll: true });
+                heading.scrollIntoView({ block: 'start' });
+            });
+        });
+
+        const futureButton = document.getElementById('edit-future');
+        let opener = editButtonTop;
+        if (futureButton) futureButton.addEventListener('click', openEditor);
+
+        function openEditor(event) {
+            if (!loadedUserData || isSaving) return;
+            opener = event?.currentTarget || editButtonTop;
+            switchTab(opener === futureButton ? 'tab-current-future' : 'tab-basic');
 
             if (
                 !profileEditor
@@ -3037,27 +3074,17 @@ document.addEventListener(
             updateEditorButtons();
 
 
-            requestAnimationFrame(
-                () => {
-
-                    profileEditor
-                        .scrollIntoView(
-                            {
-                                behavior:
-                                    'smooth',
-
-                                block:
-                                    'start'
-                            }
-                        );
-
-                }
-            );
+            requestAnimationFrame(() => {
+                if (!isEditing) return;
+                profileEditor.focus({ preventScroll: true });
+                profileEditor.scrollIntoView({ block: 'start', behavior: 'instant' });
+            });
 
         }
 
 
         function closeEditor() {
+            if (isSaving) return;
 
             if (
                 !profileEditor
@@ -3098,9 +3125,9 @@ document.addEventListener(
 
             profileEditor.hidden =
                 true;
-
+            opener?.focus({ preventScroll: true });
+            opener?.scrollIntoView({ block: 'center' });
         }
-
 
         function getAllFormFields() {
 
@@ -3213,6 +3240,11 @@ document.addEventListener(
 
 
         function updateEditorButtons() {
+            if (browseStories) browseStories.hidden = similarIntro || isEditing;
+            document.body.classList.toggle('editing-profile', isEditing);
+            if (futureButton) futureButton.setAttribute('aria-expanded', String(isEditing));
+            if (editButtonTop) editButtonTop.setAttribute('aria-expanded', String(isEditing));
+            if (skipProfile) skipProfile.hidden = !similarIntro || isEditing;
 
             if (
                 editButtonTop
@@ -3286,6 +3318,7 @@ document.addEventListener(
             saving
         ) {
 
+            if (closeEditorButton) closeEditorButton.disabled = saving;
             isSaving =
                 saving;
 
@@ -3309,7 +3342,7 @@ document.addEventListener(
                             saving
 
                                 ? '保存中...'
-                                : '変更を保存する';
+                                : saveLabel;
 
                     }
                 );
@@ -3765,7 +3798,7 @@ document.addEventListener(
 
                         <p class="company-card-description">
                             会社での在籍情報と、
-                            その中で経験したRoleを
+                            その中で経験した役割を
                             分けて登録します。
                         </p>
 
@@ -3908,9 +3941,7 @@ document.addEventListener(
                                 [is_private]
                             "
                             ${
-                                jobExperience
-                                    .is_private
-
+                                companyIsPrivate(jobExperience)
                                     ? 'checked'
                                     : ''
                             }
@@ -3934,7 +3965,7 @@ document.addEventListener(
                             </p>
 
                             <h4>
-                                この会社で経験したRole
+                                この会社で経験した役割
                             </h4>
 
                         </div>
@@ -3944,7 +3975,7 @@ document.addEventListener(
                             type="button"
                             class="add-role-button"
                         >
-                            ＋ Roleを追加
+                            ＋ 役割を追加
                         </button>
 
                     </div>
@@ -5479,7 +5510,7 @@ document.addEventListener(
 
                         ||
 
-                        'Career GPSを保存できませんでした。'
+                        'プロフィールを保存できませんでした。'
 
                     );
 
@@ -5487,11 +5518,15 @@ document.addEventListener(
 
 
                 alert(
-                    'Career GPSを更新しました。'
+                    'プロフィールを更新しました。'
                 );
 
 
-                window.location.reload();
+                if (similarIntro) {
+                    window.location.replace('Home.html#similar-stories');
+                } else {
+                    window.location.reload();
+                }
 
 
             } catch (
@@ -6259,7 +6294,7 @@ document.addEventListener(
                             "
                         >
                             <p>
-                                まだCareer Talkの申込はありません。
+                                相談の申込はまだありません。
                             </p>
                         </div>
 
@@ -6442,11 +6477,7 @@ document.addEventListener(
                                                 聞きたいこと
                                             </span>
 
-                                            <p>
-                                                ${escapeHtml(
-                                                    request.question_text
-                                                )}
-                                            </p>
+                                            <p>${escapeHtml(request.question_text)}</p>
 
                                         </div>
 
@@ -6465,11 +6496,7 @@ document.addEventListener(
                                                             希望日時
                                                         </span>
 
-                                                        <p>
-                                                            ${escapeHtml(
-                                                                schedule
-                                                            )}
-                                                        </p>
+                                                        <p>${escapeHtml(schedule)}</p>
 
                                                     </div>
                                                 `
@@ -6737,13 +6764,6 @@ document.addEventListener(
                 );
 
 
-                await Promise.allSettled(
-                    [
-                        loadCareerTalkSettings(),
-                        loadCareerTalkRequests()
-                    ]
-                );
-
 
                 /* ----------------------------------------------------
                    Save Buttons
@@ -6780,6 +6800,13 @@ document.addEventListener(
 
                 }
 
+                if (editButtonTop) editButtonTop.disabled = false;
+                await Promise.allSettled(
+                    [
+                        loadCareerTalkSettings(),
+                        loadCareerTalkRequests()
+                    ]
+                );
 
             } catch (
                 error
