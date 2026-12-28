@@ -26,6 +26,17 @@ document.addEventListener(
                 'edit-button-top'
             );
 
+        // 「似た経歴の人を探す」から来た場合も、編集は本人が選んだときだけ開始する。
+        const similarIntro = new URLSearchParams(location.search).get('start') === 'similar';
+        const skipProfile = document.getElementById('browse-before-editing');
+        if (similarIntro && editButtonTop && skipProfile) {
+            const hero = editButtonTop.closest('.mypage-hero__main');
+            hero.querySelector('h1').textContent = '似た経歴の人を探す';
+            hero.querySelector('.mypage-hero__lead').textContent =
+                '学歴や職歴を保存すると、ホームで学校や勤務先に共通点のある人を探せます。';
+            editButtonTop.textContent = '経歴を入力する';
+            skipProfile.hidden = false;
+        }
 
         const editButtonBottom =
             document.getElementById(
@@ -43,6 +54,13 @@ document.addEventListener(
             document.getElementById(
                 'save-button-bottom'
             );
+
+        const saveLabel = similarIntro ? '保存してホームで探す' : '変更を保存する';
+        if (similarIntro) {
+            for (const button of [saveButtonTop, saveButtonBottom]) {
+                if (button) button.textContent = saveLabel;
+            }
+        }
 
 
         const closeEditorButton =
@@ -3213,6 +3231,7 @@ document.addEventListener(
 
 
         function updateEditorButtons() {
+            if (skipProfile) skipProfile.hidden = !similarIntro || isEditing;
 
             if (
                 editButtonTop
@@ -3309,7 +3328,7 @@ document.addEventListener(
                             saving
 
                                 ? '保存中...'
-                                : '変更を保存する';
+                                : saveLabel;
 
                     }
                 );
@@ -5491,7 +5510,11 @@ document.addEventListener(
                 );
 
 
-                window.location.reload();
+                if (similarIntro) {
+                    window.location.replace('Home.html#similar-stories');
+                } else {
+                    window.location.reload();
+                }
 
 
             } catch (

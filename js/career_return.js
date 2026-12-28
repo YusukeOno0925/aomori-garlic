@@ -7,6 +7,21 @@
     const positive = value => /^[1-9]\d{0,19}$/.test(value);
     const cleanTheme = value => /^[a-z0-9_-]{1,64}$/i.test(value || '') ? value : '';
     const key = 'imnormal:reading:v1';
+    // 遷移先はサイト内の固定ページだけ。クエリの値をURLとして使わない。
+    const entries = new Map([
+        ['home_header', 'browse'],
+        ['overview_header', 'browse'],
+        ['home_similar', 'similar'],
+        ['overview_similar', 'similar'],
+        ['home_profile', 'profile'],
+        ['mypage', 'profile']
+    ]);
+    const source = entries.has(single('from')) ? single('from') : '';
+    const intent = entries.get(source);
+    const overview = 'Career_overview.html';
+    const target = intent === 'similar' ? 'Mypage.html?start=similar'
+        : intent === 'profile' ? 'Mypage.html'
+        : intent === 'browse' ? overview : '';
     // 公開済みの設問種別のみ。回答や入力した情報はリンクに入れない。
     const questions = new Map([
         ['final_reason', '最後の決め手は？'],
@@ -58,7 +73,12 @@
 
     function link(auth, resume, via) {
         const info = context();
-        if (!info) return '';
+        if (!info) {
+            if (!source) return '';
+            if (auth) return (auth === 'login' ? 'Login' : 'Register') + '.html?from=' + source;
+            if (resume) return target;
+            return source.startsWith('overview_') ? overview : 'Home.html';
+        }
         const { id, decision_id, theme } = info;
         const query = new URLSearchParams({ id, decision_id });
         if (theme) query.set('theme', theme);
@@ -74,27 +94,47 @@
     }
 
     window.CareerReturn = Object.freeze({
-        prepare, context, requestedAnswer,
+        prepare, context, requestedAnswer, source, intent,
         question: key => questions.get(key) || '',
         authURL: (kind, via) => link(kind, '', via),
         destination: kind => link('', kind),
         backURL: () => link('', '')
     });
 })();
-// 体験談から来たときだけ、登録・ログインに再開位置を表示する。
+// 登録とログインを切り替えても、最初に選んだ目的を引き継ぐ。
 document.addEventListener('DOMContentLoaded', () => {
     const panel = document.getElementById('story-auth');
     if (!panel) return;
 
     const route = window.CareerReturn;
     const story = route?.context();
-    if (!story) return;
+    if (!story && !route?.intent) return;
 
     const signup = !!document.getElementById('register-form');
     const action = signup ? '無料登録' : 'ログイン';
     const title = action + 'して続きを読む';
     const card = panel.parentElement;
     panel.querySelector('a').href = route.backURL();
+    const other = card.querySelector('.register-login-link a, .login-register-link a');
+    other.href = route.authURL(signup ? 'login' : 'register');
+    other.textContent = signup ? 'ログイン' : '無料登録';
+    if (!story) {
+        const browse = route.intent === 'browse';
+        const similar = route.intent === 'similar';
+        panel.querySelector('a').textContent = route.source.startsWith('overview_')
+            ? '← 体験談一覧に戻る' : '← ホームに戻る';
+        panel.querySelector('h1').textContent = signup ? '無料会員登録' : 'ログイン';
+        panel.querySelector('span').textContent = action + '後に開くページ';
+        panel.querySelector('strong').textContent = browse ? '体験談一覧' : 'マイページ';
+        panel.querySelector('p').textContent = browse
+            ? '気になる体験談を選んで、転職の決め手やその後の振り返りを読めます。'
+            : similar
+                ? '学歴や職歴を追加すると、ホームで共通点のある人を探せます。'
+                : 'プロフィールやこれまでの選択を、好きなときに編集できます。';
+        document.body.classList.add('story-auth-page');
+        panel.hidden = false;
+        return;
+    }
     panel.querySelector('h1').textContent = title;
     panel.querySelector('span').textContent = story.name
         ? story.name + 'さんの体験談' : '読んでいた体験談';
@@ -106,9 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ? action + '後は「' + question + '」の答えから読めます。'
         : action + '後に、同じ体験談に戻ります。';
 
-    const other = card.querySelector('.register-login-link a, .login-register-link a');
-    other.href = route.authURL(signup ? 'login' : 'register');
-    other.textContent = signup ? 'ログイン' : '無料登録';
     card.querySelector('button[type="submit"]').textContent = title;
     document.body.classList.add('story-auth-page');
     panel.hidden = false;

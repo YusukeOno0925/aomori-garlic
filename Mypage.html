@@ -51,7 +51,7 @@
 
     <link
         rel="stylesheet"
-        href="css/mypage.css?v=20261228-2"
+        href="css/mypage.css?v=20261228-3"
     >
 
     <link
@@ -102,13 +102,6 @@
             <div class="login-button-container">
 
                 <a
-                    href="/Register.html"
-                    class="header-register-btn"
-                >
-                    新規登録
-                </a>
-
-                <a
                     href="Login.html"
                     id="login-button"
                     class="login-button"
@@ -129,9 +122,15 @@
             </div>
 
 
-            <div class="hamburger-menu">
+            <button
+                type="button"
+                class="hamburger-menu"
+                aria-label="メニューを開閉"
+                aria-controls="main-menu"
+                aria-expanded="false"
+            >
                 ☰
-            </div>
+            </button>
 
         </div>
 
@@ -316,6 +315,9 @@
                     </button>
 
                 </div>
+                <p id="browse-before-editing" hidden>
+                    <a href="Career_overview.html">入力せずに体験談を見る</a>
+                </p>
 
             </div>
 
@@ -2001,9 +2003,9 @@
 
     <script src="js/hamburgermenu.js"></script>
 
-    <script src="js/session.js"></script>
+    <script src="js/session.js?v=20261228-3"></script>
 
-    <script src="js/mypage.js"></script>
+    <script src="js/mypage.js?v=20261228-3"></script>
 
 
 </body>

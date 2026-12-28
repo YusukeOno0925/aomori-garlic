@@ -2773,6 +2773,7 @@ input:checked
 
 .mypage-editor {
     max-width: 1180px;
+    scroll-margin-top: calc(var(--header-height, 92px) + 8px);
 
     margin:
         0
@@ -4330,4 +4331,17 @@ input:checked
 @media (max-width: 450px) {
     .mypage-career-talk-settings__header, .mypage-career-talk-request-card__top,
     .mypage-decision-preview-card__reflection { flex-wrap: wrap; gap: 8px; }
+}
+
+#browse-before-editing {
+    margin: 8px 0 0;
+}
+#browse-before-editing a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gps-muted, #425663);
+    font-size: .9rem;
+    text-decoration: underline;
+    text-underline-offset: .24em;
 }

@@ -364,8 +364,12 @@
                     completeness < 70
                 ) {
 
-                    description.textContent =
-                        'まだ十分な共通点を見つけられませんでした。My Career GPSを充実させると、歩んできた道や大切にしていることが近い人を見つけやすくなります。';
+                    const edit = document.createElement('a');
+                    edit.href = '/Mypage.html?start=similar';
+                    edit.textContent = 'マイページで経歴を追加する';
+                    description.replaceChildren(
+                        '今の経歴では共通点のある人が見つかりませんでした。', edit
+                    );
 
                 } else {
 

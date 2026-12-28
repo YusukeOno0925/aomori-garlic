@@ -11,7 +11,12 @@ document.addEventListener('DOMContentLoaded', function () {
     // ボタン表示制御
     // =====================================================
 
-    function showLoginButton() {
+    function showLoginButton(confirmedGuest = false) {
+        // 未ログインと確認できた場合だけ、ログイン後に元のマイページへ進める。
+        if (confirmedGuest && document.body.hasAttribute('data-imnormal-journal')) {
+            document.querySelectorAll('a[href="Mypage.html"], a[href="/Mypage.html"]')
+                .forEach(link => { link.href = '/Login.html?from=mypage'; });
+        }
 
         if (loginButton) {
             loginButton.style.display = 'inline-flex';
@@ -75,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (response.status === 401) {
 
-                    showLoginButton();
+                    showLoginButton(true);
 
 
                     if (
@@ -118,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 } else {
 
-                    showLoginButton();
+                    showLoginButton(data.is_logged_in === false);
 
 
                     if (
