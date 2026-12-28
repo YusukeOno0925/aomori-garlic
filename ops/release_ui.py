@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Imnormal の画面だけを一度更新する。Linux / Python 3.9 以上。
+"""Imnormal の画面だけを一度更新する。Linux / Python 3.7 以上。
 既定では確認だけ。--apply で対象を照合してから更新。--rollback で元の版へ戻す。
 配信中プロセスと同じ一般ユーザー専用。root・sudo 不要。秘密鍵、AWS API、DB は使わない。
 """
@@ -122,15 +122,21 @@ def sha(payload):
 
 def directory_ok(path):
     st = path.lstat()
-    require(stat.S_ISDIR(st.st_mode) and path.resolve(strict=True) == path and
-            st.st_uid == os.geteuid() and not st.st_mode & 0o022 and os.access(path, os.W_OK | os.X_OK),
-            '配置先の所有者・書込権限・リンクを確認してください。sudo で再実行しないでください。')
+    folder = path.name if path.name in ('css', 'js', 'images') else '作業ディレクトリ'
+    require(stat.S_ISDIR(st.st_mode) and path.resolve(strict=True) == path,
+            folder + ' が実ディレクトリではありません。')
+    require(st.st_uid == os.geteuid(),
+            folder + ' の所有者が実行ユーザーと異なります。sudo で再実行しないでください。')
+    require(not st.st_mode & 0o022 and os.access(path, os.W_OK | os.X_OK),
+            folder + ' の権限を確認してください。モード ' + format(stat.S_IMODE(st.st_mode),'04o'))
 
 def web_root():
     # このホストの FastAPI の待ち受けに限定。環境変数やコマンドラインは出力しない。
-    p = subprocess.run(['ss','-H','-ltnp','sport = :'+str(PORT)], capture_output=True, timeout=8, text=True)
+    require(shutil.which('ss') is not None, '配信プロセスの確認に必要な ss がありません。')
+    p = subprocess.run(['ss','-ltnp','sport = :'+str(PORT)], capture_output=True, timeout=8, text=True)
+    require(p.returncode == 0, '待ち受けの確認に失敗しました。ss 終了コード ' + str(p.returncode))
     pids = set(re.findall(r'pid=(\d+)',p.stdout))
-    require(p.returncode == 0 and pids, '配信プロセスを特定できません。Imnormal の実行ユーザーと起動方法を確認してください。')
+    require(pids, '配信プロセスを特定できません。Imnormal の実行ユーザーと待ち受けポートを確認してください。')
     roots = {Path('/proc',pid,'cwd').resolve(strict=True) for pid in pids}
     require(len(roots) == 1, '配信プロセスの作業場所を特定できません。')
     root = roots.pop()
@@ -145,7 +151,7 @@ def read_file(path):
         return None
     require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_size <= LIMIT and
             st.st_uid == os.geteuid() and not st.st_mode & 0o7133,
-            '安全に更新できないファイルがあります。所有者・権限・リンクを確認してください。')
+            '所有者・権限・リンクを確認してください。 ' + path.name + ' モード ' + format(stat.S_IMODE(st.st_mode),'04o'))
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, 'rb') as f:
         require(os.path.samestat(st,os.fstat(fd)), '照合中にファイルが変わりました。')
@@ -253,7 +259,7 @@ def write_one(root,name,data,source,dest,meta):
         return
     require(sha(data)==MANIFEST[name][dest], '配置する内容の照合に失敗。 '+name)
     # 同じディレクトリで作成してから置き換える。元の所有者・権限を維持。
-    fd,temp = tempfile.mkstemp(dir=path.parent, prefix='.ui-update-')
+    fd,temp = tempfile.mkstemp(dir=str(path.parent), prefix='.ui-update-')
     temp=Path(temp)
     try:
         with os.fdopen(fd,'wb') as f:
@@ -329,8 +335,10 @@ def deploy(root,backup,states):
     report('DEPLOY_OK  e5ec9c4  14件のファイル、配信元、公開URLの照合が完了しました。')
 
 def run(action):
-    require(sys.platform.startswith('linux') and os.geteuid()!=0 and sys.version_info>=(3,9),
-            '対象は Imnormal の Linux サーバーです。一般ユーザーの Python 3.9 以上で実行してください。')
+    require(sys.platform.startswith('linux'), 'Imnormal の Linux サーバーで実行してください。')
+    require(os.geteuid() != 0, 'root では実行できません。sudo を使わずに実行してください。')
+    require(sys.version_info >= (3,7), 'この処理には Python 3.7 以上が必要です。')
+    require(shutil.which('curl') is not None, '配信の確認に必要な curl がありません。')
     require(len(ORDER)==14 and len(NEW)==3 and valid_manifest(),'照合表が不正です。')
     require(type(PORT) is int and 1<=PORT<=65535, 'ポート番号を確認してください。')
     root=web_root()
@@ -375,6 +383,7 @@ def interrupted(signum, frame):
     raise Stop('処理を中断しました。')
 
 if __name__=='__main__':
+    report('実行環境', sys.platform, 'Python', sys.version.split()[0], flush=True)
     parser=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     parser.add_argument('--port', type=int, required=True, help='このホストで FastAPI が待ち受けているポート')
     mode=parser.add_mutually_exclusive_group()
