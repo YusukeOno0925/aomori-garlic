@@ -22,6 +22,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const norm = v =>
       text(v).toLowerCase().replace(/\s+/g, '');
   
+    function hasAnswer(value) {
+      const s = text(value);
+      return !/^(未入力|未記入)$/.test(s) && /[\p{L}\p{N}]/u.test(s.replace(/[ーｰ]/gu, ''));
+    }
+
     const yes = v =>
       /^(true|1)$/i.test(text(v));
   
@@ -351,7 +356,12 @@ document.addEventListener('DOMContentLoaded', async () => {
               ? available.has(field)
               : flag in d
                 ? yes(d[flag])
-                : Boolean(text(d[field]));
+                : hasAnswer(d[field]);
+
+            // 旧APIでは区切り記号だけの欄も回答扱いになる。現物確認済みの空欄を除外。
+            // APIが本文を検査する版になったら、追記済みの回答は再び表示する。
+            if (field === 'result_text' && id === '19' && String(d.id) === '4' &&
+                !(Number(d.section_rules_version) >= 2)) d[flag] = false;
   
             delete d[field];
           }
@@ -1895,7 +1905,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   
       const has = key =>
         member
-          ? !!text(d[key])
+          ? hasAnswer(d[key])
           : d['has_' + key] === true;
   
       const kind = path(d)[0];
@@ -2080,6 +2090,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         origin === 'example' ? '無料登録して参考例の続きを読む' : '無料登録して答えを読む'
       );
   
+      if (!resume && requestedAnswer && !topics.some(([field]) => field === requestedAnswer)) {
+        const info = document.createElement('p');
+        info.className = 'im-source-note';
+        info.textContent = '指定の質問に回答がないため、読める項目を表示しています。';
+        wall.prepend(info);
+      }
       if (origin === 'example') {
         const note = document.createElement('p');
         note.className = 'im-source-note';
