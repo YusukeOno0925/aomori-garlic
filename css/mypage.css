@@ -4241,3 +4241,93 @@ input:checked
     }
 
 }
+
+/* マイページの和文組版 */
+.my-career-gps-page {
+    --gps-muted-light: var(--gps-muted);
+    overflow-wrap: anywhere;
+}
+.my-career-gps-page :is(h1, h2, h3, h4, strong) {
+    font-weight: 700;
+    letter-spacing: normal;
+}
+.mypage-hero__main { container-type: inline-size; }
+.mypage-hero__main h1 {
+    letter-spacing: -.04em;
+    font-size: clamp(1.5rem, 3vw, 2.625rem);
+    font-size: clamp(1.5rem, 9.6cqi, 2.625rem);
+    line-height: 1.4;
+}
+.my-career-gps-page h2 { letter-spacing: -.025em; line-height: 1.5; text-wrap: balance; }
+.my-career-gps-page h4 { font-size: 1rem; }
+.my-career-gps-page p:not([class*="kicker"], [class*="__label"], .mypage-crossroad-main__text),
+.mypage-editor__header > div > p:last-child,
+.editor-section-heading > p:last-child:not(.section-kicker) {
+    font-size: .9375rem;
+    line-height: 1.8;
+    font-weight: 400;
+}
+.mypage-crossroad-main__text { font-size: 1rem; letter-spacing: normal; }
+.my-career-gps-page :is([class*="kicker"], [class*="__label"]) {
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+.my-career-gps-page :is(
+    .mypage-current-position__meta > div > span, .mypage-gps-progress__header span,
+    .mypage-compass-card > span, .mypage-past-decisions-panel__count > span,
+    .mypage-past-decisions-panel__count small, .mypage-decision-preview-card__meta,
+    .mypage-decision-preview-card__reflection span, .career-journey-company__index,
+    .career-journey-company__period, .career-journey-role__period,
+    .mypage-career-talk-status, .mypage-career-talk-input-unit span,
+    .mypage-career-talk-request-count span, .mypage-career-talk-request-card__status,
+    .mypage-career-talk-request-card span, .mypage-career-talk-request-card__meta
+) { font-size: .8125rem; font-weight: 500; }
+.my-career-gps-page :is(
+    a, button, .tab-link, .mypage-decision-preview-card__reflection strong,
+    .mypage-career-talk-toggle strong, .mypage-career-talk-request-card strong
+), #add-job-experience {
+    font-family: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.55;
+}
+.my-career-gps-page :is(input, select, textarea) {
+    min-width: 0;
+    font-family: inherit;
+    font-size: 1rem;
+}
+.my-career-gps-page label { font-size: .875rem; font-weight: 500; }
+
+/* 長い設問は入力後も欄の上で折り返す */
+.floating-label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+}
+.floating-label :is(input, select, textarea) { padding-block: 12px; }
+#mypage-form .floating-label > label {
+    order: -1;
+    position: static;
+    max-width: none;
+    padding: 0;
+    white-space: normal;
+    overflow: visible;
+    color: var(--gps-muted);
+    background: transparent;
+    font-size: .875rem;
+    line-height: 1.5;
+    pointer-events: auto;
+}
+#mypage-form .floating-label:focus-within > label { color: var(--gps-blue-600); }
+@media (max-width: 950px) {
+    .mypage-hero, .mypage-crossroad-layout, .mypage-career-talk-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mypage-hero__main h1 { font-size: clamp(1.5rem, 9.6cqi, 1.875rem); }
+}
+@media (max-width: 450px) {
+    .mypage-career-talk-settings__header, .mypage-career-talk-request-card__top,
+    .mypage-decision-preview-card__reflection { flex-wrap: wrap; gap: 8px; }
+}

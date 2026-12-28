@@ -1143,6 +1143,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         !facts ||
         name === [age, role].filter(Boolean).join('｜');
   
+      // 2社の順序と転職前の所属を確認できる場合だけ、閉じたプロフィールにも表示。
+      const [before, after] = jobs;
+      const end = date(before?.work_end_period) || date(before?.endYear);
+      const next = date(after?.work_start_period) || date(after?.startYear);
+      const fromName = publicText(before?.name);
+      const toName = after?.name === '非公開' ? '社名非公開' : publicText(after?.name);
+      if (story?.decision_type === '転職' && jobs.length === 2 && list(data.companies).length === 2 &&
+          valid(before.id) && String(story.job_experience_id) === String(before.id) &&
+          fromName && toName && fromName !== toName && end && next &&
+          start(before) < start(after) && time(end) <= time(next)) {
+        const route = document.createElement('p');
+        route.className = 'career-entry__route';
+        route.textContent = fromName + ' → ' + toName;
+        one('.career-entry__summary').append(route);
+      }
+
       const starts = jobs.flatMap(x => [
         start(x),
   
@@ -1193,7 +1209,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? '現在の勤務先'
                 : '直近の勤務先',
   
-              latest?.name
+              latest?.name === '非公開' ? '社名非公開' : latest?.name
             ],
   
             ['現在の職種', role],
@@ -1266,8 +1282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   
           const dept = text(x.department);
   
-          const title =
-            company || position || dept;
+          const title = company === '非公開' ? '社名非公開' : (company || position || dept);
   
           const key = JSON.stringify(
             x.id
@@ -1586,10 +1601,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         story.occurred_at
       );
   
+      // occurred_at は入社日ではなく、本人が入力した意思決定の時期。
       const when = [
-        dateLabel && type
-          ? dateLabel + 'の' + type
-          : dateLabel || (type && type + 'の体験談')
+        dateLabel
+          ? dateLabel + 'に' + (type ? type + 'を決断' : '決断')
+          : type && type + 'の体験談'
       ].filter(Boolean);
   
       put('when', when.join(''));

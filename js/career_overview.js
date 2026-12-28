@@ -626,22 +626,19 @@ document.addEventListener('DOMContentLoaded', () => {
           )
         : '年齢非公開';
   
-      // 公開されている経歴だけを検索・見出し・年表に使う。
+      // 検索・見出しは引き続き公開名だけを使用する。
       const visible = window.CareerJourney?.visible || (item =>
         !item.is_private && !item.hide_institution && !item.hide_company &&
         !item.company_is_private && (!('is_public' in item) || /^(1|true)$/i.test(item.is_public)) &&
         !/非公開|非開示/.test(clean(item.stage || item.label || item.name)));
-      const raw = arr(r.careerStages ?? r.career_stages)
+      const source = arr(r.careerStages ?? r.career_stages)
+        .filter(s => typeof s === 'object' &&
+          (!change || !s.type || ['education','company'].includes(s.type)));
+      const timeline = source.filter(s => visible(s) || window.CareerJourney?.maskedJob?.(s));
+      const raw = source
         .filter(visible)
         .map(s => ({ ...s, stage:clean(s.stage) || clean(s.label) || clean(s.name) }))
-        .filter(s =>
-          s.stage &&
-          (
-            !change ||
-            !s.type ||
-            ['education','company'].includes(s.type)
-          )
-        );
+        .filter(s => s.stage);
   
       const stages = [
         ...new Map(
@@ -704,7 +701,7 @@ document.addEventListener('DOMContentLoaded', () => {
         d.priority_text
       ].some(clean)
         ? 0
-        : stages.length
+        : timeline.length
           ? 1
           : 2;
   
@@ -773,7 +770,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ].filter(Boolean).join('・'),
   
         years,
-        stages,
+        timeline,
         firms,
         route,
         primary,
@@ -798,7 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
     function journey(r) {
       const terms = change ? [] : words();
-      return window.CareerJourney?.render(r.stages, {
+      return window.CareerJourney?.render(r.timeline, {
         limit:4,
         matches:name => terms.some(term => norm(name).includes(term)),
         milestone:r.edit && +r.did === 4 ? '入社3年目　医療機器開発' : ''
