@@ -17,7 +17,7 @@ import tempfile
 import time
 from pathlib import Path
 
-REVISION = '7c9d4912ca35bb3955d0b8e9dceb7fc0fc916f82'
+REVISION = '4e9693d1a413e34ea8467f246d7182478a390470'
 MANIFEST = {
     "Career_detail.html": [
         "1638166d52981a23b3c25491495acf7b73b4c174044c3945ab87ac4f46fb20ec",
@@ -45,7 +45,7 @@ MANIFEST = {
     ],
     "js/career_detail.js": [
         "d0073bc35d3871fde0e4d645a37ada12e8007d7750f9446ad22ad6623fb354f6",
-        "55721dd1ad6897be34dd0ec204f834d4d620306ba77071ff131d748c417b8ec7"
+        "70647c0e73e01e533d2fdbf80509573668ea8db0411568ca9604d18c8634601f"
     ],
     "js/career_overview.js": [
         "975109ad1781e4140455f74a183d918189c000d8e6201b48fff17328e8f50d55",
