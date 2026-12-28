@@ -26,6 +26,7 @@ from scripts.popular_stories import router as popular_stories_router
 from scripts.similar_stories import router as similar_stories_router
 from scripts.career_overview import router as career_overview_router
 from scripts.career_detail import router as career_detail_router
+from scripts.career_detail_head import detail_response
 from scripts.board import router as board_router
 from scripts.reply_routes import router as reply_router
 from scripts.comments import router as comments_router
@@ -284,8 +285,8 @@ async def career_overview():
 
 # キャリア詳細ページのエンドポイント
 @app.get("/Career_detail.html")
-async def career_detail():
-    return FileResponse("Career_detail.html")
+def career_detail(request: Request):
+    return detail_response(request.query_params, get_db_connection)
 
 # キャリアパスページへのエンドポイント
 @app.get("/Career_path.html")

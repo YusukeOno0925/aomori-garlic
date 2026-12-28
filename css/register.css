@@ -972,3 +972,44 @@ main.register-page *::after {
     }
 
 }
+/* 公開ニックネームを確認してから登録する。 */
+#register-form .public-name [hidden] { display: none; }
+#register-form .public-name__line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    line-height: 1.6;
+    color: var(--deep, #264d48);
+    font-size: .875rem;
+}
+#register-form .public-name__line strong {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+#register-form .public-name :is(#change-public-name, #use-suggested-name),
+#register-form .public-name :is(#change-public-name, #use-suggested-name):hover:not(:disabled) {
+    min-height: 44px;
+    height: auto;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+    padding: 4px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+    color: var(--deep, #264d48);
+    font: 600 .875rem/1.5 var(--sans, sans-serif);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    overflow-wrap: anywhere;
+}
+#register-form #change-public-name {
+    margin-left: auto;
+    min-width: 44px;
+}
+#register-form .public-name :is(#change-public-name, #use-suggested-name):focus-visible {
+    outline: 2px solid var(--deep, #264d48);
+    outline-offset: 2px;
+}

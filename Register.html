@@ -25,7 +25,7 @@
 
     <link
         rel="stylesheet"
-        href="css/register.css"
+        href="css/register.css?v=20261228-4"
     >
 
     <link rel="stylesheet" href="css/career_auth.css?v=20261216-2">
@@ -251,36 +251,6 @@
 
 
                 <!-- -------------------------------------------------
-                     USERNAME
-                     ------------------------------------------------- -->
-
-                <label class="register-field">
-
-                    <span class="register-field__header">
-
-                        <strong>
-                            ニックネーム
-                        </strong>
-
-                        <small>
-                            プロフィールに公開されます
-                        </small>
-
-                    </span>
-
-
-                    <input
-                        type="text"
-                        name="username"
-                        autocomplete="username"
-                        placeholder="例：career.imnormal"
-                        required
-                    >
-
-                </label>
-
-
-                <!-- -------------------------------------------------
                      EMAIL
                      ------------------------------------------------- -->
 
@@ -302,7 +272,9 @@
                     <input
                         type="email"
                         name="email"
-                        autocomplete="email"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
                         inputmode="email"
                         placeholder="mail@example.com"
                         required
@@ -340,6 +312,29 @@
 
                 </label>
 
+
+                <div class="public-name">
+                    <div id="suggested-name" hidden>
+                        <div class="public-name__line">
+                            <span>公開ニックネーム</span>
+                            <strong id="suggested-name-value"></strong>
+                            <button id="change-public-name" type="button"
+                                aria-controls="public-name-editor">変更</button>
+                        </div>
+                    </div>
+                    <div id="public-name-editor">
+                        <label class="register-field">
+                            <span class="register-field__header">
+                                <strong>公開ニックネーム</strong>
+                                <small>本名は不要です</small>
+                            </span>
+                            <input type="text" name="username" autocomplete="off"
+                                placeholder="例：そらいろ" required maxlength="255"
+                                autocapitalize="none" spellcheck="false">
+                        </label>
+                        <button type="button" id="use-suggested-name" hidden>候補に戻す</button>
+                    </div>
+                </div>
 
                 <!-- -------------------------------------------------
                      SUBMIT
@@ -451,7 +446,7 @@
          ========================================================= -->
 
     <script src="js/career_return.js?v=20261228-3"></script>
-    <script src="js/register.js?v=20261228-3"></script>
+    <script src="js/register.js?v=20261228-4"></script>
 
 </body>
 

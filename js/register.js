@@ -20,6 +20,54 @@ document.addEventListener('DOMContentLoaded', () => {
   
     form.before(message);
   
+    // 公開名はメールアドレスや端末情報を一切使わずに作る。
+    // 入力欄を閉じている間は自動入力された値を送らない。
+    const nickname = form.elements.namedItem('username');
+    const display = document.getElementById('suggested-name');
+    const displayValue = document.getElementById('suggested-name-value');
+    const editor = document.getElementById('public-name-editor');
+    const editName = document.getElementById('change-public-name');
+    const resetName = document.getElementById('use-suggested-name');
+    let suggestion = '';
+    let useSuggestion = false;
+
+    function offerName() {
+      if (!display || !displayValue || !editor || !editName || !resetName || !nickname) {
+        return false;
+      }
+      try {
+        const sample = window.crypto.getRandomValues(new Uint32Array(1));
+        suggestion = '読者_' + String(sample[0] % 100000000).padStart(8, '0');
+      } catch {
+        // 候補を作れない端末は手入力のままにする。
+        return false;
+      }
+      displayValue.textContent = suggestion;
+      resetName.hidden = false;
+      return true;
+    }
+
+    function setNameMode(automatic, focus) {
+      if (suggestion) {
+        useSuggestion = automatic;
+        nickname.disabled = automatic;
+        editor.hidden = automatic;
+        display.hidden = !automatic;
+      }
+      if (!focus) return;
+      if (useSuggestion) editName.focus();
+      else {
+        nickname.focus();
+        nickname.select();
+      }
+    }
+
+    if (offerName()) {
+      setNameMode(true, false);
+      editName.addEventListener('click', () => setNameMode(false, true));
+      resetName.addEventListener('click', () => setNameMode(true, true));
+    }
+
     let endpoint = '';
     let busy = false;
     let completed = false;
@@ -64,13 +112,19 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'このメールアドレスは登録済みです。'
         : nameTaken ? 'このニックネームは既に使われています。' : text;
       if (nameTaken) {
+        if (useSuggestion) {
+          setNameMode(false, false);
+          if (offerName()) {
+            resetName.textContent = '新しい候補を使う（' + suggestion + '）';
+          } else {
+            resetName.hidden = true;
+          }
+        }
         const edit = document.createElement('button');
         edit.type = 'button';
         edit.textContent = '別のニックネームを入力する';
         edit.addEventListener('click', () => {
-          const input = form.elements.namedItem('username');
-          input.focus();
-          input.select();
+          setNameMode(false, true);
         });
         message.append(edit);
       } else if (emailTaken || ['network', 'unexpected_response', 'navigation'].includes(reason)) {
@@ -105,6 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
   
       button.disabled =
         value || completed || !endpoint;
+      if (editName) editName.disabled = value || completed;
+      if (resetName) resetName.disabled = value || completed;
+      if (nickname) nickname.readOnly = value || completed;
   
       button.textContent = value
         ? '登録しています…'
@@ -305,9 +362,9 @@ document.addEventListener('DOMContentLoaded', () => {
   
       const data = new FormData(form);
   
-      const name = String(
-        data.get('username') || ''
-      ).trim();
+      const name = useSuggestion
+        ? suggestion
+        : String(data.get('username') || '').trim();
   
       const email = String(
         data.get('email') || ''
@@ -327,6 +384,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
   
+      if (name.toLowerCase() === email.toLowerCase() ||
+          /[^\s＠@]+[＠@][^\s＠@]+[.。．][^\s＠@]+/.test(name)) {
+        error('公開ニックネームにはメールアドレスを使わないでください。', 'input');
+        setNameMode(false, true);
+        return;
+      }
+
       data.set('username', name);
       data.set('email', email);
   
