@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let jobs;
     let stories;
     let story;
+    let origin = 'unknown';
     let latest;
     let points;
     let currentPoint;
@@ -184,6 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.gtag?.('event', event, {
           page_type: 'career_detail',
           career_id: id,
+          story_origin: origin,
           decision_id: story?.id || '',
           theme,
   
@@ -500,9 +502,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   
       author.open = !story;
   
+      origin = window.CareerStory?.source?.(id, story?.id, data.name) || 'unknown';
+      const sourceLabel = window.CareerStory?.attribution?.(origin);
+      if (story && sourceLabel) {
+        const byline = document.createElement('p');
+        byline.className = 'im-source-note';
+        byline.textContent = sourceLabel;
+        el('decision-hero').before(byline);
+      }
       hero();
-  
       reading();
+      // 通常一覧は最新の投稿だけを表示。ほかの公開済みの選択にもたどり着けるようにする。
+      if (origin === 'team') {
+        const choice = stories.find(s => String(s.id) === '5' && s.decision_type === '転職' &&
+          !hide(s) && publicText(s.title).includes('コンサル'));
+        if (choice) {
+          const also = document.createElement('a');
+          also.className = 'im-other-choice';
+          also.href = '/Career_detail.html?id=25&decision_id=5';
+          also.textContent = 'この人が社内異動とコンサル転職で迷ったときの話を読む';
+          el('decision-hero').after(also);
+        }
+      }
   
       if (member) {
         outcome();
@@ -808,8 +829,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           d.id;
   
         head(
-          label + '｜Career GPS',
-          description,
+          (origin === 'example' ? '【参考例】' : '') + label + '｜Career GPS',
+          (origin === 'example' ? 'キャリアを考えるためのサンプルです。' : '') + description,
           canonical
         );
       }
@@ -1852,7 +1873,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         content.push(
           `<details class="career-reading-background">` +
             `<summary>` +
-              `<span>本人の文章</span>` +
+              `<span>詳しい背景を読む</span>` +
             `</summary>` +
             `${source}` +
           `</details>`
@@ -2050,18 +2071,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         key === 'same_choice_answer' &&
         has(key) &&
         has('same_choice_reason')
-          ? '登録後、本人の答えと理由が読めます。'
-          : '登録後、本人の言葉で続きを読めます。'
+          ? '登録後に答えと理由が読めます。'
+          : '登録後に続きを読めます。'
       );
   
       put(
         'reading-gate-cta',
-        '無料登録して答えを読む'
+        origin === 'example' ? '無料登録して参考例の続きを読む' : '無料登録して答えを読む'
       );
   
+      if (origin === 'example') {
+        const note = document.createElement('p');
+        note.className = 'im-source-note';
+        note.textContent = 'これはキャリアを考えるための参考例です。';
+        wall.prepend(note);
+      }
       if (resume) return;
-  
-  
+      if (origin === 'operator') askBeforeSignup(wall);
+
       // ----------------------------------------------------------
       // 登録案内の表示計測
       // ----------------------------------------------------------
@@ -2086,7 +2113,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       // 初期の選択を残し、そのまま登録する場合も操作を増やさない。
       const group = el('reading-questions');
       if (topics.length > 1 && group && window.CareerReturn?.question) {
-        put('reading-gate-title', `本人が答えた${topics.length}つの質問`);
+        const who = origin === 'operator' ? '運営メンバーが答えた' : origin === 'example' ? '参考例で考える' : 'この事例で読める';
+        put('reading-gate-title', who + topics.length + 'つの質問');
         put('reading-gate-description', '登録後、選んだ質問の答えが開きます。');
         for (const [field, label] of topics) {
           const option = document.createElement('label');
@@ -2162,9 +2190,51 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   
     // ============================================================
-    // 23. REGISTER / LOGIN RETURN
+    // 23. 任意回答と登録後の復帰
     // ============================================================
   
+    // 既存の登録・ログイン導線はそのまま。自由記述、認証情報やフォームの値は送らない。
+    function askBeforeSignup(wall) {
+      const poll = document.createElement('details');
+      poll.className = 'im-reader-poll';
+      const summary = document.createElement('summary');
+      summary.textContent = '登録を迷う理由があれば教えてください（任意）';
+      const intro = document.createElement('p');
+      intro.textContent = '一つ選ぶと、サイト改善のために選択肢を集計します。';
+      const options = document.createElement('div');
+      const status = document.createElement('p');
+      status.setAttribute('role','status');
+      poll.append(summary, intro, options, status);
+      let picked = false, opened = false;
+      poll.addEventListener('toggle', () => {
+        if (poll.open && !opened) { opened = true; track('career_reason_open'); }
+      });
+      for (const [key, label] of [
+        ['fit', '自分の状況と違う'],
+        ['preview', 'どこまで具体的に読めるか分からない'],
+        ['work', '入社直後に困った仕事を知りたい'],
+        ['hours', '忙しさや帰宅時間を知りたい'],
+        ['trust', '体験談の出所をもっと知りたい'],
+        ['email', 'メールアドレスを登録したくない'],
+        ['enough', 'ここまでで十分だった']
+      ]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.onclick = () => {
+          if (picked) return;
+          picked = true;
+          intro.hidden = options.hidden = true;
+          status.textContent = 'ご協力ありがとうございます。';
+          status.tabIndex = -1;
+          status.focus({preventScroll:true});
+          track('career_reason_' + key);
+        };
+        options.append(button);
+      }
+      wall.after(poll);
+    }
+
     function prepareReading(wall) {
       const route = window.CareerReturn;
       if (!member && route && (!wall.hidden || resume)) {

@@ -136,8 +136,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     panel.querySelector('h1').textContent = title;
-    panel.querySelector('span').textContent = story.name
-        ? story.name + 'さんの体験談' : '読んでいた体験談';
+    const origin = window.CareerStory?.source?.(story.id,story.decision_id,story.name);
+    panel.querySelector('span').textContent = origin === 'example' ? '参考例（サンプル）'
+        : story.name ? story.name + (origin === 'operator' ? 'さん（運営メンバー）' : 'さんの掲載事例') : '読んでいた事例';
     const heading = panel.querySelector('strong');
     heading.textContent = story.title || '';
     heading.hidden = !story.title;

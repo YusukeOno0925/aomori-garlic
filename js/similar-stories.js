@@ -863,10 +863,12 @@
         const card = document.createElement('a');
         card.className = 'home-career-card' + (guest ? ' home-career-card--preview' : '');
         const hasStory = /^[1-9]\d*$/.test(decision.id);
-        const action = hasStory ? '体験談を読む' : 'プロフィールを見る';
+        const origin = window.CareerStory?.source?.(id, decision.id, name);
+        const source = window.CareerStory?.attribution?.(origin);
+        const action = origin === 'example' ? '参考例を読む' : hasStory ? '掲載内容を読む' : 'プロフィールを見る';
         card.href = createCareerDetailUrl(id, hasStory ? decision.id : null);
         const theme = decision.title || decision.dilemma || decision.trigger;
-        card.setAttribute('aria-label', name + 'さんの' + action +
+        card.setAttribute('aria-label', (source ? source + '、' : '') + name + 'さんの' + action +
             (theme ? '、' + createExcerpt(theme, 42) : ''));
 
         const type = decision.type && !['なし', 'その他'].includes(decision.type)
@@ -882,6 +884,12 @@
                 ${type ? `<span class="journey-type">${escapeHTML(type)}</span>` : ''}
             </div>`;
 
+        if (source) {
+            const caption = document.createElement('p');
+            caption.className = 'im-source-note';
+            caption.textContent = source;
+            card.prepend(caption);
+        }
         const journey = window.CareerJourney?.render(careerStages);
         if (journey) card.append(journey);
 

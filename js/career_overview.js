@@ -776,6 +776,8 @@ document.addEventListener('DOMContentLoaded', () => {
         primary,
         tags,
         rank,
+        origin:window.CareerStory?.source?.(r.id, d.id, name) || 'unknown',
+        hasCriteria:!!(clean(d.dilemma_text) && clean(d.priority_text)),
         edit,
         story,
         badge,
@@ -899,6 +901,8 @@ document.addEventListener('DOMContentLoaded', () => {
   
         meta.append(name, info);
   
+        const label = window.CareerStory?.attribution?.(r.origin);
+        if (label) copy.append(el('p','im-source-note',label));
         copy.append(head, meta);
   
         const notes = el('dl', 'co-notes');
@@ -957,7 +961,7 @@ document.addEventListener('DOMContentLoaded', () => {
         marker.hidden = true;
         cta.append(marker);
       }
-      cta.append(r.story ? '体験談を読む' : 'プロフィールを見る');
+      cta.append(r.origin === 'example' ? '参考例を読む' : r.story ? '掲載内容を読む' : 'プロフィールを見る');
 
       const arrow = el('span', '', '→');
       arrow.setAttribute('aria-hidden', 'true');
@@ -967,7 +971,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const label = copy.querySelector('h3') || name;
       label.id = 'co-heading-' + index;
       cta.id = 'co-action-' + index;
-      a.setAttribute('aria-labelledby', label.id + ' ' + cta.id);
+      const attribution = copy.querySelector('.im-source-note');
+      if (attribution) attribution.id = 'co-source-' + index;
+      a.setAttribute('aria-labelledby', (attribution ? attribution.id+' ' : '') + label.id + ' ' + cta.id);
   
       a.append(body, cta);
   
@@ -1527,26 +1533,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const conditions = currentFilters();
       const hits = results(conditions);
 
-      /* 体験談あり → 経歴のみ → プロフィールのみ */
-  
-      if (!theme) {
-        hits.sort(
-          (a,b) => a.rank - b.rank
+      // フィルターで絞り込んだ後だけ並べ替える。無関係な記事で検索結果を置換しない。
+      if (change || !theme) {
+        const order = r => r.origin === 'example' ? 2 : r.origin === 'operator' ? 0 : 1;
+        hits.sort((a,b) =>
+          a.rank - b.rank ||
+          order(a) - order(b) ||
+          (group ? Number(b.primary === group) - Number(a.primary === group) : 0) ||
+          Number(b.hasCriteria) - Number(a.hasCriteria)
         );
+      } else if (group) {
+        hits.sort((a,b) => Number(b.primary === group) - Number(a.primary === group));
       }
-  
-  
-      /* 選択された迷いと直接一致する投稿を優先 */
-  
-      if (group) {
-        hits.sort(
-          (a,b) =>
-            +(b.primary === group) -
-            +(a.primary === group)
-        );
-      }
-  
-  
+
       /* ページ番号補正 */
   
       page = Math.max(
