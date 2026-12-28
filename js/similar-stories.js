@@ -59,6 +59,28 @@
 
 
     async function initializeSimilarStories() {
+        // 紹介の案内を開いたことだけを記録。相談や応募の件数には含めない。
+        const guide = document.getElementById('home-referral-guide');
+        if (guide) {
+            const opened = () => {
+                if (!guide.open) return;
+                guide.removeEventListener('toggle', opened);
+                try {
+                    window.gtag?.('event', 'career_referral_info_open', { page_type: 'career_home' });
+                } catch {}
+            };
+            guide.addEventListener('toggle', opened);
+        }
+
+        // 見出し・冒頭のボタン・関連記事はAPIの成否に関係なく利用できる。
+        for (const link of document.querySelectorAll('[data-story-entry]')) {
+            link.addEventListener('click', () => {
+                const params = new URL(link.href, location.href).searchParams;
+                trackCareerStoryClick(params.get('id'), link.dataset.storyEntry,
+                    params.get('decision_id'));
+            });
+        }
+
 
         const section =
             document.getElementById(
@@ -117,10 +139,7 @@
         }
 
 
-        /*
-         * 今回のHomeでは3件表示なので、
-         * SimilarのCarousel indicatorは基本不要。
-         */
+        // 件数と画面幅が分かるまで、カードの切り替えボタンは表示しない。
         if (indicators) {
 
             indicators.innerHTML =
@@ -203,7 +222,7 @@
 
 
         description.textContent =
-            'まずは公開されている経験から。登録すると、あなたの経歴や大切にしていることに近い人から探せます。';
+            'どんな人が、何に迷い、何を大切にしたか。';
 
 
         if (
@@ -263,7 +282,7 @@
 
 
         description.textContent =
-            'あなたのこれまでのキャリアや大切にしていることから、次の選択を考える参考になりそうな経験を選びました。';
+            'あなたの経歴や、仕事選びで大切にしていることに近い人の体験談です。';
 
 
         try {
@@ -391,7 +410,7 @@
 
 
             description.textContent =
-                'おすすめCareer Storyを読み込めませんでした。';
+                'おすすめ体験談を読み込めませんでした。';
 
         }
 
@@ -425,9 +444,7 @@
             story => {
 
                 list.appendChild(
-                    createSimilarStoryCard(
-                        story
-                    )
+                    createStoryCard(story, false)
                 );
 
             }
@@ -508,6 +525,16 @@
                     );
 
 
+            // 冒頭で紹介済みの同じ体験談は後ろへ。別の転機と会員向けの推薦順は維持。
+            const lead = document.querySelector('[data-story-entry="hero_primary"]');
+            if (lead && careers.length > 1) {
+                const params = new URL(lead.href, location.href).searchParams;
+                const index = careers.findIndex(story =>
+                    String(story.id) === params.get('id') &&
+                    String(story.decision.id) === params.get('decision_id'));
+                if (index >= 0) careers.push(...careers.splice(index, 1));
+            }
+
             if (!careers.length) {
 
                 previewList.innerHTML =
@@ -538,9 +565,7 @@
                 story => {
 
                     previewList.appendChild(
-                        createGuestPreviewCard(
-                            story
-                        )
+                        createStoryCard(story, true)
                     );
 
                 }
@@ -574,7 +599,7 @@
             if (description) {
 
                 description.textContent =
-                    'Career Storyを読み込めませんでした。';
+                    '体験談を読み込めませんでした。';
 
             }
 
@@ -635,14 +660,7 @@
                 ),
 
 
-            careerStages:
-                normalizePreviewStages(
-                    story?.careerStages
-                    ??
-                    story?.career_stages
-                    ??
-                    []
-                ),
+            careerStages: story?.careerStages ?? story?.career_stages ?? [],
 
 
             decision: {
@@ -686,17 +704,7 @@
                 priority:
                     normalizeDisplayText(
                         decision?.priority_text
-                    ),
-
-
-                /*
-                 * 「その後」も保持する。
-                 */
-                result:
-                    normalizeDisplayText(
-                        decision?.result_text
                     )
-
             }
 
         };
@@ -790,14 +798,7 @@
                 reasons,
 
 
-            careerStages:
-                normalizeStages(
-                    story?.careerStages
-                    ??
-                    story?.career_stages
-                    ??
-                    []
-                ),
+            careerStages: story?.careerStages ?? story?.career_stages ?? [],
 
 
             decision: {
@@ -852,338 +853,77 @@
     }
 
 
-    /* =========================================================
-       CREATE LOGGED-IN CARD
-       ========================================================= */
+    /* 公開・会員とも同じ経歴とレイアウトで表示する。 */
+    function createStoryCard(story, guest) {
+        const { id, name, decision, careerStages, similarityReasons = [] } = story;
+        const card = document.createElement('a');
+        card.className = 'home-career-card' + (guest ? ' home-career-card--preview' : '');
+        const hasStory = /^[1-9]\d*$/.test(decision.id);
+        const action = hasStory ? '体験談を読む' : 'プロフィールを見る';
+        card.href = createCareerDetailUrl(id, hasStory ? decision.id : null);
+        const theme = decision.title || decision.dilemma || decision.trigger;
+        card.setAttribute('aria-label', name + 'さんの' + action +
+            (theme ? '、' + createExcerpt(theme, 42) : ''));
 
-    function createSimilarStoryCard(
-        story
-    ) {
-
-        const detailUrl =
-            createCareerDetailUrl(
-                story.id,
-                story.decision.id
-            );
-
-
-        const card =
-            document.createElement(
-                'a'
-            );
-
-
-        card.className =
-            'home-career-card';
-
-
-        card.href =
-            detailUrl;
-
-
-        card.setAttribute(
-            'aria-label',
-            `${story.name}さんのCareer Storyを見る`
-        );
-
-
-        const reasons =
-            story.similarityReasons
-                .slice(
-                    0,
-                    3
-                );
-
-
+        const type = decision.type && !['なし', 'その他'].includes(decision.type)
+            ? decision.type : '';
+        const reasons = similarityReasons.slice(0, 3);
         card.innerHTML = `
-
-            <!-- =====================================
-                 Person
-            ====================================== -->
-
             <div class="home-career-card__top">
-
-                <div
-                    class="home-career-avatar"
-                    aria-hidden="true"
-                >
-
-                    ${escapeHTML(
-                        getInitial(
-                            story.name
-                        )
-                    )}
-
-                </div>
-
-
+                <div class="home-career-avatar" aria-hidden="true">${escapeHTML(getInitial(name))}</div>
                 <div class="home-career-person">
-
-                    ${
-                        createPersonMetaHTML(
-                            story
-                        )
-                    }
-
-
-                    <h3>
-
-                        ${escapeHTML(
-                            story.name
-                        )}
-
-                    </h3>
-
+                    <h3>${escapeHTML(name)}</h3>
+                    ${createPersonMetaHTML(story)}
                 </div>
+                ${type ? `<span class="journey-type">${escapeHTML(type)}</span>` : ''}
+            </div>`;
 
-            </div>
+        const journey = window.CareerJourney?.render(careerStages);
+        if (journey) card.append(journey);
 
+        if (reasons.length) {
+            const shared = document.createElement('p');
+            shared.className = 'journey-reasons';
+            shared.textContent = '共通点　' + reasons.map(x => createExcerpt(x, 28)).join('・');
+            card.append(shared);
+        }
 
-            <!-- =====================================
-                 Why this person
-            ====================================== -->
+        const notes = document.createElement('dl');
+        notes.className = 'journey-notes';
+        for (const [label, value, limit] of [
+            [decision.dilemma ? '迷い' : '背景', decision.dilemma || decision.trigger || decision.title, EXCERPT_LIMITS.dilemma],
+            ['判断軸', decision.priority, EXCERPT_LIMITS.priority],
+            ['その後', guest ? '' : decision.result, EXCERPT_LIMITS.result]
+        ]) {
+            if (!value) continue;
+            const dt = document.createElement('dt');
+            dt.textContent = label;
+            const dd = document.createElement('dd');
+            const sentence = value.match(/^[^。！？]+[。！？]/u)?.[0];
+            dd.textContent = createExcerpt(sentence && sentence.length >= 16 ? sentence : value, limit);
+            notes.append(dt, dd);
+        }
+        if (notes.childElementCount) card.append(notes);
 
-            ${
-                reasons.length
-
-                    ? `
-                        <div class="home-career-card__story">
-
-                            <p class="home-career-card__label">
-
-                                あなたとの共通点
-
-                            </p>
-
-
-                            <div class="home-career-tags">
-
-                                ${
-                                    reasons
-
-                                        .map(
-                                            reason => `
-
-                                                <span>
-
-                                                    ${escapeHTML(
-                                                        createExcerpt(
-                                                            reason,
-                                                            28
-                                                        )
-                                                    )}
-
-                                                </span>
-
-                                            `
-                                        )
-
-                                        .join('')
-                                }
-
-                            </div>
-
-                        </div>
-                    `
-
-                    : ''
-            }
-
-
-            <!-- =====================================
-                 Career Journey
-            ====================================== -->
-
-            ${buildJourneyHTML(
-                story.careerStages
-            )}
-
-
-            <!-- =====================================
-                 Decision
-            ====================================== -->
-
-            ${buildDecisionHTML(
-                story.decision
-            )}
-
-
-            <!-- =====================================
-                 Footer
-            ====================================== -->
-
-            <div class="home-career-card__footer">
-
-                <span class="home-career-card__link">
-
-                    この人の選択と、その後を見る
-
-                    <span aria-hidden="true">
-
-                        →
-
-                    </span>
-
-                </span>
-
-            </div>
-
-        `;
-
-
-        card.addEventListener(
-            'click',
-            () => {
-
-                trackCareerStoryClick(
-                    story.id,
-                    'similar'
-                );
-
-            }
-        );
-
-
+        const footer = document.createElement('div');
+        footer.className = 'home-career-card__footer';
+        // 更新前のHTMLでは、濃色の背景に白文字を指定した要素が必要。
+        const label = document.body?.hasAttribute?.('data-imnormal-journal')
+            ? footer : document.createElement('span');
+        if (label !== footer) {
+            label.className = 'home-career-card__link';
+            footer.append(label);
+        }
+        label.textContent = action;
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        label.append(arrow);
+        card.append(footer);
+        card.addEventListener('click', () => {
+            trackCareerStoryClick(id, guest ? 'guest_preview' : 'similar', decision.id);
+        });
         return card;
-
-    }
-
-
-    /* =========================================================
-       CREATE GUEST CARD
-       ========================================================= */
-
-    function createGuestPreviewCard(
-        story
-    ) {
-
-        const detailUrl =
-            createCareerDetailUrl(
-                story.id,
-                story.decision.id
-            );
-
-
-        const card =
-            document.createElement(
-                'a'
-            );
-
-
-        card.className =
-            'home-career-card home-career-card--preview';
-
-
-        card.href =
-            detailUrl;
-
-
-        card.setAttribute(
-            'aria-label',
-            `${story.name}さんのCareer Storyを見る`
-        );
-
-
-        card.innerHTML = `
-
-            <!-- =====================================
-                 Person
-            ====================================== -->
-
-            <div class="home-career-card__top">
-
-                <div
-                    class="home-career-avatar"
-                    aria-hidden="true"
-                >
-
-                    ${escapeHTML(
-                        getInitial(
-                            story.name
-                        )
-                    )}
-
-                </div>
-
-
-                <div class="home-career-person">
-
-                    ${
-                        createPersonMetaHTML(
-                            story
-                        )
-                    }
-
-
-                    <h3>
-
-                        ${escapeHTML(
-                            story.name
-                        )}
-
-                    </h3>
-
-                </div>
-
-            </div>
-
-
-            <!-- =====================================
-                 Journey
-            ====================================== -->
-
-            ${buildJourneyHTML(
-                story.careerStages
-            )}
-
-
-            <!-- =====================================
-                 Decision
-            ====================================== -->
-
-            ${buildDecisionHTML(
-                story.decision
-            )}
-
-
-            <!-- =====================================
-                 Footer
-            ====================================== -->
-
-            <div class="home-career-card__footer">
-
-                <span class="home-career-card__link">
-
-                    この人の選択と、その後を見る
-
-                    <span aria-hidden="true">
-
-                        →
-
-                    </span>
-
-                </span>
-
-            </div>
-
-        `;
-
-
-        card.addEventListener(
-            'click',
-            () => {
-
-                trackCareerStoryClick(
-                    story.id,
-                    'guest_preview'
-                );
-
-            }
-        );
-
-
-        return card;
-
     }
 
 
@@ -1266,625 +1006,6 @@
             </p>
 
         `;
-
-    }
-
-
-    /* =========================================================
-       DECISION HTML
-       ========================================================= */
-
-    function buildDecisionHTML(
-        decision
-    ) {
-
-        if (!decision) {
-            return '';
-        }
-
-
-        const dilemma =
-            createExcerpt(
-                (
-                    decision.dilemma
-                    ||
-                    decision.title
-                    ||
-                    decision.trigger
-                ),
-                EXCERPT_LIMITS.dilemma
-            );
-
-
-        const priority =
-            createExcerpt(
-                decision.priority,
-                EXCERPT_LIMITS.priority
-            );
-
-
-        const result =
-            createExcerpt(
-                decision.result,
-                EXCERPT_LIMITS.result
-            );
-
-
-        /*
-         * Decision情報が全く無いなら、
-         * 空の枠は作らない。
-         */
-        if (
-            !decision.type
-            &&
-            !dilemma
-            &&
-            !priority
-            &&
-            !result
-        ) {
-
-            return '';
-
-        }
-
-
-        return `
-
-            <div class="career-preview-decision">
-
-                <!-- =================================
-                     Heading
-                ================================== -->
-
-                <div class="career-preview-decision__heading">
-
-                    <span>
-
-                        CAREER DECISION
-
-                    </span>
-
-
-                    ${
-                        decision.type
-
-                            ? `
-                                <strong>
-
-                                    ${escapeHTML(
-                                        decision.type
-                                    )}
-
-                                </strong>
-                            `
-
-                            : ''
-                    }
-
-                </div>
-
-
-                <!-- =================================
-                     Dilemma
-                ================================== -->
-
-                ${
-                    dilemma
-
-                        ? `
-                            <div class="career-preview-decision__dilemma">
-
-                                <span class="career-preview-decision__sub-label">
-
-                                    当時の迷い
-
-                                </span>
-
-
-                                <p class="career-preview-decision__hook">
-
-                                    ${escapeHTML(
-                                        dilemma
-                                    )}
-
-                                </p>
-
-                            </div>
-                        `
-
-                        : ''
-                }
-
-
-                <!-- =================================
-                     Priority
-                ================================== -->
-
-                ${
-                    priority
-
-                        ? `
-                            <div class="career-preview-priority">
-
-                                <span>
-
-                                    大切にしたこと
-
-                                </span>
-
-
-                                <p>
-
-                                    ${escapeHTML(
-                                        priority
-                                    )}
-
-                                </p>
-
-                            </div>
-                        `
-
-                        : ''
-                }
-
-
-                <!-- =================================
-                     Result
-                ================================== -->
-
-                ${
-                    result
-
-                        ? `
-                            <div
-                                class="
-                                    career-preview-priority
-                                    career-preview-result
-                                "
-                            >
-
-                                <span>
-
-                                    その後
-
-                                </span>
-
-
-                                <p>
-
-                                    ${escapeHTML(
-                                        result
-                                    )}
-
-                                </p>
-
-                            </div>
-                        `
-
-                        : ''
-                }
-
-            </div>
-
-        `;
-
-    }
-
-
-    /* =========================================================
-       JOURNEY
-       ========================================================= */
-
-    function buildJourneyHTML(
-        stages
-    ) {
-
-        if (
-            !Array.isArray(
-                stages
-            )
-            ||
-            !stages.length
-        ) {
-
-            return '';
-
-        }
-
-
-        const items =
-            selectTimelineItems(
-                stages
-            );
-
-
-        return `
-
-            <div class="career-preview-journey">
-
-                <p class="career-preview-journey__label">
-
-                    CAREER JOURNEY
-
-                </p>
-
-
-                <div class="home-career-timeline">
-
-                    <div class="home-career-timeline__track">
-
-                        ${
-                            items
-
-                                .map(
-                                    (
-                                        item,
-                                        index
-                                    ) => `
-
-                                        <div class="home-career-timeline__item">
-
-                                            <span class="home-career-timeline__year">
-
-                                                ${escapeHTML(
-                                                    String(
-                                                        item.year
-                                                        ||
-                                                        ''
-                                                    )
-                                                )}
-
-                                            </span>
-
-
-                                            <span
-                                                class="
-                                                    home-career-timeline__dot
-                                                    ${
-                                                        index
-                                                        ===
-                                                        items.length - 1
-
-                                                            ? 'is-current'
-
-                                                            : ''
-                                                    }
-                                                "
-                                                aria-hidden="true"
-                                            >
-                                            </span>
-
-
-                                            <span class="home-career-timeline__stage">
-
-                                                ${escapeHTML(
-                                                    simplifyStage(
-                                                        item.stage
-                                                    )
-                                                )}
-
-                                            </span>
-
-                                        </div>
-
-                                    `
-                                )
-
-                                .join('')
-                        }
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        `;
-
-    }
-
-
-    /* =========================================================
-       TIMELINE ITEMS
-       ========================================================= */
-
-    function selectTimelineItems(
-        stages
-    ) {
-
-        if (
-            stages.length <= 3
-        ) {
-
-            return stages;
-
-        }
-
-
-        /*
-         * Homeでは最大3点。
-         *
-         * 最初
-         * 中間
-         * 最新
-         */
-        return [
-
-            stages[0],
-
-            stages[
-                Math.floor(
-                    stages.length / 2
-                )
-            ],
-
-            stages[
-                stages.length - 1
-            ]
-
-        ];
-
-    }
-
-
-    /* =========================================================
-       NORMALIZE LOGGED-IN STAGES
-       ========================================================= */
-
-    function normalizeStages(
-        stages
-    ) {
-
-        if (
-            !Array.isArray(
-                stages
-            )
-        ) {
-
-            return [];
-
-        }
-
-
-        const result =
-            [];
-
-        const used =
-            new Set();
-
-
-        stages.forEach(
-            stage => {
-
-                if (!stage) {
-                    return;
-                }
-
-
-                /*
-                 * 非公開は内容を出さない。
-                 */
-                const value =
-                    stage?.is_private
-
-                        ? '非公開'
-
-                        : normalizeDisplayText(
-                            stage?.stage
-                            ??
-                            stage?.label
-                            ??
-                            stage?.name
-                        );
-
-
-                if (!value) {
-                    return;
-                }
-
-
-                const year =
-                    normalizeDisplayText(
-                        stage?.year
-                        ??
-                        stage?.startYear
-                        ??
-                        stage?.start_year
-                    );
-
-
-                const key =
-                    `${year}__${value}`;
-
-
-                if (
-                    used.has(
-                        key
-                    )
-                ) {
-                    return;
-                }
-
-
-                used.add(
-                    key
-                );
-
-
-                result.push({
-
-                    year,
-
-                    stage:
-                        value
-
-                });
-
-            }
-        );
-
-
-        return result;
-
-    }
-
-
-    /* =========================================================
-       NORMALIZE GUEST STAGES
-       ========================================================= */
-
-    function normalizePreviewStages(
-        stages
-    ) {
-
-        if (
-            !Array.isArray(
-                stages
-            )
-        ) {
-
-            return [];
-
-        }
-
-
-        const result =
-            [];
-
-        const used =
-            new Set();
-
-
-        stages.forEach(
-            stage => {
-
-                if (!stage) {
-                    return;
-                }
-
-
-                const value =
-                    stage?.is_private
-
-                        ? '非公開'
-
-                        : normalizeDisplayText(
-                            stage?.label
-                            ??
-                            stage?.stage
-                            ??
-                            stage?.name
-                        );
-
-
-                if (!value) {
-                    return;
-                }
-
-
-                const year =
-                    normalizeDisplayText(
-                        stage?.year
-                        ??
-                        stage?.startYear
-                        ??
-                        stage?.start_year
-                    );
-
-
-                const key =
-                    `${year}__${value}`;
-
-
-                if (
-                    used.has(
-                        key
-                    )
-                ) {
-                    return;
-                }
-
-
-                used.add(
-                    key
-                );
-
-
-                result.push({
-
-                    year,
-
-                    stage:
-                        buildGuestStageLabel({
-                            type:
-                                stage?.type
-                                ??
-                                '',
-
-                            value
-                        })
-
-                });
-
-            }
-        );
-
-
-        return result;
-
-    }
-
-
-    /* =========================================================
-       GUEST STAGE LABEL
-       ========================================================= */
-
-    function buildGuestStageLabel({
-        type,
-        value
-    }) {
-
-        if (!value) {
-            return '';
-        }
-
-
-        /*
-         * 非公開には
-         * 入学 / 入社を付けない。
-         */
-        if (
-            value ===
-            '非公開'
-        ) {
-
-            return value;
-
-        }
-
-
-        if (
-            type ===
-            'education'
-        ) {
-
-            return `${value} 入学`;
-
-        }
-
-
-        if (
-            type ===
-            'company'
-        ) {
-
-            return `${value} 入社`;
-
-        }
-
-
-        return value;
 
     }
 
@@ -2311,104 +1432,20 @@
 
 
     /* =========================================================
-       STAGE DISPLAY
-       ========================================================= */
-
-    function simplifyStage(
-        stage
-    ) {
-
-        const text =
-            normalizeDisplayText(
-                stage
-            )
-
-                .replace(
-                    /\s+/g,
-                    ' '
-                )
-
-                .trim();
-
-
-        if (!text) {
-            return '';
-        }
-
-
-        const characters =
-            Array.from(
-                text
-            );
-
-
-        if (
-            characters.length
-            <=
-            17
-        ) {
-
-            return text;
-
-        }
-
-
-        return (
-            characters
-
-                .slice(
-                    0,
-                    17
-                )
-
-                .join('')
-
-            +
-            '…'
-        );
-
-    }
-
-
-    /* =========================================================
        ANALYTICS
        ========================================================= */
 
-    function trackCareerStoryClick(
-        storyId,
-        sectionName
-    ) {
-
-        if (
-            typeof gtag
-            !==
-            'function'
-        ) {
-
-            return;
-
-        }
-
-
-        gtag(
-            'event',
-            'career_story_click',
-            {
-
-                career_id:
-                    String(
-                        storyId
-                    ),
-
-                section_name:
-                    sectionName,
-
-                page_type:
-                    'career_home'
-
-            }
-        );
-
+    function trackCareerStoryClick(storyId, sectionName, decisionId) {
+        if (typeof gtag !== 'function' || !/^[1-9]\d*$/.test(storyId)) return;
+        const decision = /^[1-9]\d*$/.test(decisionId) ? String(decisionId) : '';
+        try {
+            gtag('event', decision ? 'career_story_click' : 'career_profile_click', {
+                career_id: String(storyId),
+                decision_id: decision,
+                section_name: sectionName,
+                page_type: 'career_home'
+            });
+        } catch {} // 計測の成否に関係なく体験談に進める。
     }
 
 
@@ -2568,9 +1605,11 @@ function setupStoryCarouselIndicators(
 
     const mobileMedia =
         window.matchMedia(
-            '(max-width: 700px)'
+            '(max-width: 768px)'
         );
 
+
+    const compact = window.matchMedia('(max-width: 450px)');
 
     function getCards() {
 
@@ -2672,6 +1711,9 @@ function setupStoryCarouselIndicators(
                 index
             ) => {
 
+                // 6枚目にも移動できるよう、選択中の前後で5つの点を切り替える。
+                const first = Math.min(Math.max(0, activeIndex - 2), Math.max(0, cards.length - 5));
+                button.hidden = compact.matches && (index < first || index >= first + 5);
                 button.classList.toggle(
                     'active',
                     index ===
@@ -2791,8 +1833,8 @@ function setupStoryCarouselIndicators(
                             left:
                                 targetLeft,
 
-                            behavior:
-                                'smooth'
+                            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                                ? 'instant' : 'smooth'
 
                         });
 
@@ -2859,6 +1901,7 @@ function setupStoryCarouselIndicators(
         'function'
     ) {
 
+        compact.addEventListener('change', updateActiveIndicator);
         mobileMedia.addEventListener(
             'change',
             renderIndicators

@@ -84,33 +84,30 @@
     }
     </script>
 
+    <link rel="stylesheet" href="css/imnormal-journal.css?v=20261227-7">
 </head>
 
-<body>
+<body data-imnormal-journal>
 
     <!-- HEADER -->
     <header>
         <div class="header-content">
 
-            <a href="/" class="logo-link">
-                <img
-                    src="images/company-logo.jpg"
-                    alt="インノーマルのロゴ"
-                    class="logo-image">
-
-                <span class="logo" aria-label="インノーマル">
-                    インノーマル
-                </span>
+            <a href="/" class="logo-link" aria-label="Imnormal（インノーマル） ホーム">
+                <img src="images/company-logo.jpg" width="64" height="64" class="logo-image" alt="">
+                <span class="logo">インノーマル</span>
             </a>
 
-            <p class="lead-text">
-                〜キャリアの未来を共に創る〜
-            </p>
+            <nav class="journal-nav" aria-label="ショートカット">
+                <a href="/Career_overview.html"><img src="images/career-icon.png" width="18" height="18" alt="">体験談を探す</a>
+                <a href="/#home-consultation-members"><img src="images/icon-community.png" width="18" height="18" alt="">経験者に相談</a>
+                <a href="/Mypage.html"><img src="images/mypage-icon.png" width="18" height="18" alt="">マイページ</a>
+            </nav>
 
             <div class="login-button-container">
 
                 <a href="/Register.html" class="header-register-btn">
-                    新規登録
+                    無料登録
                 </a>
 
                 <a href="Login.html"
@@ -129,7 +126,7 @@
 
             </div>
 
-            <div class="hamburger-menu">☰</div>
+            <button type="button" class="hamburger-menu" aria-label="メニューを開閉" aria-controls="main-menu">☰</button>
 
         </div>
     </header>
@@ -139,6 +136,7 @@
 
         <nav>
             <ul>
+                <li><a href="/#home-consultation-members"><img src="images/icon-community.png" width="18" height="18" alt="">経験者に相談</a></li>
 
                 <li>
                     <a href="/">
@@ -203,7 +201,7 @@
                 </h1>
 
                 <p id="career-overview-lead" class="overview-lead">
-                    自分と似た経歴の人が、何に迷い、どう決めたか。体験談の冒頭は登録なしで読めます。
+                    体験談の冒頭は登録なしで読めます。
                 </p>
 
             </div>
@@ -345,7 +343,7 @@
                     <button type="button"
                         class="career-theme-chip"
                         data-theme="転職">
-                        #キャリアチェンジ
+                        #転職・社内異動
                     </button>
 
                     <button type="button"
@@ -712,6 +710,8 @@
                     キーワードを減らすか、絞り込み条件を広げてみてください。
                 </p>
 
+                <div id="career-search-alternatives" hidden></div>
+
                 <button id="career-overview-retry"
                     type="button"
                     hidden>
@@ -808,20 +808,16 @@
                     rel="noopener noreferrer"
                     aria-label="Instagram">
 
-                    <img src="images/instagram-icon.png"
-                        alt="Instagram"
-                        class="instagram-icon">
+                    <img src="images/instagram-icon.png" width="22" height="22" loading="lazy" decoding="async" class="instagram-icon" alt="">
 
                 </a>
 
-                <a href="https://www.linkedin.com/company/105660424/admin/page-posts/published/"
+                <a href="https://www.linkedin.com/company/105660424/"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn">
 
-                    <img src="images/linkedin_icon.png"
-                        alt="LinkedIn"
-                        class="linkedin-icon">
+                    <img src="images/linkedin_icon.png" width="22" height="22" loading="lazy" decoding="async" class="linkedin-icon" alt="">
 
                 </a>
 
@@ -832,8 +828,9 @@
     </footer>
 
     <!-- JavaScript -->
-    <script src="js/hamburgermenu.js"></script>
-    <script src="js/career_overview.js?v=20261214-2"></script>
+    <script src="js/hamburgermenu.js?v=20261227-1"></script>
+    <script src="js/career_journey.js?v=20261227-3"></script>
+    <script src="js/career_overview.js?v=20261227-5"></script>
     <script src="js/session.js"></script>
 
 </body>

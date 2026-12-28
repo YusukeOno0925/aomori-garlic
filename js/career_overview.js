@@ -95,6 +95,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const empty = id('career-empty-state');
   
     const retry = id('career-overview-retry');
+    // 更新前のHTMLがキャッシュに残っていても一覧を表示する。
+    let alternatives = id('career-search-alternatives');
+    if (!alternatives) {
+      alternatives = el('div');
+      alternatives.id = 'career-search-alternatives';
+      empty.append(alternatives);
+    }
   
     const [message, help] = empty.querySelectorAll('p');
   
@@ -278,6 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
     title.textContent = 'キャリアの体験談';
   
     top.append(title, count);
+
+    const note = id('career-overview-lead');
+    note.classList.add('reading-note');
   
     bar.append(
       change ? select : keyword,
@@ -286,6 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
     box.append(
       top,
+      note,
       tabs,
       bar,
       filters
@@ -615,9 +626,16 @@ document.addEventListener('DOMContentLoaded', () => {
           )
         : '年齢非公開';
   
-      const raw = arr(r.careerStages)
+      // 公開されている経歴だけを検索・見出し・年表に使う。
+      const visible = window.CareerJourney?.visible || (item =>
+        !item.is_private && !item.hide_institution && !item.hide_company &&
+        !item.company_is_private && (!('is_public' in item) || /^(1|true)$/i.test(item.is_public)) &&
+        !/非公開|非開示/.test(clean(item.stage || item.label || item.name)));
+      const raw = arr(r.careerStages ?? r.career_stages)
+        .filter(visible)
+        .map(s => ({ ...s, stage:clean(s.stage) || clean(s.label) || clean(s.name) }))
         .filter(s =>
-          clean(s.stage) &&
+          s.stage &&
           (
             !change ||
             !s.type ||
@@ -647,7 +665,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .map(s => ({
               name:s.stage
             }))
-        : arr(r.companies);
+        : arr(r.companies).filter(visible);
   
       const type = clean(d.decision_type);
   
@@ -732,7 +750,6 @@ document.addEventListener('DOMContentLoaded', () => {
         d.trigger_text,
         d.dilemma_text,
         d.priority_text,
-        d.result_text,
   
         ...firms.flatMap(c => [
           c.name,
@@ -780,116 +797,20 @@ document.addEventListener('DOMContentLoaded', () => {
     ========================================== */
   
     function journey(r) {
-      const ol = el('ol', 'co-line');
-  
-      const terms = change
-        ? []
-        : words();
-  
-      const points = r.stages.map(s => {
-        const raw = clean(s.stage)
-          .replace(/\s*(入社|入学)$/, '');
-  
-        return {
-          year:s.year,
-          raw,
-          label:shortName(s.stage),
-  
-          match:terms.some(w =>
-            norm(raw).includes(w)
-          )
-        };
+      const terms = change ? [] : words();
+      return window.CareerJourney?.render(r.stages, {
+        limit:4,
+        matches:name => terms.some(term => norm(name).includes(term)),
+        milestone:r.edit && +r.did === 4 ? '入社3年目　医療機器開発' : ''
       });
-  
-  
-      /* 公開体験談に記載されている社内異動 */
-  
-      if (
-        r.edit &&
-        +r.did === 4
-      ) {
-        points.push({
-          year:'入社3年目',
-          label:'医療機器開発'
-        });
-      }
-  
-  
-      /* 検索一致を優先して最大4地点 */
-  
-      const matches = points.filter(
-        p => p.match
-      );
-  
-      const keep = new Set();
-  
-      for (const p of [
-        ...matches,
-        points[0],
-        points.at(-1),
-        ...points.slice().reverse()
-      ]) {
-        if (
-          p &&
-          keep.size < 4
-        ) {
-          keep.add(p);
-        }
-      }
-  
-      ol.setAttribute(
-        'aria-label',
-        keep.size < points.length
-          ? '経歴の一部'
-          : '経歴'
-      );
-  
-  
-      /* タイムライン描画 */
-  
-      for (
-        const p of points.filter(
-          x => keep.has(x)
-        )
-      ) {
-        const hit = matches.length
-          ? p.match
-          : p === points.at(-1);
-  
-        const li = el(
-          'li',
-          hit ? 'co-hit' : ''
-        );
-  
-        const label = el(
-          'span',
-          '',
-          p.label
-        );
-  
-        label.title = p.raw || p.label;
-  
-        li.append(
-          el(
-            'span',
-            'co-year',
-            p.year || '不明'
-          ),
-          label
-        );
-  
-        ol.append(li);
-      }
-  
-      return ol;
     }
-  
-  
+
+
     /* ==========================================
        15. カード生成
     ========================================== */
   
-    function card(r) {
+    function card(r, index) {
       const li = el(
         'li',
         'career-story-card'
@@ -1025,27 +946,31 @@ document.addEventListener('DOMContentLoaded', () => {
   
       body.append(copy);
   
-      if (r.stages.length) {
-        body.append(journey(r));
-      }
+      const line = journey(r);
+      if (line) body.append(line);
   
   
       /* ========================================
          18. 詳細リンク
       ======================================== */
   
-      const cta = el(
-        'div',
-        'co-cta',
-  
-        r.story
-          ? '体験談とプロフィールを見る'
-          : 'プロフィールを見る'
-      );
-  
-      cta.append(
-        el('span', '', '→')
-      );
+      const cta = el('div', 'co-cta');
+      if (r.story) {
+        const marker = el('span', 'co-recent', '直前に開いた体験談');
+        marker.hidden = true;
+        cta.append(marker);
+      }
+      cta.append(r.story ? '体験談を読む' : 'プロフィールを見る');
+
+      const arrow = el('span', '', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      cta.append(arrow);
+
+      // リンク一覧でも、同じ「読む」が並ばず記事を識別できるようにする。
+      const label = copy.querySelector('h3') || name;
+      label.id = 'co-heading-' + index;
+      cta.id = 'co-action-' + index;
+      a.setAttribute('aria-labelledby', label.id + ' ' + cta.id);
   
       a.append(body, cta);
   
@@ -1057,7 +982,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
   
         track(
-          'career_story_click',
+          r.story ? 'career_story_click' : 'career_profile_click',
           {
             career_id:r.id,
   
@@ -1453,6 +1378,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
         a.href = link(1, k);
   
+        a.hidden = !num || k === group;
         a.lastElementChild.textContent = num;
   
         const option = [
@@ -1472,6 +1398,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
   
       select.value = group;
+      related.hidden = groups.every(a => a.hidden);
   
   
       /* 実際に選んだ道の件数 */
@@ -1500,69 +1427,109 @@ document.addEventListener('DOMContentLoaded', () => {
        26. 検索・絞り込み・一覧描画
     ========================================== */
   
+    // 通常の検索と0件時の候補件数に同じ条件を使う。
+    function currentFilters() {
+      if (change) {
+        return [
+          path && {
+            label:'「' + routes[path] + '」',
+            test:r => r.route === path,
+            clear:() => { path = ''; }
+          },
+          group && {
+            label:'「' + labels[group] + '」',
+            test:r => r.tags.has(group),
+            clear:() => { group = ''; }
+          }
+        ].filter(Boolean);
+      }
+
+      const y = +age.value;
+      const terms = words();
+      return [
+        y && {
+          label:'「' + age.selectedOptions[0].text + '」',
+          test:r => r.years >= y && (y === 50 || r.years < y + 10),
+          clear:() => { age.value = ''; }
+        },
+        income.value && {
+          label:'「' + income.selectedOptions[0].text + '」',
+          test:r => pay(income.value) === r.salary,
+          clear:() => { income.value = ''; }
+        },
+        industry.value && {
+          label:'業界',
+          test:r => r.firms.some(c => c.industry === industry.value),
+          clear:() => { industry.value = ''; }
+        },
+        chip && {
+          label:'テーマ',
+          test:r => chip === '転職'
+            ? Boolean(r.story) && ['change', 'internal'].includes(r.route)
+            : r.kind.includes(norm(chip)),
+          clear:() => { chip = ''; }
+        },
+        terms.length && {
+          label:'キーワード',
+          test:r => terms.every(w => r.text.includes(w)),
+          clear:() => { search.value = ''; }
+        }
+      ].filter(Boolean);
+    }
+
+    const results = conditions =>
+      rows.filter(r => conditions.every(c => c.test(r)));
+
+    function suggest(conditions) {
+      alternatives.replaceChildren();
+      alternatives.hidden = false;
+      message.textContent = '条件に合う結果がありません';
+
+      if (!rows.length) {
+        message.textContent = '現在、表示できる体験談がありません';
+        help.textContent = '';
+        const link = el('a', '', theme ? '一覧から探す' : 'ホームに戻る');
+        link.href = theme ? 'Career_overview.html' : '/';
+        alternatives.append(link);
+        return;
+      }
+
+      const offer = (label, total, clear) => {
+        const button = el('button', '', label);
+        button.append(el('span', '', total + '件'));
+        button.setAttribute('aria-controls', 'career-list');
+        button.onclick = () => {
+          clear();
+          render(1, change);
+          heading.focus({ preventScroll:true });
+          box.scrollIntoView({ block:'start', behavior:'instant' });
+        };
+        alternatives.append(button);
+      };
+
+      for (const item of conditions) {
+        const total = results(conditions.filter(c => c !== item)).length;
+        if (total) offer(item.label + 'を外す', total, item.clear);
+      }
+
+      if (alternatives.childElementCount) {
+        help.textContent = conditions.length > 1
+          ? '条件をひとつ外して探せます。'
+          : '';
+      } else {
+        help.textContent = '条件をひとつ外しても見つかりませんでした。';
+        offer('条件をすべて外す', rows.length, () => {
+          conditions.forEach(item => item.clear());
+        });
+      }
+    }
+
     function render(n = 1, push = false) {
       if (!ready) return;
-  
-      const terms = words();
-  
-      const y = +age.value;
-  
-      const hits = rows.filter(r =>
-        change
-          ? (
-              !group ||
-              r.tags.has(group)
-            ) &&
-            (
-              !path ||
-              r.route === path
-            )
-  
-          : terms.every(
-              w => r.text.includes(w)
-            ) &&
-  
-            /* 業界 */
-  
-            (
-              !industry.value ||
-              r.firms.some(
-                c => c.industry === industry.value
-              )
-            ) &&
-  
-            /* 年代 */
-  
-            (
-              !y ||
-              (
-                r.years >= y &&
-                (
-                  y === 50 ||
-                  r.years < y + 10
-                )
-              )
-            ) &&
-  
-            /* 年収 */
-  
-            (
-              !income.value ||
-              pay(income.value) === r.salary
-            ) &&
-  
-            /* 関心のあるテーマ */
-  
-            (
-              chip === '転職'
-                ? r.stages.length >= 3 ||
-                  r.firms.length >= 2
-                : !chip ||
-                  r.kind.includes(norm(chip))
-            )
-      );
-  
-  
+
+      const conditions = currentFilters();
+      const hits = results(conditions);
+
       /* 体験談あり → 経歴のみ → プロフィールのみ */
   
       if (!theme) {
@@ -1628,11 +1595,12 @@ document.addEventListener('DOMContentLoaded', () => {
   
       empty.hidden = !!hits.length;
   
-      message.textContent =
-        '条件に合う体験談が見つかりませんでした';
-  
-      help.textContent =
-        '検索条件を減らすか、別の条件をお試しください。';
+      if (hits.length) {
+        alternatives.replaceChildren();
+        alternatives.hidden = true;
+      } else {
+        suggest(conditions);
+      }
   
       paginate(hits.length);
   
@@ -1722,6 +1690,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   
     const saved = previous();
+
+    // 新しい履歴を作らず、直前に開いたカードにだけ目印を付ける。
+    function markReturn(state) {
+      const recent = state?.theme === theme && Date.now() - state.time < 1800000;
+      for (const link of list.querySelectorAll('.career-story-link')) {
+        const current = recent && link.href === state.detail;
+        link.classList.toggle('co-returned', !!current);
+        const marker = link.querySelector('.co-recent');
+        if (marker) marker.hidden = !current;
+        if (current) link.focus({ preventScroll:true });
+      }
+    }
+
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) markReturn(history.state?.overview);
+    });
   
   
     /* ==========================================
@@ -1774,6 +1758,7 @@ document.addEventListener('DOMContentLoaded', () => {
       );
   
       if (s) {
+        markReturn(s);
         window.scrollTo({
           top:s.y,
           behavior:'instant'
@@ -1949,7 +1934,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function load() {
       ready = false;
   
-      retry.hidden = empty.hidden = true;
+      retry.hidden = empty.hidden = alternatives.hidden = note.hidden = true;
+      if (change) related.hidden = true;
   
       select.disabled = true;
   
@@ -2062,6 +2048,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
         /* 初期描画・状態復元 */
   
+        note.hidden = !rows.some(r => r.story);
         ready = true;
   
         read(saved);

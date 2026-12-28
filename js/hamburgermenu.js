@@ -5,9 +5,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ハンバーガーメニューが存在する場合のみ処理を行う
     if (menuIcon && navLinks) {
+        function setOpen(open) {
+            navLinks.classList.toggle('show', open);
+            menuIcon.setAttribute('aria-expanded', String(open));
+        }
+
         menuIcon.addEventListener('click', function() {
-            navLinks.classList.toggle('show'); // サイドバーの表示・非表示を切り替え
+            setOpen(!navLinks.classList.contains('show'));
         });
+
+        if (document.body.hasAttribute('data-imnormal-journal')) {
+            setOpen(false);
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && navLinks.classList.contains('show')) {
+                    setOpen(false);
+                    menuIcon.focus();
+                }
+            });
+            document.addEventListener('click', function(event) {
+                if (!menuIcon.contains(event.target) &&
+                    (!navLinks.contains(event.target) || event.target.closest('a'))) {
+                    setOpen(false);
+                }
+            });
+        }
     } else {
         console.error('hamburger-menu または main-menu が見つかりません');
     }
