@@ -104,6 +104,7 @@ HOST = 'www.imnormal.jp'
 ORDER = sorted(ALLOWED, key=lambda s: (s.endswith('.html'), s not in NEW, s == 'Home.html', s))
 RAW = 'https://raw.githubusercontent.com/YusukeOno0925/aomori-garlic/' + REVISION + '/'
 LIMIT = 1024 * 1024
+PRESERVE_0775 = frozenset({'Home.html', 'Career_overview.html'})
 
 class Stop(Exception):
     pass
@@ -163,15 +164,23 @@ def read_file(path):
     require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, '所有者とリンクを保護するため、単独の通常ファイルだけを更新できます。' + label)
     require(st.st_uid == os.geteuid(), '所有者が実行ユーザーと異なります。sudo で再実行しないでください。' + label)
     require(st.st_size <= LIMIT, 'サイズ上限を超えています。' + label)
-    # 既存の 0664 のみ追加で受け付ける。新規配置の権限やディレクトリの条件は変更しない。
-    require(mode == 0o664 or (mode & 0o7133) == 0, '対象外のファイル権限です。' + label)
+    # この2ページの既存の0775だけ、固定済みの旧版・新版を照合して引き継ぐ。
+    legacy_page = mode == 0o775 and path.name in PRESERVE_0775
+    require(legacy_page or mode == 0o664 or (mode & 0o7133) == 0,
+            '対象外のファイル権限です。' + label)
     require(st.st_gid in {os.getegid(), *os.getgroups()}, '元の所有グループを維持できません。' + label)
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, 'rb') as f:
         require(os.path.samestat(st,os.fstat(fd)), '照合中にファイルが変わりました。')
+        if legacy_page:
+            require('security.capability' not in os.listxattr(fd),
+                    '拡張権限付きのファイルは更新できません。' + label)
         data = f.read(LIMIT+1)
     require(len(data) == st.st_size and path.lstat().st_ctime_ns == st.st_ctime_ns,
             'ファイルの照合をやり直してください。')
+    if legacy_page:
+        require(sha(data) in MANIFEST[path.name] and data.startswith(b'<!DOCTYPE html>'),
+                '基準版または候補版と一致しないHTMLです。' + label)
     return data
 
 def file_hash(path):
@@ -211,8 +220,9 @@ def request(url, local=False):
            '--header','Cache-Control: no-cache','-w','\n%{http_code} %{content_type}']
     if local:
         cmd.extend(['--resolve', HOST+':443:127.0.0.1'])
-    # GitHub の固定ファイルの取得中だけ、一時障害を再試行。前の応答は混ぜない。
-    delays = (0, 1, 2, 4) if not local and url.startswith(RAW) else (0,)
+    # GETの一時障害だけを再試行。証明書エラーやファイル内容の不一致は再試行しない。
+    origin = '配信元' if local else ('GitHub' if url.startswith(RAW) else '公開URL')
+    delays = (0, 1, 2, 4) if origin == 'GitHub' else (0, 1)
     for delay in delays:
         if delay:
             time.sleep(delay)
@@ -226,7 +236,7 @@ def request(url, local=False):
         ):
             break
     require(p.returncode == 0 and sep and len(content)<=LIMIT and result.startswith(b'200 '),
-            'HTTPSで取得できません。 ' + url.split('/')[2] + ' / ' + url.rsplit('/',1)[-1]
+            origin + 'からHTTPSで取得できません。 ' + url.split('/')[2] + ' / ' + url.rsplit('/',1)[-1]
             + ' HTTP ' + code.decode('ascii') + ' curl ' + str(p.returncode))
     return content, result[4:].split(b';')[0].lower()
 
@@ -302,11 +312,11 @@ def write_one(root,name,data,source,dest,meta):
         sync_dir(path.parent)
         return
     require(sha(data)==MANIFEST[name][dest], '配置する内容の照合に失敗。 '+name)
-    # 0664 の一時ファイルにも、入替えまでは実行ユーザーだけがアクセスできる。
+    # 検証時に元の名前を使えるように、専用ディレクトリ内に同名で作成する。
     with tempfile.TemporaryDirectory(dir=str(path.parent),prefix='.ui-update-') as stage:
         private_dir_check(Path(stage))
-        fd,tmp = tempfile.mkstemp(dir=stage)
-        temp=Path(tmp)
+        temp=Path(stage)/path.name
+        fd=os.open(temp,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)
         with os.fdopen(fd,'wb') as f:
             f.write(data)
             f.flush()
