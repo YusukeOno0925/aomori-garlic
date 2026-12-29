@@ -76,6 +76,20 @@
   }
   </script>
   <link rel="stylesheet" href="css/imnormal-journal.css?v=20261228-2">
+  <style>
+    #decision-guides { margin-top:36px; color:var(--ink,#162e32); text-align:left; }
+    #decision-guides h2 { margin:0 0 12px; font:700 clamp(1.32rem,2vw,1.75rem)/1.5 var(--sans,sans-serif); }
+    #decision-guides a { display:grid; grid-template-columns:9em 1fr auto; gap:20px; align-items:center; padding:16px 0; text-decoration:none; border-top:1px solid #d8ddda; color:inherit; font:600 1rem/1.65 var(--sans,sans-serif); }
+    #decision-guides a:last-child { border-bottom:1px solid #d8ddda; }
+    #decision-guides a:hover strong { text-decoration:underline; text-underline-offset:4px; }
+    #decision-guides small { font-size:.84rem; font-weight:600; color:#765013; }
+    #decision-guides span { font-size:1.2rem; color:#244946; }
+    @media(max-width:680px) {
+      #decision-guides a { grid-template-columns:1fr auto; gap:4px 14px; padding:13px 0; }
+      #decision-guides span { grid-column:2; grid-row:1 / 3; }
+      #decision-guides small { grid-column:1; }
+    }
+  </style>
 </head>
 
 <body data-imnormal-journal class="home-page">
@@ -399,6 +413,14 @@
         </ul>
 
       </nav>
+
+      <nav id="decision-guides" aria-labelledby="decision-guides-title">
+        <h2 id="decision-guides-title">転職の判断ガイド</h2>
+        <a href="/data/maker-to-consultant.html"><small>01　異動と転職</small><strong>メーカーからコンサルへ。社内異動と何が違う？</strong><span aria-hidden="true">→</span></a>
+        <a href="/data/salary-or-team.html"><small>02　年収と人間関係</small><strong>今の職場が好きだけど、年収のために転職する？</strong><span aria-hidden="true">→</span></a>
+        <a href="/data/offer-interview-questions.html"><small>03　内定後の面談</small><strong>オファー面談で何を聞く？ 持っていける6つの質問</strong><span aria-hidden="true">→</span></a>
+      </nav>
+
 
     </section>
 
